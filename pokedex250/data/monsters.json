@@ -1,0 +1,3935 @@
+[
+ {
+  "id": "001",
+  "name": "墨墨",
+  "batch": 1,
+  "batchName": "第 1 批",
+  "tier": "幼萌",
+  "attrs": [
+   "金"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "墨金執事",
+  "src": "/workspace/monster-game/art/batch01/001_墨墨_battle_v5.png"
+ },
+ {
+  "id": "002",
+  "name": "墨金執事",
+  "batch": 1,
+  "batchName": "第 1 批",
+  "tier": "青萌",
+  "attrs": [
+   "金"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "墨墨",
+  "evoTo": "墨金總裁",
+  "src": "/workspace/monster-game/art/batch01/002_墨金執事_battle_v2.png"
+ },
+ {
+  "id": "003",
+  "name": "墨金總裁",
+  "batch": 1,
+  "batchName": "第 1 批",
+  "tier": "大萌",
+  "attrs": [
+   "金",
+   "鋼"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "墨金執事",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch01/003_墨金總裁_battle_v5.png"
+ },
+ {
+  "id": "004",
+  "name": "阿柴",
+  "batch": 1,
+  "batchName": "第 1 批",
+  "tier": "幼萌",
+  "attrs": [
+   "木"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "木紋柴犬",
+  "src": "/workspace/monster-game/art/batch01/004_阿柴_battle_v3.png"
+ },
+ {
+  "id": "005",
+  "name": "木紋柴犬",
+  "batch": 1,
+  "batchName": "第 1 批",
+  "tier": "青萌",
+  "attrs": [
+   "木"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "阿柴",
+  "evoTo": "木靈柴老大",
+  "src": "/workspace/monster-game/art/batch01/005_木紋柴犬_battle_v3.png"
+ },
+ {
+  "id": "006",
+  "name": "木靈柴老大",
+  "batch": 1,
+  "batchName": "第 1 批",
+  "tier": "大萌",
+  "attrs": [
+   "木",
+   "風"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "木紋柴犬",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch01/006_木靈柴老大_battle_v6.png"
+ },
+ {
+  "id": "007",
+  "name": "灰灰",
+  "batch": 1,
+  "batchName": "第 1 批",
+  "tier": "幼萌",
+  "attrs": [
+   "水"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "水紋灰貓",
+  "src": "/workspace/monster-game/art/batch01/007_灰灰_battle_v4.png"
+ },
+ {
+  "id": "008",
+  "name": "水紋灰貓",
+  "batch": 1,
+  "batchName": "第 1 批",
+  "tier": "青萌",
+  "attrs": [
+   "水"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "灰灰",
+  "evoTo": "灰水靈貓",
+  "src": "/workspace/monster-game/art/batch01/008_水紋灰貓_battle_v9.png"
+ },
+ {
+  "id": "009",
+  "name": "灰水靈貓",
+  "batch": 1,
+  "batchName": "第 1 批",
+  "tier": "大萌",
+  "attrs": [
+   "水",
+   "念"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "水紋灰貓",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch01/009_灰水靈貓_battle_v5.png"
+ },
+ {
+  "id": "010",
+  "name": "竹節仔",
+  "batch": 1,
+  "batchName": "第 1 批",
+  "tier": "幼萌",
+  "attrs": [
+   "蟲",
+   "木"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "大竹節蟲",
+  "src": "/workspace/monster-game/art/batch01/010_竹節仔_battle_v4.png"
+ },
+ {
+  "id": "011",
+  "name": "大竹節蟲",
+  "batch": 1,
+  "batchName": "第 1 批",
+  "tier": "青萌",
+  "attrs": [
+   "蟲",
+   "木"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "竹節仔",
+  "evoTo": "竹林蟲王",
+  "src": "/workspace/monster-game/art/batch01/011_大竹節蟲_battle_v6.png"
+ },
+ {
+  "id": "012",
+  "name": "竹林蟲王",
+  "batch": 1,
+  "batchName": "第 1 批",
+  "tier": "大萌",
+  "attrs": [
+   "蟲",
+   "毒"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "大竹節蟲",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch01/012_竹林蟲王_battle_v4.png"
+ },
+ {
+  "id": "013",
+  "name": "啾啾鵲",
+  "batch": 1,
+  "batchName": "第 1 批",
+  "tier": "幼萌",
+  "attrs": [
+   "仙"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "藍翎鵲后",
+  "src": "/workspace/monster-game/art/batch01/013_啾啾鵲_battle_v7.png"
+ },
+ {
+  "id": "014",
+  "name": "藍翎鵲后",
+  "batch": 1,
+  "batchName": "第 1 批",
+  "tier": "大萌",
+  "attrs": [
+   "仙",
+   "陽"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "啾啾鵲",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch01/014_藍翎鵲后_battle_v3.png"
+ },
+ {
+  "id": "015",
+  "name": "火浣崽",
+  "batch": 1,
+  "batchName": "第 1 批",
+  "tier": "幼萌",
+  "attrs": [
+   "火"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "赤鬃浣",
+  "src": "/workspace/monster-game/art/batch01/015_火浣崽_battle_v10.png"
+ },
+ {
+  "id": "016",
+  "name": "赤鬃浣",
+  "batch": 1,
+  "batchName": "第 1 批",
+  "tier": "青萌",
+  "attrs": [
+   "火"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "火浣崽",
+  "evoTo": "浣火俠",
+  "src": "/workspace/monster-game/art/batch01/016_赤鬃浣_battle_v13.png"
+ },
+ {
+  "id": "017",
+  "name": "浣火俠",
+  "batch": 1,
+  "batchName": "第 1 批",
+  "tier": "大萌",
+  "attrs": [
+   "火",
+   "岩"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "赤鬃浣",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch01/017_浣火俠_battle_v13.png"
+ },
+ {
+  "id": "018",
+  "name": "麥麥鼠",
+  "batch": 1,
+  "batchName": "第 1 批",
+  "tier": "幼萌",
+  "attrs": [
+   "夜",
+   "陰"
+  ],
+  "style": "特殊",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch01/018_麥麥鼠_battle_v5.png"
+ },
+ {
+  "id": "019",
+  "name": "刺螺仔",
+  "batch": 1,
+  "batchName": "第 1 批",
+  "tier": "幼萌",
+  "attrs": [
+   "水",
+   "刺"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "鐵礁螺",
+  "src": "/workspace/monster-game/art/batch01/019_刺螺仔_battle_v7.png"
+ },
+ {
+  "id": "020",
+  "name": "鐵礁螺",
+  "batch": 1,
+  "batchName": "第 1 批",
+  "tier": "大萌",
+  "attrs": [
+   "水",
+   "岩"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "刺螺仔",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch01/020_鐵礁螺_battle_v7.png"
+ },
+ {
+  "id": "021",
+  "name": "廟獅囝",
+  "batch": 1,
+  "batchName": "第 1 批",
+  "tier": "幼萌",
+  "attrs": [
+   "土"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "鼓岩獅",
+  "src": "/workspace/monster-game/art/batch01/021_廟獅囝_battle_v7.png"
+ },
+ {
+  "id": "022",
+  "name": "鼓岩獅",
+  "batch": 1,
+  "batchName": "第 1 批",
+  "tier": "大萌",
+  "attrs": [
+   "土",
+   "陣"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "廟獅囝",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch01/022_鼓岩獅_battle_v4.png"
+ },
+ {
+  "id": "023",
+  "name": "雲朵朵",
+  "batch": 1,
+  "batchName": "第 1 批",
+  "tier": "幼萌",
+  "attrs": [
+   "風"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "颱風寶",
+  "src": "/workspace/monster-game/art/batch01/023_雲朵朵_battle_v8.png"
+ },
+ {
+  "id": "024",
+  "name": "颱風寶",
+  "batch": 1,
+  "batchName": "第 1 批",
+  "tier": "大萌",
+  "attrs": [
+   "風",
+   "雷"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "雲朵朵",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch01/024_颱風寶_battle_v5.png"
+ },
+ {
+  "id": "025",
+  "name": "霜刺蝟",
+  "batch": 1,
+  "batchName": "第 1 批",
+  "tier": "幼萌",
+  "attrs": [
+   "霜",
+   "霧"
+  ],
+  "style": "特殊",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch01/025_霜刺蝟_battle_v7.png"
+ },
+ {
+  "id": "026",
+  "name": "青芽小鹿",
+  "batch": 2,
+  "batchName": "第 2 批",
+  "tier": "幼萌",
+  "attrs": [
+   "木"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "苔茸鹿",
+  "src": "/workspace/monster-game/art/batch02/026_青芽小鹿_battle_v9.png"
+ },
+ {
+  "id": "027",
+  "name": "苔茸鹿",
+  "batch": 2,
+  "batchName": "第 2 批",
+  "tier": "青萌",
+  "attrs": [
+   "木"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "青芽小鹿",
+  "evoTo": "翠冠鹿王",
+  "src": "/workspace/monster-game/art/batch02/027_苔茸鹿_battle_v11.png"
+ },
+ {
+  "id": "028",
+  "name": "翠冠鹿王",
+  "batch": 2,
+  "batchName": "第 2 批",
+  "tier": "大萌",
+  "attrs": [
+   "木",
+   "仙"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "苔茸鹿",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch02/028_翠冠鹿王_battle_v9.png"
+ },
+ {
+  "id": "029",
+  "name": "圓圓豚",
+  "batch": 2,
+  "batchName": "第 2 批",
+  "tier": "幼萌",
+  "attrs": [
+   "土"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "泥甲豚",
+  "src": "/workspace/monster-game/art/batch02/029_圓圓豚_battle_v11.png"
+ },
+ {
+  "id": "030",
+  "name": "泥甲豚",
+  "batch": 2,
+  "batchName": "第 2 批",
+  "tier": "青萌",
+  "attrs": [
+   "土",
+   "岩"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "圓圓豚",
+  "evoTo": "豐年豚將",
+  "src": "/workspace/monster-game/art/batch02/030_泥甲豚_battle_v11.png"
+ },
+ {
+  "id": "031",
+  "name": "豐年豚將",
+  "batch": 2,
+  "batchName": "第 2 批",
+  "tier": "大萌",
+  "attrs": [
+   "土",
+   "岩"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "泥甲豚",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch02/031_豐年豚將_battle_v4.png"
+ },
+ {
+  "id": "032",
+  "name": "咩咩小羊",
+  "batch": 2,
+  "batchName": "第 2 批",
+  "tier": "幼萌",
+  "attrs": [
+   "風"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "雲毛羊",
+  "src": "/workspace/monster-game/art/batch02/032_咩咩小羊_battle.png"
+ },
+ {
+  "id": "033",
+  "name": "雲毛羊",
+  "batch": 2,
+  "batchName": "第 2 批",
+  "tier": "青萌",
+  "attrs": [
+   "風"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "咩咩小羊",
+  "evoTo": "雷角羊王",
+  "src": "/workspace/monster-game/art/batch02/033_雲毛羊_battle_v3.png"
+ },
+ {
+  "id": "034",
+  "name": "雷角羊王",
+  "batch": 2,
+  "batchName": "第 2 批",
+  "tier": "大萌",
+  "attrs": [
+   "風",
+   "雷"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "雲毛羊",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch02/034_雷角羊王_battle_v3.png"
+ },
+ {
+  "id": "035",
+  "name": "河畔獺",
+  "batch": 2,
+  "batchName": "第 2 批",
+  "tier": "幼萌",
+  "attrs": [
+   "水"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "浪游獺",
+  "src": "/workspace/monster-game/art/batch02/035_河畔獺_battle_v7.png"
+ },
+ {
+  "id": "036",
+  "name": "浪游獺",
+  "batch": 2,
+  "batchName": "第 2 批",
+  "tier": "大萌",
+  "attrs": [
+   "水",
+   "陣"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "河畔獺",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch02/036_浪游獺_battle_v3.png"
+ },
+ {
+  "id": "037",
+  "name": "星雲凍仔",
+  "batch": 2,
+  "batchName": "第 2 批",
+  "tier": "幼萌",
+  "attrs": [
+   "夜",
+   "靈"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "霓虹星狐",
+  "src": "/workspace/monster-game/art/batch02/037_星雲凍仔_battle.png"
+ },
+ {
+  "id": "038",
+  "name": "霓虹星狐",
+  "batch": 2,
+  "batchName": "第 2 批",
+  "tier": "青萌",
+  "attrs": [
+   "夜",
+   "風"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "星雲凍仔",
+  "evoTo": "環星幻狐",
+  "src": "/workspace/monster-game/art/batch02/038_霓虹星狐_battle.png"
+ },
+ {
+  "id": "039",
+  "name": "環星幻狐",
+  "batch": 2,
+  "batchName": "第 2 批",
+  "tier": "大萌",
+  "attrs": [
+   "夜",
+   "風"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "霓虹星狐",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch02/039_環星幻狐_battle.png"
+ },
+ {
+  "id": "040",
+  "name": "莓霜糰獸",
+  "batch": 2,
+  "batchName": "第 2 批",
+  "tier": "幼萌",
+  "attrs": [
+   "霜",
+   "仙"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "莓果聖代獸",
+  "src": "/workspace/monster-game/art/batch02/040_莓霜糰獸_battle.png"
+ },
+ {
+  "id": "041",
+  "name": "莓果聖代獸",
+  "batch": 2,
+  "batchName": "第 2 批",
+  "tier": "大萌",
+  "attrs": [
+   "霜",
+   "仙"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "莓霜糰獸",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch02/041_莓果聖代獸_battle.png"
+ },
+ {
+  "id": "042",
+  "name": "琥紋小蟲",
+  "batch": 2,
+  "batchName": "第 2 批",
+  "tier": "幼萌",
+  "attrs": [
+   "岩",
+   "蟲"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "琥甲菊石",
+  "src": "/workspace/monster-game/art/batch02/042_琥紋小蟲_battle.png"
+ },
+ {
+  "id": "043",
+  "name": "琥甲菊石",
+  "batch": 2,
+  "batchName": "第 2 批",
+  "tier": "青萌",
+  "attrs": [
+   "岩",
+   "蟲"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "琥紋小蟲",
+  "evoTo": "琥冠古獸",
+  "src": "/workspace/monster-game/art/batch02/043_琥甲菊石_battle_v5.png"
+ },
+ {
+  "id": "044",
+  "name": "琥冠古獸",
+  "batch": 2,
+  "batchName": "第 2 批",
+  "tier": "大萌",
+  "attrs": [
+   "岩",
+   "土"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "琥甲菊石",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch02/044_琥冠古獸_battle.png"
+ },
+ {
+  "id": "045",
+  "name": "銅輪小獾",
+  "batch": 2,
+  "batchName": "第 2 批",
+  "tier": "幼萌",
+  "attrs": [
+   "鋼",
+   "凡"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "汽銅獾王",
+  "src": "/workspace/monster-game/art/batch02/045_銅輪小獾_battle_v3.png"
+ },
+ {
+  "id": "046",
+  "name": "汽銅獾王",
+  "batch": 2,
+  "batchName": "第 2 批",
+  "tier": "大萌",
+  "attrs": [
+   "鋼",
+   "凡"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "銅輪小獾",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch02/046_汽銅獾王_battle_v5.png"
+ },
+ {
+  "id": "047",
+  "name": "摺紙小狐",
+  "batch": 2,
+  "batchName": "第 2 批",
+  "tier": "幼萌",
+  "attrs": [
+   "風",
+   "凡"
+  ],
+  "style": "特殊",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "千摺靈狐",
+  "src": "/workspace/monster-game/art/batch02/047_摺紙小狐_battle.png"
+ },
+ {
+  "id": "048",
+  "name": "千摺靈狐",
+  "batch": 2,
+  "batchName": "第 2 批",
+  "tier": "大萌",
+  "attrs": [
+   "風",
+   "凡"
+  ],
+  "style": "特殊",
+  "note": "",
+  "evoFrom": "摺紙小狐",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch02/048_千摺靈狐_battle_v2.png"
+ },
+ {
+  "id": "049",
+  "name": "螢菇小螈",
+  "batch": 2,
+  "batchName": "第 2 批",
+  "tier": "青萌",
+  "attrs": [
+   "木",
+   "靈"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "菌光古螈",
+  "src": "/workspace/monster-game/art/batch02/049_螢菇小螈_battle.png"
+ },
+ {
+  "id": "050",
+  "name": "菌光古螈",
+  "batch": 2,
+  "batchName": "第 2 批",
+  "tier": "大萌",
+  "attrs": [
+   "木",
+   "水"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "螢菇小螈",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch02/050_菌光古螈_battle_v3.png"
+ },
+ {
+  "id": "051",
+  "name": "彩塊小角龍",
+  "batch": 3,
+  "batchName": "第 3 批",
+  "tier": "幼萌",
+  "attrs": [
+   "凡"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "彩甲積木龍王",
+  "src": "/workspace/monster-game/art/batch03/051_彩塊小角龍_battle.png"
+ },
+ {
+  "id": "052",
+  "name": "彩甲積木龍王",
+  "batch": 3,
+  "batchName": "第 3 批",
+  "tier": "大萌",
+  "attrs": [
+   "凡",
+   "鋼"
+  ],
+  "style": "猛獸",
+  "note": "",
+  "evoFrom": "彩塊小角龍",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch03/052_彩甲積木龍王_battle.png"
+ },
+ {
+  "id": "053",
+  "name": "琉羽幼鷲",
+  "batch": 3,
+  "batchName": "第 3 批",
+  "tier": "幼萌",
+  "attrs": [
+   "風"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "嵐晶獅鷲",
+  "src": "/workspace/monster-game/art/batch03/053_琉羽幼鷲_battle.png"
+ },
+ {
+  "id": "054",
+  "name": "嵐晶獅鷲",
+  "batch": 3,
+  "batchName": "第 3 批",
+  "tier": "青萌",
+  "attrs": [
+   "風",
+   "雷"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "琉羽幼鷲",
+  "evoTo": "曜嵐獅鷲王",
+  "src": "/workspace/monster-game/art/batch03/054_嵐晶獅鷲_battle.png"
+ },
+ {
+  "id": "055",
+  "name": "曜嵐獅鷲王",
+  "batch": 3,
+  "batchName": "第 3 批",
+  "tier": "大萌",
+  "attrs": [
+   "風",
+   "雷"
+  ],
+  "style": "猛獸",
+  "note": "",
+  "evoFrom": "嵐晶獅鷲",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch03/055_曜嵐獅鷲王_battle.png"
+ },
+ {
+  "id": "056",
+  "name": "星瀾霓豚",
+  "batch": 3,
+  "batchName": "第 3 批",
+  "tier": "大萌",
+  "attrs": [
+   "水",
+   "念"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch03/056_星瀾霓豚_battle.png"
+ },
+ {
+  "id": "057",
+  "name": "琥鰭幼龍",
+  "batch": 3,
+  "batchName": "第 3 批",
+  "tier": "幼萌",
+  "attrs": [
+   "水",
+   "岩"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "琉珀頸龍",
+  "src": "/workspace/monster-game/art/batch03/057_琥鰭幼龍_battle.png"
+ },
+ {
+  "id": "058",
+  "name": "琉珀頸龍",
+  "batch": 3,
+  "batchName": "第 3 批",
+  "tier": "青萌",
+  "attrs": [
+   "水",
+   "岩"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "琥鰭幼龍",
+  "evoTo": "蒼海珀古龍",
+  "src": "/workspace/monster-game/art/batch03/058_琉珀頸龍_battle.png"
+ },
+ {
+  "id": "059",
+  "name": "蒼海珀古龍",
+  "batch": 3,
+  "batchName": "第 3 批",
+  "tier": "大萌",
+  "attrs": [
+   "水",
+   "岩"
+  ],
+  "style": "猛獸",
+  "note": "",
+  "evoFrom": "琉珀頸龍",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch03/059_蒼海珀古龍_battle.png"
+ },
+ {
+  "id": "060",
+  "name": "螢傘小鰩",
+  "batch": 3,
+  "batchName": "第 3 批",
+  "tier": "幼萌",
+  "attrs": [
+   "水"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "菌輝幻鰩",
+  "src": "/workspace/monster-game/art/batch03/060_螢傘小鰩_battle.png"
+ },
+ {
+  "id": "061",
+  "name": "菌輝幻鰩",
+  "batch": 3,
+  "batchName": "第 3 批",
+  "tier": "青萌",
+  "attrs": [
+   "水",
+   "靈"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "螢傘小鰩",
+  "evoTo": "幽海菌鰩后",
+  "src": "/workspace/monster-game/art/batch03/061_菌輝幻鰩_battle.png"
+ },
+ {
+  "id": "062",
+  "name": "幽海菌鰩后",
+  "batch": 3,
+  "batchName": "第 3 批",
+  "tier": "大萌",
+  "attrs": [
+   "水",
+   "靈"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "菌輝幻鰩",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch03/062_幽海菌鰩后_battle.png"
+ },
+ {
+  "id": "063",
+  "name": "奶泡小駝",
+  "batch": 3,
+  "batchName": "第 3 批",
+  "tier": "幼萌",
+  "attrs": [
+   "仙"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "焦糖珍奶駝",
+  "src": "/workspace/monster-game/art/batch03/063_奶泡小駝_battle.png"
+ },
+ {
+  "id": "064",
+  "name": "焦糖珍奶駝",
+  "batch": 3,
+  "batchName": "第 3 批",
+  "tier": "大萌",
+  "attrs": [
+   "仙",
+   "土"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "奶泡小駝",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch03/064_焦糖珍奶駝_battle.png"
+ },
+ {
+  "id": "065",
+  "name": "鎏輪小鴞",
+  "batch": 3,
+  "batchName": "第 3 批",
+  "tier": "幼萌",
+  "attrs": [
+   "鋼",
+   "念"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "辰儀金鴞王",
+  "src": "/workspace/monster-game/art/batch03/065_鎏輪小鴞_battle.png"
+ },
+ {
+  "id": "066",
+  "name": "辰儀金鴞王",
+  "batch": 3,
+  "batchName": "第 3 批",
+  "tier": "大萌",
+  "attrs": [
+   "鋼",
+   "念"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "鎏輪小鴞",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch03/066_辰儀金鴞王_battle.png"
+ },
+ {
+  "id": "067",
+  "name": "彩摺小燕",
+  "batch": 3,
+  "batchName": "第 3 批",
+  "tier": "幼萌",
+  "attrs": [
+   "風",
+   "凡"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "凌空箏燕王",
+  "src": "/workspace/monster-game/art/batch03/067_彩摺小燕_battle.png"
+ },
+ {
+  "id": "068",
+  "name": "凌空箏燕王",
+  "batch": 3,
+  "batchName": "第 3 批",
+  "tier": "大萌",
+  "attrs": [
+   "風",
+   "陽"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "彩摺小燕",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch03/068_凌空箏燕王_battle.png"
+ },
+ {
+  "id": "069",
+  "name": "星稜小變龍",
+  "batch": 3,
+  "batchName": "第 3 批",
+  "tier": "幼萌",
+  "attrs": [
+   "夜",
+   "毒"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "霓星幻變龍",
+  "src": "/workspace/monster-game/art/batch03/069_星稜小變龍_battle.png"
+ },
+ {
+  "id": "070",
+  "name": "霓星幻變龍",
+  "batch": 3,
+  "batchName": "第 3 批",
+  "tier": "大萌",
+  "attrs": [
+   "夜",
+   "毒"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "星稜小變龍",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch03/070_霓星幻變龍_battle.png"
+ },
+ {
+  "id": "071",
+  "name": "霜晶幼龍",
+  "batch": 3,
+  "batchName": "第 3 批",
+  "tier": "幼萌",
+  "attrs": [
+   "霜"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "琉霜甲龍",
+  "src": "/workspace/monster-game/art/batch03/071_霜晶幼龍_battle.png"
+ },
+ {
+  "id": "072",
+  "name": "琉霜甲龍",
+  "batch": 3,
+  "batchName": "第 3 批",
+  "tier": "青萌",
+  "attrs": [
+   "霜",
+   "鋼"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "霜晶幼龍",
+  "evoTo": "極光霜晶龍",
+  "src": "/workspace/monster-game/art/batch03/072_琉霜甲龍_battle.png"
+ },
+ {
+  "id": "073",
+  "name": "極光霜晶龍",
+  "batch": 3,
+  "batchName": "第 3 批",
+  "tier": "大萌",
+  "attrs": [
+   "霜",
+   "鋼"
+  ],
+  "style": "猛獸",
+  "note": "",
+  "evoFrom": "琉霜甲龍",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch03/073_極光霜晶龍_battle.png"
+ },
+ {
+  "id": "074",
+  "name": "熔晶穿山王",
+  "batch": 3,
+  "batchName": "第 3 批",
+  "tier": "大萌",
+  "attrs": [
+   "岩",
+   "火"
+  ],
+  "style": "猛獸",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch03/074_熔晶穿山王_battle.png"
+ },
+ {
+  "id": "075",
+  "name": "蒼星翠麟",
+  "batch": 3,
+  "batchName": "第 3 批",
+  "tier": "領地守護靈",
+  "attrs": [
+   "太極",
+   "木"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch03/075_蒼星翠麟_battle.png"
+ },
+ {
+  "id": "076",
+  "name": "蕨斑小螈",
+  "batch": 4,
+  "batchName": "第 4 批",
+  "tier": "幼萌",
+  "attrs": [
+   "毒"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "紫蕨晶螈",
+  "src": "/workspace/monster-game/art/batch04/076_蕨斑小螈_battle_v4.png"
+ },
+ {
+  "id": "077",
+  "name": "紫蕨晶螈",
+  "batch": 4,
+  "batchName": "第 4 批",
+  "tier": "青萌",
+  "attrs": [
+   "毒"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "蕨斑小螈",
+  "evoTo": "紫晶蕨王",
+  "src": "/workspace/monster-game/art/batch04/077_紫蕨晶螈_battle_v4.png"
+ },
+ {
+  "id": "078",
+  "name": "紫晶蕨王",
+  "batch": 4,
+  "batchName": "第 4 批",
+  "tier": "大萌",
+  "attrs": [
+   "毒",
+   "霧"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "紫蕨晶螈",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch04/078_紫晶蕨王_battle_v3.png"
+ },
+ {
+  "id": "079",
+  "name": "玄角小仙",
+  "batch": 4,
+  "batchName": "第 4 批",
+  "tier": "幼萌",
+  "attrs": [
+   "雷"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "玄雷角仙",
+  "src": "/workspace/monster-game/art/batch04/079_玄角小仙_battle_v3.png"
+ },
+ {
+  "id": "080",
+  "name": "玄雷角仙",
+  "batch": 4,
+  "batchName": "第 4 批",
+  "tier": "青萌",
+  "attrs": [
+   "雷"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "玄角小仙",
+  "evoTo": "玄嶽雷角王",
+  "src": "/workspace/monster-game/art/batch04/080_玄雷角仙_battle_v3.png"
+ },
+ {
+  "id": "081",
+  "name": "玄嶽雷角王",
+  "batch": 4,
+  "batchName": "第 4 批",
+  "tier": "大萌",
+  "attrs": [
+   "雷",
+   "風"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "玄雷角仙",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch04/081_玄嶽雷角王_battle_v1.png"
+ },
+ {
+  "id": "082",
+  "name": "月鏡仔",
+  "batch": 4,
+  "batchName": "第 4 批",
+  "tier": "奇緣青萌",
+  "attrs": [
+   "念"
+  ],
+  "style": "特殊",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "月鏡靈",
+  "src": "/workspace/monster-game/art/batch04/082_月鏡仔_battle_v1.png"
+ },
+ {
+  "id": "083",
+  "name": "月鏡靈",
+  "batch": 4,
+  "batchName": "第 4 批",
+  "tier": "奇緣大萌",
+  "attrs": [
+   "念",
+   "靈"
+  ],
+  "style": "特殊",
+  "note": "",
+  "evoFrom": "月鏡仔",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch04/083_月鏡靈_battle_v1.png"
+ },
+ {
+  "id": "084",
+  "name": "陶斑小熊",
+  "batch": 4,
+  "batchName": "第 4 批",
+  "tier": "幼萌",
+  "attrs": [
+   "凡"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "磐陶巨熊",
+  "src": "/workspace/monster-game/art/batch04/084_陶斑小熊_battle_v1.png"
+ },
+ {
+  "id": "085",
+  "name": "磐陶巨熊",
+  "batch": 4,
+  "batchName": "第 4 批",
+  "tier": "大萌",
+  "attrs": [
+   "凡",
+   "土"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "陶斑小熊",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch04/085_磐陶巨熊_battle_v1.png"
+ },
+ {
+  "id": "086",
+  "name": "釘殼仔",
+  "batch": 4,
+  "batchName": "第 4 批",
+  "tier": "幼萌",
+  "attrs": [
+   "鋼"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "鐵釘殼王",
+  "src": "/workspace/monster-game/art/batch04/086_釘殼仔_battle_v1.png"
+ },
+ {
+  "id": "087",
+  "name": "鐵釘殼王",
+  "batch": 4,
+  "batchName": "第 4 批",
+  "tier": "大萌",
+  "attrs": [
+   "鋼",
+   "岩"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "釘殼仔",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch04/087_鐵釘殼王_battle_v1.png"
+ },
+ {
+  "id": "088",
+  "name": "風晶小鼯",
+  "batch": 4,
+  "batchName": "第 4 批",
+  "tier": "幼萌",
+  "attrs": [
+   "陣"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "嵐翼龍鼯",
+  "src": "/workspace/monster-game/art/batch04/088_風晶小鼯_battle_v1.png"
+ },
+ {
+  "id": "089",
+  "name": "嵐翼龍鼯",
+  "batch": 4,
+  "batchName": "第 4 批",
+  "tier": "大萌",
+  "attrs": [
+   "陣",
+   "風"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "風晶小鼯",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch04/089_嵐翼龍鼯_battle_v1.png"
+ },
+ {
+  "id": "090",
+  "name": "玄晶岩龜",
+  "batch": 4,
+  "batchName": "第 4 批",
+  "tier": "青萌",
+  "attrs": [
+   "岩"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "玄甲霸龜",
+  "src": "/workspace/monster-game/art/batch04/090_玄晶岩龜_battle_v1.png"
+ },
+ {
+  "id": "091",
+  "name": "玄甲霸龜",
+  "batch": 4,
+  "batchName": "第 4 批",
+  "tier": "大萌",
+  "attrs": [
+   "岩",
+   "土"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "玄晶岩龜",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch04/091_玄甲霸龜_battle_v1.png"
+ },
+ {
+  "id": "092",
+  "name": "星鼻霧靈",
+  "batch": 4,
+  "batchName": "第 4 批",
+  "tier": "青萌",
+  "attrs": [
+   "靈"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "曜尾幻靈",
+  "src": "/workspace/monster-game/art/batch04/092_星鼻霧靈_battle_v1.png"
+ },
+ {
+  "id": "093",
+  "name": "曜尾幻靈",
+  "batch": 4,
+  "batchName": "第 4 批",
+  "tier": "大萌",
+  "attrs": [
+   "靈",
+   "陰"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "星鼻霧靈",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch04/093_曜尾幻靈_battle_v1.png"
+ },
+ {
+  "id": "094",
+  "name": "泡泡小蛙",
+  "batch": 4,
+  "batchName": "第 4 批",
+  "tier": "幼萌",
+  "attrs": [
+   "水"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch04/094_泡泡小蛙_battle_v6.png"
+ },
+ {
+  "id": "095",
+  "name": "旋紋小貝",
+  "batch": 4,
+  "batchName": "第 4 批",
+  "tier": "幼萌",
+  "attrs": [
+   "水"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch04/095_旋紋小貝_battle_v2.png"
+ },
+ {
+  "id": "096",
+  "name": "葉片小蟲",
+  "batch": 4,
+  "batchName": "第 4 批",
+  "tier": "幼萌",
+  "attrs": [
+   "蟲",
+   "木"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch04/096_葉片小蟲_battle_v1.png"
+ },
+ {
+  "id": "097",
+  "name": "朝暉雛",
+  "batch": 4,
+  "batchName": "第 4 批",
+  "tier": "青萌",
+  "attrs": [
+   "陽"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch04/097_朝暉雛_battle_v1.png"
+ },
+ {
+  "id": "098",
+  "name": "綿雲兔",
+  "batch": 4,
+  "batchName": "第 4 批",
+  "tier": "青萌",
+  "attrs": [
+   "太極"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch04/098_綿雲兔_battle_v1.png"
+ },
+ {
+  "id": "099",
+  "name": "礁殼巨龜",
+  "batch": 4,
+  "batchName": "第 4 批",
+  "tier": "大萌",
+  "attrs": [
+   "水",
+   "岩"
+  ],
+  "style": "猛獸",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch04/099_礁殼巨龜_battle_v1.png"
+ },
+ {
+  "id": "100",
+  "name": "燼岩守",
+  "batch": 4,
+  "batchName": "第 4 批",
+  "tier": "領地守護靈",
+  "attrs": [
+   "火",
+   "岩"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch04/100_燼岩守_battle_v1.png"
+ },
+ {
+  "id": "101",
+  "name": "星泡小章",
+  "batch": 5,
+  "batchName": "第 5 批",
+  "tier": "幼萌",
+  "attrs": [
+   "水",
+   "夜"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "霓環星章",
+  "src": "/workspace/monster-game/art/batch05/101_星泡小章_battle.png"
+ },
+ {
+  "id": "102",
+  "name": "霓環星章",
+  "batch": 5,
+  "batchName": "第 5 批",
+  "tier": "青萌",
+  "attrs": [
+   "水",
+   "夜"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "星泡小章",
+  "evoTo": "穹瀾星章王",
+  "src": "/workspace/monster-game/art/batch05/102_霓環星章_battle.png"
+ },
+ {
+  "id": "103",
+  "name": "穹瀾星章王",
+  "batch": 5,
+  "batchName": "第 5 批",
+  "tier": "大萌",
+  "attrs": [
+   "水",
+   "夜"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "霓環星章",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch05/103_穹瀾星章王_battle.png"
+ },
+ {
+  "id": "104",
+  "name": "刺棘幼虎",
+  "batch": 5,
+  "batchName": "第 5 批",
+  "tier": "幼萌",
+  "attrs": [
+   "火",
+   "刺"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "焰鱗山貓",
+  "src": "/workspace/monster-game/art/batch05/104_刺棘幼虎_battle.png"
+ },
+ {
+  "id": "105",
+  "name": "焰鱗山貓",
+  "batch": 5,
+  "batchName": "第 5 批",
+  "tier": "青萌",
+  "attrs": [
+   "火",
+   "刺"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "刺棘幼虎",
+  "evoTo": "熾冠石虎",
+  "src": "/workspace/monster-game/art/batch05/105_焰鱗山貓_battle.png"
+ },
+ {
+  "id": "106",
+  "name": "熾冠石虎",
+  "batch": 5,
+  "batchName": "第 5 批",
+  "tier": "大萌",
+  "attrs": [
+   "火",
+   "刺"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "焰鱗山貓",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch05/106_熾冠石虎_battle_v2.png"
+ },
+ {
+  "id": "107",
+  "name": "琥殼小甲龍",
+  "batch": 5,
+  "batchName": "第 5 批",
+  "tier": "幼萌",
+  "attrs": [
+   "岩"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "珀甲棘龍",
+  "src": "/workspace/monster-game/art/batch05/107_琥殼小甲龍_battle.png"
+ },
+ {
+  "id": "108",
+  "name": "珀甲棘龍",
+  "batch": 5,
+  "batchName": "第 5 批",
+  "tier": "青萌",
+  "attrs": [
+   "岩",
+   "土"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "琥殼小甲龍",
+  "evoTo": "古珀重甲龍",
+  "src": "/workspace/monster-game/art/batch05/108_珀甲棘龍_battle.png"
+ },
+ {
+  "id": "109",
+  "name": "古珀重甲龍",
+  "batch": 5,
+  "batchName": "第 5 批",
+  "tier": "大萌",
+  "attrs": [
+   "岩",
+   "土"
+  ],
+  "style": "猛獸",
+  "note": "",
+  "evoFrom": "珀甲棘龍",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch05/109_古珀重甲龍_battle.png"
+ },
+ {
+  "id": "110",
+  "name": "鐵翼小蝠",
+  "batch": 5,
+  "batchName": "第 5 批",
+  "tier": "幼萌",
+  "attrs": [
+   "夜",
+   "鐵"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "磁音夜蝠",
+  "src": "/workspace/monster-game/art/batch05/110_鐵翼小蝠_battle.png"
+ },
+ {
+  "id": "111",
+  "name": "磁音夜蝠",
+  "batch": 5,
+  "batchName": "第 5 批",
+  "tier": "青萌",
+  "attrs": [
+   "夜",
+   "鐵"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "鐵翼小蝠",
+  "evoTo": "黯鐵翼王",
+  "src": "/workspace/monster-game/art/batch05/111_磁音夜蝠_battle.png"
+ },
+ {
+  "id": "112",
+  "name": "黯鐵翼王",
+  "batch": 5,
+  "batchName": "第 5 批",
+  "tier": "大萌",
+  "attrs": [
+   "夜",
+   "鐵"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "磁音夜蝠",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch05/112_黯鐵翼王_battle.png"
+ },
+ {
+  "id": "113",
+  "name": "螢菌海兔",
+  "batch": 5,
+  "batchName": "第 5 批",
+  "tier": "幼萌",
+  "attrs": [
+   "木",
+   "水"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "琉菇海靈",
+  "src": "/workspace/monster-game/art/batch05/113_螢菌海兔_battle.png"
+ },
+ {
+  "id": "114",
+  "name": "琉菇海靈",
+  "batch": 5,
+  "batchName": "第 5 批",
+  "tier": "青萌",
+  "attrs": [
+   "木",
+   "水"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "螢菌海兔",
+  "evoTo": "幽林菌海后",
+  "src": "/workspace/monster-game/art/batch05/114_琉菇海靈_battle.png"
+ },
+ {
+  "id": "115",
+  "name": "幽林菌海后",
+  "batch": 5,
+  "batchName": "第 5 批",
+  "tier": "大萌",
+  "attrs": [
+   "木",
+   "水"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "琉菇海靈",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch05/115_幽林菌海后_battle.png"
+ },
+ {
+  "id": "116",
+  "name": "芒雪小海牛",
+  "batch": 5,
+  "batchName": "第 5 批",
+  "tier": "幼萌",
+  "attrs": [
+   "水",
+   "霜"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "盛夏芒冰牛",
+  "src": "/workspace/monster-game/art/batch05/116_芒雪小海牛_battle.png"
+ },
+ {
+  "id": "117",
+  "name": "盛夏芒冰牛",
+  "batch": 5,
+  "batchName": "第 5 批",
+  "tier": "大萌",
+  "attrs": [
+   "水",
+   "霜"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "芒雪小海牛",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch05/117_盛夏芒冰牛_battle.png"
+ },
+ {
+  "id": "118",
+  "name": "鬆餅慢懶獸",
+  "batch": 5,
+  "batchName": "第 5 批",
+  "tier": "大萌",
+  "attrs": [
+   "木",
+   "仙"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch05/118_鬆餅慢懶獸_battle.png"
+ },
+ {
+  "id": "119",
+  "name": "鎏輪幼豹",
+  "batch": 5,
+  "batchName": "第 5 批",
+  "tier": "幼萌",
+  "attrs": [
+   "鋼",
+   "雷"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "辰金疾豹王",
+  "src": "/workspace/monster-game/art/batch05/119_鎏輪幼豹_battle.png"
+ },
+ {
+  "id": "120",
+  "name": "辰金疾豹王",
+  "batch": 5,
+  "batchName": "第 5 批",
+  "tier": "大萌",
+  "attrs": [
+   "鋼",
+   "雷"
+  ],
+  "style": "猛獸",
+  "note": "",
+  "evoFrom": "鎏輪幼豹",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch05/120_辰金疾豹王_battle.png"
+ },
+ {
+  "id": "121",
+  "name": "寶輪蜂鳥",
+  "batch": 5,
+  "batchName": "第 5 批",
+  "tier": "大萌",
+  "attrs": [
+   "鋼",
+   "風"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch05/121_寶輪蜂鳥_battle.png"
+ },
+ {
+  "id": "122",
+  "name": "摺紙小河馬",
+  "batch": 5,
+  "batchName": "第 5 批",
+  "tier": "幼萌",
+  "attrs": [
+   "水",
+   "凡"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "彩摺巨河馬",
+  "src": "/workspace/monster-game/art/batch05/122_摺紙小河馬_battle.png"
+ },
+ {
+  "id": "123",
+  "name": "彩摺巨河馬",
+  "batch": 5,
+  "batchName": "第 5 批",
+  "tier": "大萌",
+  "attrs": [
+   "水",
+   "鋼"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "摺紙小河馬",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch05/123_彩摺巨河馬_battle.png"
+ },
+ {
+  "id": "124",
+  "name": "雷核晶鱷",
+  "batch": 5,
+  "batchName": "第 5 批",
+  "tier": "大萌",
+  "attrs": [
+   "雷",
+   "水"
+  ],
+  "style": "猛獸",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch05/124_雷核晶鱷_battle.png"
+ },
+ {
+  "id": "125",
+  "name": "穹夢玄貘",
+  "batch": 5,
+  "batchName": "第 5 批",
+  "tier": "領地守護靈",
+  "attrs": [
+   "念",
+   "岩"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch05/125_穹夢玄貘_battle.png"
+ },
+ {
+  "id": "126",
+  "name": "砂尾小貂",
+  "batch": 6,
+  "batchName": "第 6 批",
+  "tier": "幼萌",
+  "attrs": [
+   "凡"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "砂甲貂王",
+  "src": "/workspace/monster-game/art/batch06/reserved/batch06_reserved_砂尾小貂_battle_base_v1.png"
+ },
+ {
+  "id": "127",
+  "name": "砂甲貂王",
+  "batch": 6,
+  "batchName": "第 6 批",
+  "tier": "大萌",
+  "attrs": [
+   "凡",
+   "土"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "砂尾小貂",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch06/reserved/batch06_reserved_砂甲貂王_battle_base_v1.png"
+ },
+ {
+  "id": "128",
+  "name": "絨耳晶龍",
+  "batch": 6,
+  "batchName": "第 6 批",
+  "tier": "幼萌",
+  "attrs": [
+   "刺"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "浮帆棘龍",
+  "src": "/workspace/monster-game/art/batch06/128_絨耳晶龍_battle_base_v2.png"
+ },
+ {
+  "id": "129",
+  "name": "浮帆棘龍",
+  "batch": 6,
+  "batchName": "第 6 批",
+  "tier": "青萌",
+  "attrs": [
+   "刺",
+   "岩"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "絨耳晶龍",
+  "evoTo": "星冠霸棘",
+  "src": "/workspace/monster-game/art/batch06/129_浮帆棘龍_battle_base_v2.png"
+ },
+ {
+  "id": "130",
+  "name": "星冠霸棘",
+  "batch": 6,
+  "batchName": "第 6 批",
+  "tier": "大萌",
+  "attrs": [
+   "刺",
+   "岩"
+  ],
+  "style": "猛獸",
+  "note": "",
+  "evoFrom": "浮帆棘龍",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch06/130_星冠霸棘_battle_base_v2.png"
+ },
+ {
+  "id": "131",
+  "name": "電核絨龍",
+  "batch": 6,
+  "batchName": "第 6 批",
+  "tier": "幼萌",
+  "attrs": [
+   "鋼"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "晶輪電龍",
+  "src": "/workspace/monster-game/art/batch06/131_電核絨龍_battle_base_v2.png"
+ },
+ {
+  "id": "132",
+  "name": "晶輪電龍",
+  "batch": 6,
+  "batchName": "第 6 批",
+  "tier": "青萌",
+  "attrs": [
+   "鋼",
+   "雷"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "電核絨龍",
+  "evoTo": "光輪鋼龍",
+  "src": "/workspace/monster-game/art/batch06/132_晶輪電龍_battle_base_v2.png"
+ },
+ {
+  "id": "133",
+  "name": "光輪鋼龍",
+  "batch": 6,
+  "batchName": "第 6 批",
+  "tier": "大萌",
+  "attrs": [
+   "鋼",
+   "雷"
+  ],
+  "style": "猛獸",
+  "note": "",
+  "evoFrom": "晶輪電龍",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch06/133_光輪鋼龍_battle_base_v2.png"
+ },
+ {
+  "id": "134",
+  "name": "星環白崽",
+  "batch": 6,
+  "batchName": "第 6 批",
+  "tier": "幼萌",
+  "attrs": [
+   "雷"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "磁翼晶虎",
+  "src": "/workspace/monster-game/art/batch06/134_星環白崽_battle_base.png"
+ },
+ {
+  "id": "135",
+  "name": "磁翼晶虎",
+  "batch": 6,
+  "batchName": "第 6 批",
+  "tier": "青萌",
+  "attrs": [
+   "雷",
+   "鐵"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "星環白崽",
+  "evoTo": "星軌白皇",
+  "src": "/workspace/monster-game/art/batch06/135_磁翼晶虎_battle_base_v2.png"
+ },
+ {
+  "id": "136",
+  "name": "星軌白皇",
+  "batch": 6,
+  "batchName": "第 6 批",
+  "tier": "大萌",
+  "attrs": [
+   "雷",
+   "鐵"
+  ],
+  "style": "猛獸",
+  "note": "",
+  "evoFrom": "磁翼晶虎",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch06/136_星軌白皇_battle_base_v2.png"
+ },
+ {
+  "id": "137",
+  "name": "星糖雲精",
+  "batch": 6,
+  "batchName": "第 6 批",
+  "tier": "幼萌",
+  "attrs": [
+   "仙"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "稜鏡糖靈",
+  "src": "/workspace/monster-game/art/batch06/137_星糖雲精_battle_base.png"
+ },
+ {
+  "id": "138",
+  "name": "稜鏡糖靈",
+  "batch": 6,
+  "batchName": "第 6 批",
+  "tier": "青萌",
+  "attrs": [
+   "仙",
+   "念"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "星糖雲精",
+  "evoTo": "萬華星后",
+  "src": "/workspace/monster-game/art/batch06/138_稜鏡糖靈_battle_base.png"
+ },
+ {
+  "id": "139",
+  "name": "萬華星后",
+  "batch": 6,
+  "batchName": "第 6 批",
+  "tier": "大萌",
+  "attrs": [
+   "仙",
+   "念"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "稜鏡糖靈",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch06/139_萬華星后_battle_v2.png"
+ },
+ {
+  "id": "140",
+  "name": "雲紙幼翼",
+  "batch": 6,
+  "batchName": "第 6 批",
+  "tier": "幼萌",
+  "attrs": [
+   "風"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "星翼金龍",
+  "src": "/workspace/monster-game/art/batch06/140_雲紙幼翼_battle_base.png"
+ },
+ {
+  "id": "141",
+  "name": "星翼金龍",
+  "batch": 6,
+  "batchName": "第 6 批",
+  "tier": "大萌",
+  "attrs": [
+   "風",
+   "金"
+  ],
+  "style": "猛獸",
+  "note": "",
+  "evoFrom": "雲紙幼翼",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch06/141_星翼金龍_battle_base.png"
+ },
+ {
+  "id": "142",
+  "name": "星環帶魚",
+  "batch": 6,
+  "batchName": "第 6 批",
+  "tier": "幼萌",
+  "attrs": [
+   "霧"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "星淵皇帶",
+  "src": "/workspace/monster-game/art/batch06/142_星環帶魚_battle_base.png"
+ },
+ {
+  "id": "143",
+  "name": "星淵皇帶",
+  "batch": 6,
+  "batchName": "第 6 批",
+  "tier": "大萌",
+  "attrs": [
+   "霧",
+   "水"
+  ],
+  "style": "猛獸",
+  "note": "",
+  "evoFrom": "星環帶魚",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch06/143_星淵皇帶_battle_base.png"
+ },
+ {
+  "id": "144",
+  "name": "雲舟小象",
+  "batch": 6,
+  "batchName": "第 6 批",
+  "tier": "幼萌",
+  "attrs": [
+   "霜"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "冰舟巨象",
+  "src": "/workspace/monster-game/art/batch06/144_雲舟小象_battle.png"
+ },
+ {
+  "id": "145",
+  "name": "冰舟巨象",
+  "batch": 6,
+  "batchName": "第 6 批",
+  "tier": "大萌",
+  "attrs": [
+   "霜",
+   "土"
+  ],
+  "style": "猛獸",
+  "note": "",
+  "evoFrom": "雲舟小象",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch06/145_冰舟巨象_battle.png"
+ },
+ {
+  "id": "146",
+  "name": "琉羽炎雛",
+  "batch": 6,
+  "batchName": "第 6 批",
+  "tier": "青萌",
+  "attrs": [
+   "陽"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "六翼炎鳳",
+  "src": "/workspace/monster-game/art/batch06/146_琉羽炎雛_battle_base.png"
+ },
+ {
+  "id": "147",
+  "name": "六翼炎鳳",
+  "batch": 6,
+  "batchName": "第 6 批",
+  "tier": "大萌",
+  "attrs": [
+   "陽",
+   "火"
+  ],
+  "style": "猛獸",
+  "note": "",
+  "evoFrom": "琉羽炎雛",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch06/147_六翼炎鳳_battle_v4.png"
+ },
+ {
+  "id": "148",
+  "name": "石輪古魚",
+  "batch": 6,
+  "batchName": "第 6 批",
+  "tier": "青萌",
+  "attrs": [
+   "岩",
+   "水"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch06/148_石輪古魚_battle.png"
+ },
+ {
+  "id": "149",
+  "name": "星輪果衛",
+  "batch": 6,
+  "batchName": "第 6 批",
+  "tier": "青萌",
+  "attrs": [
+   "木",
+   "鐵"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch06/149_星輪果衛_battle.png"
+ },
+ {
+  "id": "150",
+  "name": "星軌翠龍",
+  "batch": 6,
+  "batchName": "第 6 批",
+  "tier": "領地守護靈",
+  "attrs": [
+   "靈",
+   "水"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch06/150_星軌翠龍_battle.png"
+ },
+ {
+  "id": "151",
+  "name": "櫻蝶小狐",
+  "batch": 7,
+  "batchName": "第 7 批",
+  "tier": "幼萌",
+  "attrs": [
+   "仙"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "彩羽蝶鹿",
+  "src": "/workspace/monster-game/art/batch07/151_櫻蝶小狐_battle_v2.png"
+ },
+ {
+  "id": "152",
+  "name": "彩羽蝶鹿",
+  "batch": 7,
+  "batchName": "第 7 批",
+  "tier": "青萌",
+  "attrs": [
+   "仙",
+   "風"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "櫻蝶小狐",
+  "evoTo": "琉翼蝶后",
+  "src": "/workspace/monster-game/art/batch07/152_彩羽蝶鹿_battle_v2.png"
+ },
+ {
+  "id": "153",
+  "name": "琉翼蝶后",
+  "batch": 7,
+  "batchName": "第 7 批",
+  "tier": "大萌",
+  "attrs": [
+   "仙",
+   "風"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "彩羽蝶鹿",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch07/153_琉翼蝶后_battle_v2.png"
+ },
+ {
+  "id": "154",
+  "name": "熔爐火崽",
+  "batch": 7,
+  "batchName": "第 7 批",
+  "tier": "幼萌",
+  "attrs": [
+   "火"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "熾甲猛龍",
+  "src": "/workspace/monster-game/art/batch07/154_熔爐火崽_battle.png"
+ },
+ {
+  "id": "155",
+  "name": "熾甲猛龍",
+  "batch": 7,
+  "batchName": "第 7 批",
+  "tier": "青萌",
+  "attrs": [
+   "火",
+   "鋼"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "熔爐火崽",
+  "evoTo": "熔皇霸龍",
+  "src": "/workspace/monster-game/art/batch07/155_熾甲猛龍_battle.png"
+ },
+ {
+  "id": "156",
+  "name": "熔皇霸龍",
+  "batch": 7,
+  "batchName": "第 7 批",
+  "tier": "大萌",
+  "attrs": [
+   "火",
+   "鋼"
+  ],
+  "style": "猛獸",
+  "note": "",
+  "evoFrom": "熾甲猛龍",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch07/156_熔皇霸龍_battle_v3.png"
+ },
+ {
+  "id": "157",
+  "name": "星羽幼翼",
+  "batch": 7,
+  "batchName": "第 7 批",
+  "tier": "幼萌",
+  "attrs": [
+   "雷"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "疾電翼龍",
+  "src": "/workspace/monster-game/art/batch07/157_星羽幼翼_battle_v2.png"
+ },
+ {
+  "id": "158",
+  "name": "疾電翼龍",
+  "batch": 7,
+  "batchName": "第 7 批",
+  "tier": "青萌",
+  "attrs": [
+   "雷",
+   "風"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "星羽幼翼",
+  "evoTo": "蒼穹雷翼",
+  "src": "/workspace/monster-game/art/batch07/158_疾電翼龍_battle_v2.png"
+ },
+ {
+  "id": "159",
+  "name": "蒼穹雷翼",
+  "batch": 7,
+  "batchName": "第 7 批",
+  "tier": "大萌",
+  "attrs": [
+   "雷",
+   "風"
+  ],
+  "style": "猛獸",
+  "note": "",
+  "evoFrom": "疾電翼龍",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch07/159_蒼穹雷翼_battle_v3.png"
+ },
+ {
+  "id": "160",
+  "name": "星斑幻魚",
+  "batch": 7,
+  "batchName": "第 7 批",
+  "tier": "幼萌",
+  "attrs": [
+   "水"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "珠甲晶鯨",
+  "src": "/workspace/monster-game/art/batch07/160_星斑幻魚_battle.png"
+ },
+ {
+  "id": "161",
+  "name": "珠甲晶鯨",
+  "batch": 7,
+  "batchName": "第 7 批",
+  "tier": "青萌",
+  "attrs": [
+   "水",
+   "念"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "星斑幻魚",
+  "evoTo": "淵星古鯨",
+  "src": "/workspace/monster-game/art/batch07/161_珠甲晶鯨_battle.png"
+ },
+ {
+  "id": "162",
+  "name": "淵星古鯨",
+  "batch": 7,
+  "batchName": "第 7 批",
+  "tier": "大萌",
+  "attrs": [
+   "水",
+   "念"
+  ],
+  "style": "猛獸",
+  "note": "",
+  "evoFrom": "珠甲晶鯨",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch07/162_淵星古鯨_battle.png"
+ },
+ {
+  "id": "163",
+  "name": "苔晶小犀",
+  "batch": 7,
+  "batchName": "第 7 批",
+  "tier": "幼萌",
+  "attrs": [
+   "土"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "翠角巨犀",
+  "src": "/workspace/monster-game/art/batch07/163_苔晶小犀_battle.png"
+ },
+ {
+  "id": "164",
+  "name": "翠角巨犀",
+  "batch": 7,
+  "batchName": "第 7 批",
+  "tier": "大萌",
+  "attrs": [
+   "土",
+   "木"
+  ],
+  "style": "猛獸",
+  "note": "",
+  "evoFrom": "苔晶小犀",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch07/164_翠角巨犀_battle.png"
+ },
+ {
+  "id": "165",
+  "name": "霜芽小駒",
+  "batch": 7,
+  "batchName": "第 7 批",
+  "tier": "幼萌",
+  "attrs": [
+   "霜"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "晨星天馬",
+  "src": "/workspace/monster-game/art/batch07/165_霜芽小駒_battle.png"
+ },
+ {
+  "id": "166",
+  "name": "晨星天馬",
+  "batch": 7,
+  "batchName": "第 7 批",
+  "tier": "大萌",
+  "attrs": [
+   "霜",
+   "陽"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "霜芽小駒",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch07/166_晨星天馬_battle.png"
+ },
+ {
+  "id": "167",
+  "name": "琉罩水母",
+  "batch": 7,
+  "batchName": "第 7 批",
+  "tier": "幼萌",
+  "attrs": [
+   "陰"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "星裙幻母",
+  "src": "/workspace/monster-game/art/batch07/167_琉罩水母_battle.png"
+ },
+ {
+  "id": "168",
+  "name": "星裙幻母",
+  "batch": 7,
+  "batchName": "第 7 批",
+  "tier": "大萌",
+  "attrs": [
+   "陰",
+   "霧"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "琉罩水母",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch07/168_星裙幻母_battle.png"
+ },
+ {
+  "id": "169",
+  "name": "赤螯小蝦",
+  "batch": 7,
+  "batchName": "第 7 批",
+  "tier": "幼萌",
+  "attrs": [
+   "刺"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "珊甲霸蝦",
+  "src": "/workspace/monster-game/art/batch07/169_赤螯小蝦_battle.png"
+ },
+ {
+  "id": "170",
+  "name": "珊甲霸蝦",
+  "batch": 7,
+  "batchName": "第 7 批",
+  "tier": "大萌",
+  "attrs": [
+   "刺",
+   "水"
+  ],
+  "style": "猛獸",
+  "note": "",
+  "evoFrom": "赤螯小蝦",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch07/170_珊甲霸蝦_battle.png"
+ },
+ {
+  "id": "171",
+  "name": "櫻蘭靈狐",
+  "batch": 7,
+  "batchName": "第 7 批",
+  "tier": "青萌",
+  "attrs": [
+   "木",
+   "仙"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch07/171_櫻蘭靈狐_battle.png"
+ },
+ {
+  "id": "172",
+  "name": "黑曜牙獅",
+  "batch": 7,
+  "batchName": "第 7 批",
+  "tier": "大萌",
+  "attrs": [
+   "鋼",
+   "岩"
+  ],
+  "style": "猛獸",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch07/172_黑曜牙獅_battle.png"
+ },
+ {
+  "id": "173",
+  "name": "日輪金雀",
+  "batch": 7,
+  "batchName": "第 7 批",
+  "tier": "大萌",
+  "attrs": [
+   "陣",
+   "陽"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch07/173_日輪金雀_battle.png"
+ },
+ {
+  "id": "174",
+  "name": "雙暈月貓",
+  "batch": 7,
+  "batchName": "第 7 批",
+  "tier": "青萌",
+  "attrs": [
+   "太極",
+   "靈"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch07/174_雙暈月貓_battle.png"
+ },
+ {
+  "id": "175",
+  "name": "玄溟鎮海龜",
+  "batch": 7,
+  "batchName": "第 7 批",
+  "tier": "領地守護靈",
+  "attrs": [
+   "水",
+   "岩"
+  ],
+  "style": "猛獸",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch07/175_玄溟鎮海龜_battle.png"
+ },
+ {
+  "id": "176",
+  "name": "星頸幼獸",
+  "batch": 8,
+  "batchName": "第 8 批",
+  "tier": "幼萌",
+  "attrs": [
+   "陽"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "曜稜長頸獸",
+  "src": "/workspace/monster-game/art/batch08/176_星頸幼獸_battle.png"
+ },
+ {
+  "id": "177",
+  "name": "曜稜長頸獸",
+  "batch": 8,
+  "batchName": "第 8 批",
+  "tier": "青萌",
+  "attrs": [
+   "陽",
+   "鋼"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "星頸幼獸",
+  "evoTo": "穹光星頸皇",
+  "src": "/workspace/monster-game/art/batch08/177_曜稜長頸獸_battle.png"
+ },
+ {
+  "id": "178",
+  "name": "穹光星頸皇",
+  "batch": 8,
+  "batchName": "第 8 批",
+  "tier": "大萌",
+  "attrs": [
+   "陽",
+   "鋼"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "曜稜長頸獸",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch08/178_穹光星頸皇_battle.png"
+ },
+ {
+  "id": "179",
+  "name": "星螺寄居蟹",
+  "batch": 8,
+  "batchName": "第 8 批",
+  "tier": "幼萌",
+  "attrs": [
+   "夜",
+   "岩"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "霓殼星居蟹",
+  "src": "/workspace/monster-game/art/batch08/179_星螺寄居蟹_battle.png"
+ },
+ {
+  "id": "180",
+  "name": "霓殼星居蟹",
+  "batch": 8,
+  "batchName": "第 8 批",
+  "tier": "青萌",
+  "attrs": [
+   "夜",
+   "岩"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "星螺寄居蟹",
+  "evoTo": "穹環星殼蟹",
+  "src": "/workspace/monster-game/art/batch08/180_霓殼星居蟹_battle.png"
+ },
+ {
+  "id": "181",
+  "name": "穹環星殼蟹",
+  "batch": 8,
+  "batchName": "第 8 批",
+  "tier": "大萌",
+  "attrs": [
+   "夜",
+   "岩"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "霓殼星居蟹",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch08/181_穹環星殼蟹_battle.png"
+ },
+ {
+  "id": "182",
+  "name": "琥板小脊龍",
+  "batch": 8,
+  "batchName": "第 8 批",
+  "tier": "幼萌",
+  "attrs": [
+   "土",
+   "岩"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "珀稜脊板龍",
+  "src": "/workspace/monster-game/art/batch08/182_琥板小脊龍_battle.png"
+ },
+ {
+  "id": "183",
+  "name": "珀稜脊板龍",
+  "batch": 8,
+  "batchName": "第 8 批",
+  "tier": "青萌",
+  "attrs": [
+   "土",
+   "岩"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "琥板小脊龍",
+  "evoTo": "古珀巨脊龍",
+  "src": "/workspace/monster-game/art/batch08/183_珀稜脊板龍_battle.png"
+ },
+ {
+  "id": "184",
+  "name": "古珀巨脊龍",
+  "batch": 8,
+  "batchName": "第 8 批",
+  "tier": "大萌",
+  "attrs": [
+   "土",
+   "岩"
+  ],
+  "style": "猛獸",
+  "note": "",
+  "evoFrom": "珀稜脊板龍",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch08/184_古珀巨脊龍_battle.png"
+ },
+ {
+  "id": "185",
+  "name": "螢菇小燈魚",
+  "batch": 8,
+  "batchName": "第 8 批",
+  "tier": "幼萌",
+  "attrs": [
+   "水",
+   "靈"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "菌燈幻海魚",
+  "src": "/workspace/monster-game/art/batch08/185_螢菇小燈魚_battle.png"
+ },
+ {
+  "id": "186",
+  "name": "菌燈幻海魚",
+  "batch": 8,
+  "batchName": "第 8 批",
+  "tier": "青萌",
+  "attrs": [
+   "水",
+   "靈"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "螢菇小燈魚",
+  "evoTo": "幽淵菌燈王",
+  "src": "/workspace/monster-game/art/batch08/186_菌燈幻海魚_battle.png"
+ },
+ {
+  "id": "187",
+  "name": "幽淵菌燈王",
+  "batch": 8,
+  "batchName": "第 8 批",
+  "tier": "大萌",
+  "attrs": [
+   "水",
+   "靈"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "菌燈幻海魚",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch08/187_幽淵菌燈王_battle.png"
+ },
+ {
+  "id": "188",
+  "name": "霜晶小海豹",
+  "batch": 8,
+  "batchName": "第 8 批",
+  "tier": "幼萌",
+  "attrs": [
+   "水",
+   "霜"
+  ],
+  "style": "極光冰雕透明冰獸",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "極光冰雕豹",
+  "src": "/workspace/monster-game/art/batch08/188_霜晶小海豹_battle.png"
+ },
+ {
+  "id": "189",
+  "name": "極光冰雕豹",
+  "batch": 8,
+  "batchName": "第 8 批",
+  "tier": "大萌",
+  "attrs": [
+   "水",
+   "霜"
+  ],
+  "style": "極光冰雕透明冰獸",
+  "note": "",
+  "evoFrom": "霜晶小海豹",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch08/189_極光冰雕豹_battle.png"
+ },
+ {
+  "id": "190",
+  "name": "墨韻雲袋熊",
+  "batch": 8,
+  "batchName": "第 8 批",
+  "tier": "大萌",
+  "attrs": [
+   "凡",
+   "靈"
+  ],
+  "style": "東方水墨筆韻幻獸",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch08/190_墨韻雲袋熊_battle.png"
+ },
+ {
+  "id": "191",
+  "name": "鎏角小岩羊",
+  "batch": 8,
+  "batchName": "第 8 批",
+  "tier": "幼萌",
+  "attrs": [
+   "鋼",
+   "岩"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "辰輪金角羊",
+  "src": "/workspace/monster-game/art/batch08/191_鎏角小岩羊_battle.png"
+ },
+ {
+  "id": "192",
+  "name": "辰輪金角羊",
+  "batch": 8,
+  "batchName": "第 8 批",
+  "tier": "大萌",
+  "attrs": [
+   "鋼",
+   "岩"
+  ],
+  "style": "猛獸",
+  "note": "",
+  "evoFrom": "鎏角小岩羊",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch08/192_辰輪金角羊_battle.png"
+ },
+ {
+  "id": "193",
+  "name": "寶軸晶蜻蜓",
+  "batch": 8,
+  "batchName": "第 8 批",
+  "tier": "大萌",
+  "attrs": [
+   "鋼",
+   "蟲"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch08/193_寶軸晶蜻蜓_battle.png"
+ },
+ {
+  "id": "194",
+  "name": "彩木小駱駝",
+  "batch": 8,
+  "batchName": "第 8 批",
+  "tier": "幼萌",
+  "attrs": [
+   "凡",
+   "土"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "磁塊駝舟王",
+  "src": "/workspace/monster-game/art/batch08/194_彩木小駱駝_battle.png"
+ },
+ {
+  "id": "195",
+  "name": "磁塊駝舟王",
+  "batch": 8,
+  "batchName": "第 8 批",
+  "tier": "大萌",
+  "attrs": [
+   "凡",
+   "鋼"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "彩木小駱駝",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch08/195_磁塊駝舟王_battle.png"
+ },
+ {
+  "id": "196",
+  "name": "焰晶幼飛龍",
+  "batch": 8,
+  "batchName": "第 8 批",
+  "tier": "幼萌",
+  "attrs": [
+   "火",
+   "風"
+  ],
+  "style": "純萌",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "緋翼晶飛龍",
+  "src": "/workspace/monster-game/art/batch08/196_焰晶幼飛龍_battle.png"
+ },
+ {
+  "id": "197",
+  "name": "緋翼晶飛龍",
+  "batch": 8,
+  "batchName": "第 8 批",
+  "tier": "青萌",
+  "attrs": [
+   "火",
+   "風"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "焰晶幼飛龍",
+  "evoTo": "熾穹琉璃龍",
+  "src": "/workspace/monster-game/art/batch08/197_緋翼晶飛龍_battle.png"
+ },
+ {
+  "id": "198",
+  "name": "熾穹琉璃龍",
+  "batch": 8,
+  "batchName": "第 8 批",
+  "tier": "大萌",
+  "attrs": [
+   "火",
+   "風"
+  ],
+  "style": "猛獸",
+  "note": "",
+  "evoFrom": "緋翼晶飛龍",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch08/198_熾穹琉璃龍_battle.png"
+ },
+ {
+  "id": "199",
+  "name": "熔岩晶巨蜥",
+  "batch": 8,
+  "batchName": "第 8 批",
+  "tier": "大萌",
+  "attrs": [
+   "火",
+   "岩"
+  ],
+  "style": "猛獸",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch08/199_熔岩晶巨蜥_battle.png"
+ },
+ {
+  "id": "200",
+  "name": "曜淵翠星蟒",
+  "batch": 8,
+  "batchName": "第 8 批",
+  "tier": "領地守護靈",
+  "attrs": [
+   "靈",
+   "岩"
+  ],
+  "style": "萌帥",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch08/200_曜淵翠星蟒_battle.png"
+ },
+ {
+  "id": "201",
+  "name": "琉璃小守宮",
+  "batch": 9,
+  "batchName": "第 9 批",
+  "tier": "幼萌",
+  "attrs": [
+   "岩",
+   "光"
+  ],
+  "style": "彩繪玻璃與琉璃彩晶獸",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "彩窗變色蜥",
+  "src": "/workspace/monster-game/art/batch09/201_琉璃小守宮_battle.png"
+ },
+ {
+  "id": "202",
+  "name": "彩窗變色蜥",
+  "batch": 9,
+  "batchName": "第 9 批",
+  "tier": "青萌",
+  "attrs": [
+   "岩",
+   "光"
+  ],
+  "style": "彩繪玻璃與琉璃彩晶獸",
+  "note": "",
+  "evoFrom": "琉璃小守宮",
+  "evoTo": "綺晶琉璃皇",
+  "src": "/workspace/monster-game/art/batch09/202_彩窗變色蜥_battle.png"
+ },
+ {
+  "id": "203",
+  "name": "綺晶琉璃皇",
+  "batch": 9,
+  "batchName": "第 9 批",
+  "tier": "大萌",
+  "attrs": [
+   "岩",
+   "光"
+  ],
+  "style": "彩繪玻璃與琉璃彩晶獸",
+  "note": "",
+  "evoFrom": "彩窗變色蜥",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch09/203_綺晶琉璃皇_battle.png"
+ },
+ {
+  "id": "204",
+  "name": "雷雲小電球",
+  "batch": 9,
+  "batchName": "第 9 批",
+  "tier": "幼萌",
+  "attrs": [
+   "電",
+   "風"
+  ],
+  "style": "氣象天氣精靈",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "虹嵐雲精靈",
+  "src": "/workspace/monster-game/art/batch09/204_雷雲小電球_battle.png"
+ },
+ {
+  "id": "205",
+  "name": "虹嵐雲精靈",
+  "batch": 9,
+  "batchName": "第 9 批",
+  "tier": "青萌",
+  "attrs": [
+   "電",
+   "水"
+  ],
+  "style": "氣象天氣精靈",
+  "note": "",
+  "evoFrom": "雷雲小電球",
+  "evoTo": "穹雷霓虹君",
+  "src": "/workspace/monster-game/art/batch09/205_虹嵐雲精靈_battle.png"
+ },
+ {
+  "id": "206",
+  "name": "穹雷霓虹君",
+  "batch": 9,
+  "batchName": "第 9 批",
+  "tier": "大萌",
+  "attrs": [
+   "電",
+   "風"
+  ],
+  "style": "氣象天氣精靈",
+  "note": "",
+  "evoFrom": "虹嵐雲精靈",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch09/206_穹雷霓虹君_battle.png"
+ },
+ {
+  "id": "207",
+  "name": "冰雕小雪狐",
+  "batch": 9,
+  "batchName": "第 9 批",
+  "tier": "幼萌",
+  "attrs": [
+   "霜",
+   "光"
+  ],
+  "style": "極光冰雕透明冰獸",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "極光冰棱狐",
+  "src": "/workspace/monster-game/art/batch09/207_冰雕小雪狐_battle.png"
+ },
+ {
+  "id": "208",
+  "name": "極光冰棱狐",
+  "batch": 9,
+  "batchName": "第 9 批",
+  "tier": "青萌",
+  "attrs": [
+   "霜",
+   "光"
+  ],
+  "style": "極光冰雕透明冰獸",
+  "note": "",
+  "evoFrom": "冰雕小雪狐",
+  "evoTo": "冰魄極光狼",
+  "src": "/workspace/monster-game/art/batch09/208_極光冰棱狐_battle.png"
+ },
+ {
+  "id": "209",
+  "name": "冰魄極光狼",
+  "batch": 9,
+  "batchName": "第 9 批",
+  "tier": "大萌",
+  "attrs": [
+   "霜",
+   "仙"
+  ],
+  "style": "極光冰雕透明冰獸",
+  "note": "",
+  "evoFrom": "極光冰棱狐",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch09/209_冰魄極光狼_battle.png"
+ },
+ {
+  "id": "210",
+  "name": "墨韻小錦鯉",
+  "batch": 9,
+  "batchName": "第 9 批",
+  "tier": "幼萌",
+  "attrs": [
+   "水",
+   "仙"
+  ],
+  "style": "東方水墨筆韻幻獸",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "飛白水墨鯉",
+  "src": "/workspace/monster-game/art/batch09/210_墨韻小錦鯉_battle.png"
+ },
+ {
+  "id": "211",
+  "name": "飛白水墨鯉",
+  "batch": 9,
+  "batchName": "第 9 批",
+  "tier": "大萌",
+  "attrs": [
+   "水",
+   "仙"
+  ],
+  "style": "東方水墨筆韻幻獸",
+  "note": "",
+  "evoFrom": "墨韻小錦鯉",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch09/211_飛白水墨鯉_battle.png"
+ },
+ {
+  "id": "212",
+  "name": "丹青水墨鶴",
+  "batch": 9,
+  "batchName": "第 9 批",
+  "tier": "大萌",
+  "attrs": [
+   "風",
+   "仙"
+  ],
+  "style": "東方水墨筆韻幻獸",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch09/212_丹青水墨鶴_battle.png"
+ },
+ {
+  "id": "213",
+  "name": "褶箱小音熊",
+  "batch": 9,
+  "batchName": "第 9 批",
+  "tier": "幼萌",
+  "attrs": [
+   "凡",
+   "風"
+  ],
+  "style": "樂器音律節奏獸",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "韻風手風熊",
+  "src": "/workspace/monster-game/art/batch09/213_褶箱小音熊_battle.png"
+ },
+ {
+  "id": "214",
+  "name": "韻風手風熊",
+  "batch": 9,
+  "batchName": "第 9 批",
+  "tier": "大萌",
+  "attrs": [
+   "凡",
+   "風"
+  ],
+  "style": "樂器音律節奏獸",
+  "note": "",
+  "evoFrom": "褶箱小音熊",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch09/214_韻風手風熊_battle.png"
+ },
+ {
+  "id": "215",
+  "name": "絲弦小音狸",
+  "batch": 9,
+  "batchName": "第 9 批",
+  "tier": "幼萌",
+  "attrs": [
+   "木",
+   "念"
+  ],
+  "style": "樂器音律節奏獸",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "雅韻古箏狸",
+  "src": "/workspace/monster-game/art/batch09/215_絲弦小音狸_battle.png"
+ },
+ {
+  "id": "216",
+  "name": "雅韻古箏狸",
+  "batch": 9,
+  "batchName": "第 9 批",
+  "tier": "大萌",
+  "attrs": [
+   "木",
+   "念"
+  ],
+  "style": "樂器音律節奏獸",
+  "note": "",
+  "evoFrom": "絲弦小音狸",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch09/216_雅韻古箏狸_battle.png"
+ },
+ {
+  "id": "217",
+  "name": "水墨小竹熊",
+  "batch": 9,
+  "batchName": "第 9 批",
+  "tier": "幼萌",
+  "attrs": [
+   "木",
+   "水"
+  ],
+  "style": "東方水墨筆韻幻獸",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "潑墨竹熊王",
+  "src": "/workspace/monster-game/art/batch09/217_水墨小竹熊_battle.png"
+ },
+ {
+  "id": "218",
+  "name": "潑墨竹熊王",
+  "batch": 9,
+  "batchName": "第 9 批",
+  "tier": "大萌",
+  "attrs": [
+   "木",
+   "水"
+  ],
+  "style": "東方水墨筆韻幻獸",
+  "note": "",
+  "evoFrom": "水墨小竹熊",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch09/218_潑墨竹熊王_battle.png"
+ },
+ {
+  "id": "219",
+  "name": "琥珀小奇蝦",
+  "batch": 9,
+  "batchName": "第 9 批",
+  "tier": "大萌",
+  "attrs": [
+   "水",
+   "岩"
+  ],
+  "style": "史前化石與琥珀古獸",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch09/219_琥珀小奇蝦_battle.png"
+ },
+ {
+  "id": "220",
+  "name": "翠晶幼飛龍",
+  "batch": 9,
+  "batchName": "第 9 批",
+  "tier": "幼萌",
+  "attrs": [
+   "電",
+   "風"
+  ],
+  "style": "高魔幻跨物種融合",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "嵐電翠晶龍",
+  "src": "/workspace/monster-game/art/batch09/220_翠晶幼飛龍_battle.png"
+ },
+ {
+  "id": "221",
+  "name": "嵐電翠晶龍",
+  "batch": 9,
+  "batchName": "第 9 批",
+  "tier": "青萌",
+  "attrs": [
+   "電",
+   "風"
+  ],
+  "style": "高魔幻跨物種融合",
+  "note": "",
+  "evoFrom": "翠晶幼飛龍",
+  "evoTo": "穹嵐電晶龍",
+  "src": "/workspace/monster-game/art/batch09/221_嵐電翠晶龍_battle.png"
+ },
+ {
+  "id": "222",
+  "name": "穹嵐電晶龍",
+  "batch": 9,
+  "batchName": "第 9 批",
+  "tier": "大萌",
+  "attrs": [
+   "電",
+   "風"
+  ],
+  "style": "高魔幻跨物種融合",
+  "note": "",
+  "evoFrom": "嵐電翠晶龍",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch09/222_穹嵐電晶龍_battle.png"
+ },
+ {
+  "id": "223",
+  "name": "琉金星海龜",
+  "batch": 9,
+  "batchName": "第 9 批",
+  "tier": "青萌",
+  "attrs": [
+   "水",
+   "岩"
+  ],
+  "style": "高魔幻跨物種融合",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "穹海琉星龜",
+  "src": "/workspace/monster-game/art/batch09/223_琉金星海龜_battle.png"
+ },
+ {
+  "id": "224",
+  "name": "穹海琉星龜",
+  "batch": 9,
+  "batchName": "第 9 批",
+  "tier": "大萌",
+  "attrs": [
+   "水",
+   "岩"
+  ],
+  "style": "高魔幻跨物種融合",
+  "note": "",
+  "evoFrom": "琉金星海龜",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch09/224_穹海琉星龜_battle.png"
+ },
+ {
+  "id": "225",
+  "name": "淵瀾彩晶皇",
+  "batch": 9,
+  "batchName": "第 9 批",
+  "tier": "領地守護靈",
+  "attrs": [
+   "水",
+   "光"
+  ],
+  "style": "高魔幻跨物種融合",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch09/225_淵瀾彩晶皇_battle.png"
+ },
+ {
+  "id": "226",
+  "name": "彩璃小圓貝",
+  "batch": 10,
+  "batchName": "第 10 批",
+  "tier": "幼萌",
+  "attrs": [
+   "水",
+   "光"
+  ],
+  "style": "彩繪玻璃與琉璃彩晶獸",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "綺光琉璃螺",
+  "src": "/workspace/monster-game/art/batch10/226_彩璃小圓貝_battle.png"
+ },
+ {
+  "id": "227",
+  "name": "綺光琉璃螺",
+  "batch": 10,
+  "batchName": "第 10 批",
+  "tier": "大萌",
+  "attrs": [
+   "水",
+   "光"
+  ],
+  "style": "彩繪玻璃與琉璃彩晶獸",
+  "note": "",
+  "evoFrom": "彩璃小圓貝",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch10/227_綺光琉璃螺_battle.png"
+ },
+ {
+  "id": "228",
+  "name": "彩窗琉璃蝶",
+  "batch": 10,
+  "batchName": "第 10 批",
+  "tier": "大萌",
+  "attrs": [
+   "蟲",
+   "光"
+  ],
+  "style": "彩繪玻璃與琉璃彩晶獸",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch10/228_彩窗琉璃蝶_battle.png"
+ },
+ {
+  "id": "229",
+  "name": "晨霧小露靈",
+  "batch": 10,
+  "batchName": "第 10 批",
+  "tier": "幼萌",
+  "attrs": [
+   "水",
+   "風"
+  ],
+  "style": "氣象天氣精靈",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "旋風小渦靈",
+  "src": "/workspace/monster-game/art/batch10/229_晨霧小露靈_battle.png"
+ },
+ {
+  "id": "230",
+  "name": "旋風小渦靈",
+  "batch": 10,
+  "batchName": "第 10 批",
+  "tier": "青萌",
+  "attrs": [
+   "風",
+   "霜"
+  ],
+  "style": "氣象天氣精靈",
+  "note": "",
+  "evoFrom": "晨霧小露靈",
+  "evoTo": "嵐霜龍捲君",
+  "src": "/workspace/monster-game/art/batch10/230_旋風小渦靈_battle.png"
+ },
+ {
+  "id": "231",
+  "name": "嵐霜龍捲君",
+  "batch": 10,
+  "batchName": "第 10 批",
+  "tier": "大萌",
+  "attrs": [
+   "風",
+   "霜"
+  ],
+  "style": "氣象天氣精靈",
+  "note": "",
+  "evoFrom": "旋風小渦靈",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch10/231_嵐霜龍捲君_battle.png"
+ },
+ {
+  "id": "232",
+  "name": "冰花小雪鹿",
+  "batch": 10,
+  "batchName": "第 10 批",
+  "tier": "幼萌",
+  "attrs": [
+   "霜",
+   "木"
+  ],
+  "style": "極光冰雕透明冰獸",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "翠光冰雕鹿",
+  "src": "/workspace/monster-game/art/batch10/232_冰花小雪鹿_battle.png"
+ },
+ {
+  "id": "233",
+  "name": "翠光冰雕鹿",
+  "batch": 10,
+  "batchName": "第 10 批",
+  "tier": "青萌",
+  "attrs": [
+   "霜",
+   "木"
+  ],
+  "style": "極光冰雕透明冰獸",
+  "note": "",
+  "evoFrom": "冰花小雪鹿",
+  "evoTo": "極穹冰花鹿",
+  "src": "/workspace/monster-game/art/batch10/233_翠光冰雕鹿_battle.png"
+ },
+ {
+  "id": "234",
+  "name": "極穹冰花鹿",
+  "batch": 10,
+  "batchName": "第 10 批",
+  "tier": "大萌",
+  "attrs": [
+   "霜",
+   "仙"
+  ],
+  "style": "極光冰雕透明冰獸",
+  "note": "",
+  "evoFrom": "翠光冰雕鹿",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch10/234_極穹冰花鹿_battle.png"
+ },
+ {
+  "id": "235",
+  "name": "墨點小山貓",
+  "batch": 10,
+  "batchName": "第 10 批",
+  "tier": "幼萌",
+  "attrs": [
+   "夜",
+   "凡"
+  ],
+  "style": "東方水墨筆韻幻獸",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "潑墨雲步貓",
+  "src": "/workspace/monster-game/art/batch10/235_墨點小山貓_battle.png"
+ },
+ {
+  "id": "236",
+  "name": "潑墨雲步貓",
+  "batch": 10,
+  "batchName": "第 10 批",
+  "tier": "青萌",
+  "attrs": [
+   "夜",
+   "風"
+  ],
+  "style": "東方水墨筆韻幻獸",
+  "note": "",
+  "evoFrom": "墨點小山貓",
+  "evoTo": "墨韻玄影豹",
+  "src": "/workspace/monster-game/art/batch10/236_潑墨雲步貓_battle.png"
+ },
+ {
+  "id": "237",
+  "name": "墨韻玄影豹",
+  "batch": 10,
+  "batchName": "第 10 批",
+  "tier": "大萌",
+  "attrs": [
+   "夜",
+   "風"
+  ],
+  "style": "東方水墨筆韻幻獸",
+  "note": "",
+  "evoFrom": "潑墨雲步貓",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch10/237_墨韻玄影豹_battle.png"
+ },
+ {
+  "id": "238",
+  "name": "晨霞小雲獅",
+  "batch": 10,
+  "batchName": "第 10 批",
+  "tier": "幼萌",
+  "attrs": [],
+  "style": "氣象天氣精靈（朝霞雲獅）",
+  "note": "屬性資料未載明",
+  "evoFrom": "",
+  "evoTo": "曦陽霓雲獅",
+  "src": "/workspace/monster-game/art/batch10/238_晨霞小雲獅_battle.png"
+ },
+ {
+  "id": "239",
+  "name": "曦陽霓雲獅",
+  "batch": 10,
+  "batchName": "第 10 批",
+  "tier": "大萌",
+  "attrs": [],
+  "style": "氣象天氣精靈（朝霞雲獅）",
+  "note": "屬性資料未載明",
+  "evoFrom": "晨霞小雲獅",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch10/239_曦陽霓雲獅_battle.png"
+ },
+ {
+  "id": "240",
+  "name": "墨浪小水獺",
+  "batch": 10,
+  "batchName": "第 10 批",
+  "tier": "幼萌",
+  "attrs": [],
+  "style": "東方水墨筆韻幻獸（水墨水獺）",
+  "note": "屬性資料未載明",
+  "evoFrom": "",
+  "evoTo": "飛白水墨獺",
+  "src": "/workspace/monster-game/art/batch10/240_墨浪小水獺_battle.png"
+ },
+ {
+  "id": "241",
+  "name": "飛白水墨獺",
+  "batch": 10,
+  "batchName": "第 10 批",
+  "tier": "大萌",
+  "attrs": [],
+  "style": "東方水墨筆韻幻獸（水墨水獺）",
+  "note": "屬性資料未載明",
+  "evoFrom": "墨浪小水獺",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch10/241_飛白水墨獺_battle.png"
+ },
+ {
+  "id": "242",
+  "name": "冰雕小白熊",
+  "batch": 10,
+  "batchName": "第 10 批",
+  "tier": "幼萌",
+  "attrs": [
+   "霜",
+   "光"
+  ],
+  "style": "極光冰雕透明冰獸",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "極光冰晶熊王",
+  "src": "/workspace/monster-game/art/batch10/242_冰雕小白熊_battle.png"
+ },
+ {
+  "id": "243",
+  "name": "極光冰晶熊王",
+  "batch": 10,
+  "batchName": "第 10 批",
+  "tier": "大萌",
+  "attrs": [
+   "霜",
+   "光"
+  ],
+  "style": "極光冰雕透明冰獸",
+  "note": "",
+  "evoFrom": "冰雕小白熊",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch10/243_極光冰晶熊王_battle.png"
+ },
+ {
+  "id": "244",
+  "name": "辰針金羚王",
+  "batch": 10,
+  "batchName": "第 10 批",
+  "tier": "大萌",
+  "attrs": [
+   "鋼",
+   "風"
+  ],
+  "style": "高精密鐘錶機械獸",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch10/244_辰針金羚王_battle.png"
+ },
+ {
+  "id": "245",
+  "name": "晨星幼飛龍",
+  "batch": 10,
+  "batchName": "第 10 批",
+  "tier": "幼萌",
+  "attrs": [
+   "風",
+   "仙"
+  ],
+  "style": "高魔幻跨物種融合",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "曜羽晶飛龍",
+  "src": "/workspace/monster-game/art/batch10/245_晨星幼飛龍_battle.png"
+ },
+ {
+  "id": "246",
+  "name": "曜羽晶飛龍",
+  "batch": 10,
+  "batchName": "第 10 批",
+  "tier": "青萌",
+  "attrs": [
+   "風",
+   "仙"
+  ],
+  "style": "高魔幻跨物種融合",
+  "note": "",
+  "evoFrom": "晨星幼飛龍",
+  "evoTo": "晨曦星穹龍",
+  "src": "/workspace/monster-game/art/batch10/246_曜羽晶飛龍_battle.png"
+ },
+ {
+  "id": "247",
+  "name": "晨曦星穹龍",
+  "batch": 10,
+  "batchName": "第 10 批",
+  "tier": "大萌",
+  "attrs": [
+   "風",
+   "仙"
+  ],
+  "style": "高魔幻跨物種融合",
+  "note": "",
+  "evoFrom": "曜羽晶飛龍",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch10/247_晨曦星穹龍_battle.png"
+ },
+ {
+  "id": "248",
+  "name": "螢礁珊瑚蟹",
+  "batch": 10,
+  "batchName": "第 10 批",
+  "tier": "青萌",
+  "attrs": [
+   "水",
+   "木"
+  ],
+  "style": "夜光菌菇與深海發光精靈",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch10/248_螢礁珊瑚蟹_battle.png"
+ },
+ {
+  "id": "249",
+  "name": "曜紫晶皇蠍",
+  "batch": 10,
+  "batchName": "第 10 批",
+  "tier": "大萌",
+  "attrs": [
+   "毒",
+   "鋼"
+  ],
+  "style": "高魔幻跨物種融合",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch10/249_曜紫晶皇蠍_battle.png"
+ },
+ {
+  "id": "250",
+  "name": "伴途墨星皇",
+  "batch": 10,
+  "batchName": "第 10 批",
+  "tier": "領地守護靈",
+  "attrs": [
+   "太極",
+   "仙"
+  ],
+  "style": "高魔幻跨物種融合",
+  "note": "",
+  "evoFrom": "",
+  "evoTo": "",
+  "src": "/workspace/monster-game/art/batch10/250_伴途墨星皇_battle.png"
+ }
+]

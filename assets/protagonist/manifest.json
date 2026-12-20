@@ -1,0 +1,749 @@
+{
+  "canvas": {
+    "width": 420,
+    "height": 560
+  },
+  "anchor": {
+    "name": "兩眼中心",
+    "x": 210,
+    "y": 190
+  },
+  "說明": "所有分層皆為 420x560 透明底，直接以左上角 (0,0) 對齊疊放即可，不需再位移。",
+  "layer_order": [
+    "body",
+    "pants",
+    "shoes",
+    "shirt",
+    "pack_or_cape",
+    "face",
+    "hair",
+    "hat"
+  ],
+  "parts": {
+    "body": [
+      {
+        "gender": "boy",
+        "body": "slim",
+        "file": "body/body_boy_slim.png",
+        "note": "",
+        "name": "男生・纖細"
+      },
+      {
+        "gender": "boy",
+        "body": "standard",
+        "file": "body/body_boy_standard.png",
+        "note": "",
+        "name": "男生・標準"
+      },
+      {
+        "gender": "boy",
+        "body": "sturdy",
+        "file": "body/body_boy_sturdy.png",
+        "note": "",
+        "name": "男生・健壯"
+      },
+      {
+        "gender": "girl",
+        "body": "slim",
+        "file": "body/body_girl_slim.png",
+        "note": "",
+        "name": "女生・纖細"
+      },
+      {
+        "gender": "girl",
+        "body": "standard",
+        "file": "body/body_girl_standard.png",
+        "note": "",
+        "name": "女生・標準"
+      },
+      {
+        "gender": "girl",
+        "body": "sturdy",
+        "file": "body/body_girl_sturdy.png",
+        "note": "",
+        "name": "女生・健壯"
+      },
+      {
+        "gender": "neutral",
+        "body": "slim",
+        "file": "body/body_neutral_slim.png",
+        "note": "中性暫用男生素體",
+        "name": "中性・纖細"
+      },
+      {
+        "gender": "neutral",
+        "body": "standard",
+        "file": "body/body_neutral_standard.png",
+        "note": "中性暫用男生素體",
+        "name": "中性・標準"
+      },
+      {
+        "gender": "neutral",
+        "body": "sturdy",
+        "file": "body/body_neutral_sturdy.png",
+        "note": "中性暫用男生素體",
+        "name": "中性・健壯"
+      }
+    ],
+    "hair": [
+      {
+        "id": "short",
+        "file": "hair/hair_short.png",
+        "tintable": true,
+        "name": "短碎髮"
+      },
+      {
+        "id": "wave",
+        "file": "hair/hair_wave.png",
+        "tintable": true,
+        "name": "微捲短髮"
+      },
+      {
+        "id": "middle",
+        "file": "hair/hair_middle.png",
+        "tintable": true,
+        "name": "中分中長髮"
+      },
+      {
+        "id": "pony",
+        "file": "hair/hair_pony.png",
+        "tintable": true,
+        "name": "高馬尾"
+      },
+      {
+        "id": "twin",
+        "file": "hair/hair_twin.png",
+        "tintable": true,
+        "name": "雙馬尾"
+      },
+      {
+        "id": "side",
+        "file": "hair/hair_side.png",
+        "tintable": true,
+        "name": "俐落側分"
+      }
+    ],
+    "face": [
+      {
+        "id": "round",
+        "file": "face/face_round.png",
+        "name": "圓潤開朗"
+      },
+      {
+        "id": "soft",
+        "file": "face/face_soft.png",
+        "name": "清秀溫和"
+      },
+      {
+        "id": "sharp",
+        "file": "face/face_sharp.png",
+        "name": "俐落有神"
+      },
+      {
+        "id": "bright",
+        "file": "face/face_bright.png",
+        "name": "元氣微笑"
+      }
+    ],
+    "hat": [
+      {
+        "id": "none",
+        "file": null,
+        "name": "無帽子"
+      },
+      {
+        "id": "straw",
+        "file": "hat/hat_straw.png",
+        "tintable": true,
+        "name": "旅人草帽"
+      },
+      {
+        "id": "beret",
+        "file": "hat/hat_beret.png",
+        "tintable": true,
+        "name": "復古貝雷帽"
+      },
+      {
+        "id": "bucket",
+        "file": "hat/hat_bucket.png",
+        "tintable": true,
+        "name": "探險漁夫帽"
+      },
+      {
+        "id": "bandana",
+        "file": "hat/hat_bandana.png",
+        "tintable": true,
+        "name": "布頭巾"
+      }
+    ],
+    "shirt": [
+      {
+        "id": "shirt",
+        "file": "shirt/shirt_shirt.png",
+        "tintable": true,
+        "name": "旅人襯衫"
+      },
+      {
+        "id": "vest",
+        "file": "shirt/shirt_vest.png",
+        "tintable": true,
+        "name": "針織背心"
+      },
+      {
+        "id": "jacket",
+        "file": "shirt/shirt_jacket.png",
+        "tintable": true,
+        "name": "冒險夾克"
+      },
+      {
+        "id": "hoodie",
+        "file": "shirt/shirt_hoodie.png",
+        "tintable": true,
+        "name": "連帽短衫"
+      },
+      {
+        "id": "coat",
+        "file": "shirt/shirt_coat.png",
+        "tintable": true,
+        "name": "學院外套"
+      }
+    ],
+    "pants": [
+      {
+        "id": "straight",
+        "file": "pants/pants_straight.png",
+        "tintable": true,
+        "name": "直筒長褲"
+      },
+      {
+        "id": "shorts",
+        "file": "pants/pants_shorts.png",
+        "tintable": true,
+        "name": "冒險短褲"
+      },
+      {
+        "id": "skirt",
+        "file": "pants/pants_skirt.png",
+        "tintable": true,
+        "name": "百褶裙"
+      },
+      {
+        "id": "cargo",
+        "file": "pants/pants_cargo.png",
+        "tintable": true,
+        "name": "多袋工裝褲"
+      },
+      {
+        "id": "overall",
+        "file": "pants/pants_overall.png",
+        "tintable": true,
+        "name": "吊帶褲"
+      }
+    ],
+    "shoes": [
+      {
+        "id": "boots",
+        "file": "shoes/shoes_boots.png",
+        "tintable": true,
+        "name": "旅人短靴"
+      },
+      {
+        "id": "canvas",
+        "file": "shoes/shoes_canvas.png",
+        "tintable": true,
+        "name": "帆布布鞋"
+      },
+      {
+        "id": "lace",
+        "file": "shoes/shoes_lace.png",
+        "tintable": true,
+        "name": "綁帶皮鞋"
+      },
+      {
+        "id": "sandals",
+        "file": "shoes/shoes_sandals.png",
+        "tintable": true,
+        "name": "輕便涼鞋"
+      }
+    ],
+    "pack": [
+      {
+        "id": "none",
+        "file": null,
+        "name": "無配件"
+      },
+      {
+        "id": "pack",
+        "file": "pack/pack_pack.png",
+        "tintable": true,
+        "name": "雙肩旅人包"
+      },
+      {
+        "id": "satchel",
+        "file": "pack/pack_satchel.png",
+        "tintable": true,
+        "name": "側背小書包"
+      },
+      {
+        "id": "cape",
+        "file": "pack/pack_cape.png",
+        "tintable": true,
+        "name": "紅棕短斗篷"
+      },
+      {
+        "id": "cloak",
+        "file": "pack/pack_cloak.png",
+        "tintable": true,
+        "name": "冒險長披風"
+      }
+    ]
+  },
+  "recolor": "換色建議：保留明度，只替換色相與飽和度（例如在 HSV 空間把布料主色換成目標色），線稿深棕色不要換。",
+  "limits": "目前分層為正面站姿，供創角大圖預覽與正面展示；地圖四方向走路／跑步尚未拆成同畫風分層。衣服分層以標準身材繪製，纖細／健壯身材需水平縮放配合。",
+  "paths": "manifest 內的 file 路徑都相對於 protagonist/ 資料夾。",
+  "colors": {
+    "hair_color": [
+      {
+        "id": "chestnut",
+        "name": "栗棕",
+        "hex": "#6b3f2a"
+      },
+      {
+        "id": "ink",
+        "name": "烏黑",
+        "hex": "#2c2622"
+      },
+      {
+        "id": "honey",
+        "name": "蜂蜜金",
+        "hex": "#d4a24a"
+      },
+      {
+        "id": "rust",
+        "name": "赤茶紅",
+        "hex": "#a34a32"
+      },
+      {
+        "id": "pine",
+        "name": "松墨綠",
+        "hex": "#3d5a45"
+      },
+      {
+        "id": "mist",
+        "name": "霧銀藍",
+        "hex": "#8aa0b5"
+      }
+    ],
+    "skin_color": [
+      {
+        "id": "fair",
+        "name": "白皙",
+        "hex": "#f6d7c3"
+      },
+      {
+        "id": "warm",
+        "name": "暖米",
+        "hex": "#efc4a4"
+      },
+      {
+        "id": "wheat",
+        "name": "自然小麥",
+        "hex": "#d7a06e"
+      },
+      {
+        "id": "bronze",
+        "name": "健康古銅",
+        "hex": "#b57a4e"
+      }
+    ],
+    "cloth_color_note": "衣服、帽子、背包配件可沿用遊戲內六色染色：米白、苔綠、陶土、暮藍、藕粉、麥金。"
+  },
+  "hat_hair_note": "戴帽子時，建議使用短髮類（短碎髮、微捲短髮、俐落側分）；長髮與馬尾會被帽子蓋住一部分，屬正常效果。臉型分層疊在素體臉上，用來換五官表情。",
+  "items": [
+    {
+      "id": "clip",
+      "name": "收服夾",
+      "category": "capture",
+      "file": "items/clip.png",
+      "size": "256x256 透明底"
+    },
+    {
+      "id": "cage",
+      "name": "捕獲籠",
+      "category": "capture",
+      "file": "items/cage.png",
+      "size": "256x256 透明底"
+    },
+    {
+      "id": "roselle",
+      "name": "洛神茶",
+      "category": "healing",
+      "file": "items/roselle.png",
+      "size": "256x256 透明底"
+    },
+    {
+      "id": "bento",
+      "name": "便當",
+      "category": "healing",
+      "file": "items/bento.png",
+      "size": "256x256 透明底"
+    },
+    {
+      "id": "dew",
+      "name": "清露",
+      "category": "status",
+      "file": "items/dew.png",
+      "size": "256x256 透明底"
+    },
+    {
+      "id": "tide_bead",
+      "name": "潮珠",
+      "category": "held",
+      "file": "items/tide_bead.png",
+      "size": "256x256 透明底"
+    },
+    {
+      "id": "frost_stone",
+      "name": "霜核",
+      "category": "evolution",
+      "file": "items/frost_stone.png",
+      "size": "256x256 透明底"
+    },
+    {
+      "id": "checklist",
+      "name": "空白清單",
+      "category": "personality",
+      "file": "items/checklist.png",
+      "size": "256x256 透明底"
+    },
+    {
+      "id": "chili",
+      "name": "小辣椒",
+      "category": "personality",
+      "file": "items/chili.png",
+      "size": "256x256 透明底"
+    },
+    {
+      "id": "lantern_candy",
+      "name": "燈糖",
+      "category": "personality",
+      "file": "items/lantern_candy.png",
+      "size": "256x256 透明底"
+    },
+    {
+      "id": "trait_cloth",
+      "name": "島紋布",
+      "category": "trait",
+      "file": "items/trait_cloth.png",
+      "size": "256x256 透明底"
+    },
+    {
+      "id": "persona_note",
+      "name": "個性箋",
+      "category": "personality",
+      "file": "items/persona_note.png",
+      "size": "256x256 透明底"
+    },
+    {
+      "id": "nest_fiber",
+      "name": "巢絲",
+      "category": "breeding",
+      "file": "items/nest_fiber.png",
+      "size": "256x256 透明底"
+    },
+    {
+      "id": "kin_fruit",
+      "name": "親緣果",
+      "category": "breeding",
+      "file": "items/kin_fruit.png",
+      "size": "256x256 透明底"
+    },
+    {
+      "id": "saddle",
+      "name": "布鞍",
+      "category": "mount",
+      "file": "items/saddle.png",
+      "size": "256x256 透明底"
+    },
+    {
+      "id": "float_board",
+      "name": "浮板",
+      "category": "mount",
+      "file": "items/float_board.png",
+      "size": "256x256 透明底"
+    },
+    {
+      "id": "wind_ring",
+      "name": "風環",
+      "category": "mount",
+      "file": "items/wind_ring.png",
+      "size": "256x256 透明底"
+    },
+    {
+      "id": "burst_charm",
+      "name": "爆氣符",
+      "category": "transform",
+      "file": "items/burst_charm.png",
+      "size": "256x256 透明底"
+    },
+    {
+      "id": "giant_candy",
+      "name": "巨萌糖",
+      "category": "transform",
+      "file": "items/giant_candy.png",
+      "size": "256x256 透明底"
+    },
+    {
+      "id": "awaken_shell",
+      "name": "覺醒貝",
+      "category": "transform",
+      "file": "items/awaken_shell.png",
+      "size": "256x256 透明底"
+    },
+    {
+      "id": "binder",
+      "name": "鑄綁絲",
+      "category": "key",
+      "file": "items/binder.png",
+      "size": "256x256 透明底"
+    },
+    {
+      "id": "ore_01",
+      "name": "赤銅原礦",
+      "category": "key",
+      "file": "items/ore_01.png",
+      "size": "256x256 透明底"
+    },
+    {
+      "id": "ingot_01",
+      "name": "赤銅精錠",
+      "category": "key",
+      "file": "items/ingot_01.png",
+      "size": "256x256 透明底"
+    },
+    {
+      "id": "token_01",
+      "name": "赤銅信物",
+      "category": "key",
+      "file": "items/token_01.png",
+      "size": "256x256 透明底"
+    },
+    {
+      "id": "ore_02",
+      "name": "青晶原礦",
+      "category": "key",
+      "file": "items/ore_02.png",
+      "size": "256x256 透明底"
+    },
+    {
+      "id": "ingot_02",
+      "name": "青晶精錠",
+      "category": "key",
+      "file": "items/ingot_02.png",
+      "size": "256x256 透明底"
+    },
+    {
+      "id": "token_02",
+      "name": "青晶信物",
+      "category": "key",
+      "file": "items/token_02.png",
+      "size": "256x256 透明底"
+    },
+    {
+      "id": "ore_03",
+      "name": "星輝原礦",
+      "category": "key",
+      "file": "items/ore_03.png",
+      "size": "256x256 透明底"
+    },
+    {
+      "id": "ingot_03",
+      "name": "星輝精錠",
+      "category": "key",
+      "file": "items/ingot_03.png",
+      "size": "256x256 透明底"
+    },
+    {
+      "id": "token_03",
+      "name": "星輝信物",
+      "category": "key",
+      "file": "items/token_03.png",
+      "size": "256x256 透明底"
+    },
+    {
+      "id": "ore_04",
+      "name": "玄鐵原礦",
+      "category": "key",
+      "file": "items/ore_04.png",
+      "size": "256x256 透明底"
+    },
+    {
+      "id": "ingot_04",
+      "name": "玄鐵精錠",
+      "category": "key",
+      "file": "items/ingot_04.png",
+      "size": "256x256 透明底"
+    },
+    {
+      "id": "token_04",
+      "name": "玄鐵信物",
+      "category": "key",
+      "file": "items/token_04.png",
+      "size": "256x256 透明底"
+    },
+    {
+      "id": "ore_05",
+      "name": "月紋原礦",
+      "category": "key",
+      "file": "items/ore_05.png",
+      "size": "256x256 透明底"
+    },
+    {
+      "id": "ingot_05",
+      "name": "月紋精錠",
+      "category": "key",
+      "file": "items/ingot_05.png",
+      "size": "256x256 透明底"
+    },
+    {
+      "id": "token_05",
+      "name": "月紋信物",
+      "category": "key",
+      "file": "items/token_05.png",
+      "size": "256x256 透明底"
+    },
+    {
+      "id": "ore_06",
+      "name": "潮砂原礦",
+      "category": "key",
+      "file": "items/ore_06.png",
+      "size": "256x256 透明底"
+    },
+    {
+      "id": "ingot_06",
+      "name": "潮砂精錠",
+      "category": "key",
+      "file": "items/ingot_06.png",
+      "size": "256x256 透明底"
+    },
+    {
+      "id": "token_06",
+      "name": "潮砂信物",
+      "category": "key",
+      "file": "items/token_06.png",
+      "size": "256x256 透明底"
+    },
+    {
+      "id": "ore_07",
+      "name": "琥珀原礦",
+      "category": "key",
+      "file": "items/ore_07.png",
+      "size": "256x256 透明底"
+    },
+    {
+      "id": "ingot_07",
+      "name": "琥珀精錠",
+      "category": "key",
+      "file": "items/ingot_07.png",
+      "size": "256x256 透明底"
+    },
+    {
+      "id": "token_07",
+      "name": "琥珀信物",
+      "category": "key",
+      "file": "items/token_07.png",
+      "size": "256x256 透明底"
+    },
+    {
+      "id": "ore_08",
+      "name": "雲母原礦",
+      "category": "key",
+      "file": "items/ore_08.png",
+      "size": "256x256 透明底"
+    },
+    {
+      "id": "ingot_08",
+      "name": "雲母精錠",
+      "category": "key",
+      "file": "items/ingot_08.png",
+      "size": "256x256 透明底"
+    },
+    {
+      "id": "token_08",
+      "name": "雲母信物",
+      "category": "key",
+      "file": "items/token_08.png",
+      "size": "256x256 透明底"
+    },
+    {
+      "id": "ore_09",
+      "name": "墨玉原礦",
+      "category": "key",
+      "file": "items/ore_09.png",
+      "size": "256x256 透明底"
+    },
+    {
+      "id": "ingot_09",
+      "name": "墨玉精錠",
+      "category": "key",
+      "file": "items/ingot_09.png",
+      "size": "256x256 透明底"
+    },
+    {
+      "id": "token_09",
+      "name": "墨玉信物",
+      "category": "key",
+      "file": "items/token_09.png",
+      "size": "256x256 透明底"
+    },
+    {
+      "id": "ore_10",
+      "name": "晨金原礦",
+      "category": "key",
+      "file": "items/ore_10.png",
+      "size": "256x256 透明底"
+    },
+    {
+      "id": "ingot_10",
+      "name": "晨金精錠",
+      "category": "key",
+      "file": "items/ingot_10.png",
+      "size": "256x256 透明底"
+    },
+    {
+      "id": "token_10",
+      "name": "晨金信物",
+      "category": "key",
+      "file": "items/token_10.png",
+      "size": "256x256 透明底"
+    },
+    {
+      "id": "copper_cage",
+      "name": "赤銅收服籠",
+      "category": "capture",
+      "file": "items/copper_cage.png",
+      "size": "256x256 透明底"
+    },
+    {
+      "id": "crystal_cage",
+      "name": "青晶收服籠",
+      "category": "capture",
+      "file": "items/crystal_cage.png",
+      "size": "256x256 透明底"
+    },
+    {
+      "id": "sturdy_charm",
+      "name": "堅韌護符",
+      "category": "held",
+      "file": "items/sturdy_charm.png",
+      "size": "256x256 透明底"
+    },
+    {
+      "id": "calm_sachet",
+      "name": "回神香囊",
+      "category": "healing",
+      "file": "items/calm_sachet.png",
+      "size": "256x256 透明底"
+    }
+  ]
+}
