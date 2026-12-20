@@ -12,7 +12,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "墨金執事",
-  "src": "/workspace/monster-game/art/batch01/001_墨墨_battle_v5.png"
+  "src": "large/001.webp"
  },
  {
   "id": "002",
@@ -27,7 +27,7 @@
   "note": "",
   "evoFrom": "墨墨",
   "evoTo": "墨金總裁",
-  "src": "/workspace/monster-game/art/batch01/002_墨金執事_battle_v2.png"
+  "src": "large/002.webp"
  },
  {
   "id": "003",
@@ -43,7 +43,7 @@
   "note": "",
   "evoFrom": "墨金執事",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch01/003_墨金總裁_battle_v5.png"
+  "src": "large/003.webp"
  },
  {
   "id": "004",
@@ -58,7 +58,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "木紋柴犬",
-  "src": "/workspace/monster-game/art/batch01/004_阿柴_battle_v3.png"
+  "src": "large/004.webp"
  },
  {
   "id": "005",
@@ -73,7 +73,7 @@
   "note": "",
   "evoFrom": "阿柴",
   "evoTo": "木靈柴老大",
-  "src": "/workspace/monster-game/art/batch01/005_木紋柴犬_battle_v3.png"
+  "src": "large/005.webp"
  },
  {
   "id": "006",
@@ -89,7 +89,7 @@
   "note": "",
   "evoFrom": "木紋柴犬",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch01/006_木靈柴老大_battle_v6.png"
+  "src": "large/006.webp"
  },
  {
   "id": "007",
@@ -104,7 +104,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "水紋灰貓",
-  "src": "/workspace/monster-game/art/batch01/007_灰灰_battle_v4.png"
+  "src": "large/007.webp"
  },
  {
   "id": "008",
@@ -119,7 +119,7 @@
   "note": "",
   "evoFrom": "灰灰",
   "evoTo": "灰水靈貓",
-  "src": "/workspace/monster-game/art/batch01/008_水紋灰貓_battle_v9.png"
+  "src": "large/008.webp"
  },
  {
   "id": "009",
@@ -135,7 +135,7 @@
   "note": "",
   "evoFrom": "水紋灰貓",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch01/009_灰水靈貓_battle_v5.png"
+  "src": "large/009.webp"
  },
  {
   "id": "010",
@@ -151,7 +151,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "大竹節蟲",
-  "src": "/workspace/monster-game/art/batch01/010_竹節仔_battle_v4.png"
+  "src": "large/010.webp"
  },
  {
   "id": "011",
@@ -167,7 +167,7 @@
   "note": "",
   "evoFrom": "竹節仔",
   "evoTo": "竹林蟲王",
-  "src": "/workspace/monster-game/art/batch01/011_大竹節蟲_battle_v6.png"
+  "src": "large/011.webp"
  },
  {
   "id": "012",
@@ -183,7 +183,7 @@
   "note": "",
   "evoFrom": "大竹節蟲",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch01/012_竹林蟲王_battle_v4.png"
+  "src": "large/012.webp"
  },
  {
   "id": "013",
@@ -198,7 +198,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "藍翎鵲后",
-  "src": "/workspace/monster-game/art/batch01/013_啾啾鵲_battle_v7.png"
+  "src": "large/013.webp"
  },
  {
   "id": "014",
@@ -214,7 +214,7 @@
   "note": "",
   "evoFrom": "啾啾鵲",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch01/014_藍翎鵲后_battle_v3.png"
+  "src": "large/014.webp"
  },
  {
   "id": "015",
@@ -229,7 +229,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "赤鬃浣",
-  "src": "/workspace/monster-game/art/batch01/015_火浣崽_battle_v10.png"
+  "src": "large/015.webp"
  },
  {
   "id": "016",
@@ -244,7 +244,7 @@
   "note": "",
   "evoFrom": "火浣崽",
   "evoTo": "浣火俠",
-  "src": "/workspace/monster-game/art/batch01/016_赤鬃浣_battle_v13.png"
+  "src": "large/016.webp"
  },
  {
   "id": "017",
@@ -260,7 +260,7 @@
   "note": "",
   "evoFrom": "赤鬃浣",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch01/017_浣火俠_battle_v13.png"
+  "src": "large/017.webp"
  },
  {
   "id": "018",
@@ -276,7 +276,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch01/018_麥麥鼠_battle_v5.png"
+  "src": "large/018.webp"
  },
  {
   "id": "019",
@@ -292,7 +292,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "鐵礁螺",
-  "src": "/workspace/monster-game/art/batch01/019_刺螺仔_battle_v7.png"
+  "src": "large/019.webp"
  },
  {
   "id": "020",
@@ -308,7 +308,7 @@
   "note": "",
   "evoFrom": "刺螺仔",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch01/020_鐵礁螺_battle_v7.png"
+  "src": "large/020.webp"
  },
  {
   "id": "021",
@@ -323,7 +323,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "鼓岩獅",
-  "src": "/workspace/monster-game/art/batch01/021_廟獅囝_battle_v7.png"
+  "src": "large/021.webp"
  },
  {
   "id": "022",
@@ -339,7 +339,7 @@
   "note": "",
   "evoFrom": "廟獅囝",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch01/022_鼓岩獅_battle_v4.png"
+  "src": "large/022.webp"
  },
  {
   "id": "023",
@@ -354,7 +354,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "颱風寶",
-  "src": "/workspace/monster-game/art/batch01/023_雲朵朵_battle_v8.png"
+  "src": "large/023.webp"
  },
  {
   "id": "024",
@@ -370,7 +370,7 @@
   "note": "",
   "evoFrom": "雲朵朵",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch01/024_颱風寶_battle_v5.png"
+  "src": "large/024.webp"
  },
  {
   "id": "025",
@@ -386,7 +386,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch01/025_霜刺蝟_battle_v7.png"
+  "src": "large/025.webp"
  },
  {
   "id": "026",
@@ -401,7 +401,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "苔茸鹿",
-  "src": "/workspace/monster-game/art/batch02/026_青芽小鹿_battle_v9.png"
+  "src": "large/026.webp"
  },
  {
   "id": "027",
@@ -416,7 +416,7 @@
   "note": "",
   "evoFrom": "青芽小鹿",
   "evoTo": "翠冠鹿王",
-  "src": "/workspace/monster-game/art/batch02/027_苔茸鹿_battle_v11.png"
+  "src": "large/027.webp"
  },
  {
   "id": "028",
@@ -432,7 +432,7 @@
   "note": "",
   "evoFrom": "苔茸鹿",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch02/028_翠冠鹿王_battle_v9.png"
+  "src": "large/028.webp"
  },
  {
   "id": "029",
@@ -447,7 +447,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "泥甲豚",
-  "src": "/workspace/monster-game/art/batch02/029_圓圓豚_battle_v11.png"
+  "src": "large/029.webp"
  },
  {
   "id": "030",
@@ -463,7 +463,7 @@
   "note": "",
   "evoFrom": "圓圓豚",
   "evoTo": "豐年豚將",
-  "src": "/workspace/monster-game/art/batch02/030_泥甲豚_battle_v11.png"
+  "src": "large/030.webp"
  },
  {
   "id": "031",
@@ -479,7 +479,7 @@
   "note": "",
   "evoFrom": "泥甲豚",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch02/031_豐年豚將_battle_v4.png"
+  "src": "large/031.webp"
  },
  {
   "id": "032",
@@ -494,7 +494,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "雲毛羊",
-  "src": "/workspace/monster-game/art/batch02/032_咩咩小羊_battle.png"
+  "src": "large/032.webp"
  },
  {
   "id": "033",
@@ -509,7 +509,7 @@
   "note": "",
   "evoFrom": "咩咩小羊",
   "evoTo": "雷角羊王",
-  "src": "/workspace/monster-game/art/batch02/033_雲毛羊_battle_v3.png"
+  "src": "large/033.webp"
  },
  {
   "id": "034",
@@ -525,7 +525,7 @@
   "note": "",
   "evoFrom": "雲毛羊",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch02/034_雷角羊王_battle_v3.png"
+  "src": "large/034.webp"
  },
  {
   "id": "035",
@@ -540,7 +540,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "浪游獺",
-  "src": "/workspace/monster-game/art/batch02/035_河畔獺_battle_v7.png"
+  "src": "large/035.webp"
  },
  {
   "id": "036",
@@ -556,7 +556,7 @@
   "note": "",
   "evoFrom": "河畔獺",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch02/036_浪游獺_battle_v3.png"
+  "src": "large/036.webp"
  },
  {
   "id": "037",
@@ -572,7 +572,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "霓虹星狐",
-  "src": "/workspace/monster-game/art/batch02/037_星雲凍仔_battle.png"
+  "src": "large/037.webp"
  },
  {
   "id": "038",
@@ -588,7 +588,7 @@
   "note": "",
   "evoFrom": "星雲凍仔",
   "evoTo": "環星幻狐",
-  "src": "/workspace/monster-game/art/batch02/038_霓虹星狐_battle.png"
+  "src": "large/038.webp"
  },
  {
   "id": "039",
@@ -604,7 +604,7 @@
   "note": "",
   "evoFrom": "霓虹星狐",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch02/039_環星幻狐_battle.png"
+  "src": "large/039.webp"
  },
  {
   "id": "040",
@@ -620,7 +620,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "莓果聖代獸",
-  "src": "/workspace/monster-game/art/batch02/040_莓霜糰獸_battle.png"
+  "src": "large/040.webp"
  },
  {
   "id": "041",
@@ -636,7 +636,7 @@
   "note": "",
   "evoFrom": "莓霜糰獸",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch02/041_莓果聖代獸_battle.png"
+  "src": "large/041.webp"
  },
  {
   "id": "042",
@@ -652,7 +652,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "琥甲菊石",
-  "src": "/workspace/monster-game/art/batch02/042_琥紋小蟲_battle.png"
+  "src": "large/042.webp"
  },
  {
   "id": "043",
@@ -668,7 +668,7 @@
   "note": "",
   "evoFrom": "琥紋小蟲",
   "evoTo": "琥冠古獸",
-  "src": "/workspace/monster-game/art/batch02/043_琥甲菊石_battle_v5.png"
+  "src": "large/043.webp"
  },
  {
   "id": "044",
@@ -684,7 +684,7 @@
   "note": "",
   "evoFrom": "琥甲菊石",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch02/044_琥冠古獸_battle.png"
+  "src": "large/044.webp"
  },
  {
   "id": "045",
@@ -700,7 +700,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "汽銅獾王",
-  "src": "/workspace/monster-game/art/batch02/045_銅輪小獾_battle_v3.png"
+  "src": "large/045.webp"
  },
  {
   "id": "046",
@@ -716,7 +716,7 @@
   "note": "",
   "evoFrom": "銅輪小獾",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch02/046_汽銅獾王_battle_v5.png"
+  "src": "large/046.webp"
  },
  {
   "id": "047",
@@ -732,7 +732,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "千摺靈狐",
-  "src": "/workspace/monster-game/art/batch02/047_摺紙小狐_battle.png"
+  "src": "large/047.webp"
  },
  {
   "id": "048",
@@ -748,7 +748,7 @@
   "note": "",
   "evoFrom": "摺紙小狐",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch02/048_千摺靈狐_battle_v2.png"
+  "src": "large/048.webp"
  },
  {
   "id": "049",
@@ -764,7 +764,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "菌光古螈",
-  "src": "/workspace/monster-game/art/batch02/049_螢菇小螈_battle.png"
+  "src": "large/049.webp"
  },
  {
   "id": "050",
@@ -780,7 +780,7 @@
   "note": "",
   "evoFrom": "螢菇小螈",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch02/050_菌光古螈_battle_v3.png"
+  "src": "large/050.webp"
  },
  {
   "id": "051",
@@ -795,7 +795,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "彩甲積木龍王",
-  "src": "/workspace/monster-game/art/batch03/051_彩塊小角龍_battle.png"
+  "src": "large/051.webp"
  },
  {
   "id": "052",
@@ -811,7 +811,7 @@
   "note": "",
   "evoFrom": "彩塊小角龍",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch03/052_彩甲積木龍王_battle.png"
+  "src": "large/052.webp"
  },
  {
   "id": "053",
@@ -826,7 +826,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "嵐晶獅鷲",
-  "src": "/workspace/monster-game/art/batch03/053_琉羽幼鷲_battle.png"
+  "src": "large/053.webp"
  },
  {
   "id": "054",
@@ -842,7 +842,7 @@
   "note": "",
   "evoFrom": "琉羽幼鷲",
   "evoTo": "曜嵐獅鷲王",
-  "src": "/workspace/monster-game/art/batch03/054_嵐晶獅鷲_battle.png"
+  "src": "large/054.webp"
  },
  {
   "id": "055",
@@ -858,7 +858,7 @@
   "note": "",
   "evoFrom": "嵐晶獅鷲",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch03/055_曜嵐獅鷲王_battle.png"
+  "src": "large/055.webp"
  },
  {
   "id": "056",
@@ -874,7 +874,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch03/056_星瀾霓豚_battle.png"
+  "src": "large/056.webp"
  },
  {
   "id": "057",
@@ -890,7 +890,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "琉珀頸龍",
-  "src": "/workspace/monster-game/art/batch03/057_琥鰭幼龍_battle.png"
+  "src": "large/057.webp"
  },
  {
   "id": "058",
@@ -906,7 +906,7 @@
   "note": "",
   "evoFrom": "琥鰭幼龍",
   "evoTo": "蒼海珀古龍",
-  "src": "/workspace/monster-game/art/batch03/058_琉珀頸龍_battle.png"
+  "src": "large/058.webp"
  },
  {
   "id": "059",
@@ -922,7 +922,7 @@
   "note": "",
   "evoFrom": "琉珀頸龍",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch03/059_蒼海珀古龍_battle.png"
+  "src": "large/059.webp"
  },
  {
   "id": "060",
@@ -937,7 +937,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "菌輝幻鰩",
-  "src": "/workspace/monster-game/art/batch03/060_螢傘小鰩_battle.png"
+  "src": "large/060.webp"
  },
  {
   "id": "061",
@@ -953,7 +953,7 @@
   "note": "",
   "evoFrom": "螢傘小鰩",
   "evoTo": "幽海菌鰩后",
-  "src": "/workspace/monster-game/art/batch03/061_菌輝幻鰩_battle.png"
+  "src": "large/061.webp"
  },
  {
   "id": "062",
@@ -969,7 +969,7 @@
   "note": "",
   "evoFrom": "菌輝幻鰩",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch03/062_幽海菌鰩后_battle.png"
+  "src": "large/062.webp"
  },
  {
   "id": "063",
@@ -984,7 +984,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "焦糖珍奶駝",
-  "src": "/workspace/monster-game/art/batch03/063_奶泡小駝_battle.png"
+  "src": "large/063.webp"
  },
  {
   "id": "064",
@@ -1000,7 +1000,7 @@
   "note": "",
   "evoFrom": "奶泡小駝",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch03/064_焦糖珍奶駝_battle.png"
+  "src": "large/064.webp"
  },
  {
   "id": "065",
@@ -1016,7 +1016,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "辰儀金鴞王",
-  "src": "/workspace/monster-game/art/batch03/065_鎏輪小鴞_battle.png"
+  "src": "large/065.webp"
  },
  {
   "id": "066",
@@ -1032,7 +1032,7 @@
   "note": "",
   "evoFrom": "鎏輪小鴞",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch03/066_辰儀金鴞王_battle.png"
+  "src": "large/066.webp"
  },
  {
   "id": "067",
@@ -1048,7 +1048,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "凌空箏燕王",
-  "src": "/workspace/monster-game/art/batch03/067_彩摺小燕_battle.png"
+  "src": "large/067.webp"
  },
  {
   "id": "068",
@@ -1064,7 +1064,7 @@
   "note": "",
   "evoFrom": "彩摺小燕",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch03/068_凌空箏燕王_battle.png"
+  "src": "large/068.webp"
  },
  {
   "id": "069",
@@ -1080,7 +1080,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "霓星幻變龍",
-  "src": "/workspace/monster-game/art/batch03/069_星稜小變龍_battle.png"
+  "src": "large/069.webp"
  },
  {
   "id": "070",
@@ -1096,7 +1096,7 @@
   "note": "",
   "evoFrom": "星稜小變龍",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch03/070_霓星幻變龍_battle.png"
+  "src": "large/070.webp"
  },
  {
   "id": "071",
@@ -1111,7 +1111,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "琉霜甲龍",
-  "src": "/workspace/monster-game/art/batch03/071_霜晶幼龍_battle.png"
+  "src": "large/071.webp"
  },
  {
   "id": "072",
@@ -1127,7 +1127,7 @@
   "note": "",
   "evoFrom": "霜晶幼龍",
   "evoTo": "極光霜晶龍",
-  "src": "/workspace/monster-game/art/batch03/072_琉霜甲龍_battle.png"
+  "src": "large/072.webp"
  },
  {
   "id": "073",
@@ -1143,7 +1143,7 @@
   "note": "",
   "evoFrom": "琉霜甲龍",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch03/073_極光霜晶龍_battle.png"
+  "src": "large/073.webp"
  },
  {
   "id": "074",
@@ -1159,7 +1159,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch03/074_熔晶穿山王_battle.png"
+  "src": "large/074.webp"
  },
  {
   "id": "075",
@@ -1175,7 +1175,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch03/075_蒼星翠麟_battle.png"
+  "src": "large/075.webp"
  },
  {
   "id": "076",
@@ -1190,7 +1190,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "紫蕨晶螈",
-  "src": "/workspace/monster-game/art/batch04/076_蕨斑小螈_battle_v4.png"
+  "src": "large/076.webp"
  },
  {
   "id": "077",
@@ -1205,7 +1205,7 @@
   "note": "",
   "evoFrom": "蕨斑小螈",
   "evoTo": "紫晶蕨王",
-  "src": "/workspace/monster-game/art/batch04/077_紫蕨晶螈_battle_v4.png"
+  "src": "large/077.webp"
  },
  {
   "id": "078",
@@ -1221,7 +1221,7 @@
   "note": "",
   "evoFrom": "紫蕨晶螈",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch04/078_紫晶蕨王_battle_v3.png"
+  "src": "large/078.webp"
  },
  {
   "id": "079",
@@ -1236,7 +1236,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "玄雷角仙",
-  "src": "/workspace/monster-game/art/batch04/079_玄角小仙_battle_v3.png"
+  "src": "large/079.webp"
  },
  {
   "id": "080",
@@ -1251,7 +1251,7 @@
   "note": "",
   "evoFrom": "玄角小仙",
   "evoTo": "玄嶽雷角王",
-  "src": "/workspace/monster-game/art/batch04/080_玄雷角仙_battle_v3.png"
+  "src": "large/080.webp"
  },
  {
   "id": "081",
@@ -1267,7 +1267,7 @@
   "note": "",
   "evoFrom": "玄雷角仙",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch04/081_玄嶽雷角王_battle_v1.png"
+  "src": "large/081.webp"
  },
  {
   "id": "082",
@@ -1282,7 +1282,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "月鏡靈",
-  "src": "/workspace/monster-game/art/batch04/082_月鏡仔_battle_v1.png"
+  "src": "large/082.webp"
  },
  {
   "id": "083",
@@ -1298,7 +1298,7 @@
   "note": "",
   "evoFrom": "月鏡仔",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch04/083_月鏡靈_battle_v1.png"
+  "src": "large/083.webp"
  },
  {
   "id": "084",
@@ -1313,7 +1313,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "磐陶巨熊",
-  "src": "/workspace/monster-game/art/batch04/084_陶斑小熊_battle_v1.png"
+  "src": "large/084.webp"
  },
  {
   "id": "085",
@@ -1329,7 +1329,7 @@
   "note": "",
   "evoFrom": "陶斑小熊",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch04/085_磐陶巨熊_battle_v1.png"
+  "src": "large/085.webp"
  },
  {
   "id": "086",
@@ -1344,7 +1344,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "鐵釘殼王",
-  "src": "/workspace/monster-game/art/batch04/086_釘殼仔_battle_v1.png"
+  "src": "large/086.webp"
  },
  {
   "id": "087",
@@ -1360,7 +1360,7 @@
   "note": "",
   "evoFrom": "釘殼仔",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch04/087_鐵釘殼王_battle_v1.png"
+  "src": "large/087.webp"
  },
  {
   "id": "088",
@@ -1375,7 +1375,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "嵐翼龍鼯",
-  "src": "/workspace/monster-game/art/batch04/088_風晶小鼯_battle_v1.png"
+  "src": "large/088.webp"
  },
  {
   "id": "089",
@@ -1391,7 +1391,7 @@
   "note": "",
   "evoFrom": "風晶小鼯",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch04/089_嵐翼龍鼯_battle_v1.png"
+  "src": "large/089.webp"
  },
  {
   "id": "090",
@@ -1406,7 +1406,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "玄甲霸龜",
-  "src": "/workspace/monster-game/art/batch04/090_玄晶岩龜_battle_v1.png"
+  "src": "large/090.webp"
  },
  {
   "id": "091",
@@ -1422,7 +1422,7 @@
   "note": "",
   "evoFrom": "玄晶岩龜",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch04/091_玄甲霸龜_battle_v1.png"
+  "src": "large/091.webp"
  },
  {
   "id": "092",
@@ -1437,7 +1437,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "曜尾幻靈",
-  "src": "/workspace/monster-game/art/batch04/092_星鼻霧靈_battle_v1.png"
+  "src": "large/092.webp"
  },
  {
   "id": "093",
@@ -1453,7 +1453,7 @@
   "note": "",
   "evoFrom": "星鼻霧靈",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch04/093_曜尾幻靈_battle_v1.png"
+  "src": "large/093.webp"
  },
  {
   "id": "094",
@@ -1468,7 +1468,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch04/094_泡泡小蛙_battle_v6.png"
+  "src": "large/094.webp"
  },
  {
   "id": "095",
@@ -1483,7 +1483,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch04/095_旋紋小貝_battle_v2.png"
+  "src": "large/095.webp"
  },
  {
   "id": "096",
@@ -1499,7 +1499,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch04/096_葉片小蟲_battle_v1.png"
+  "src": "large/096.webp"
  },
  {
   "id": "097",
@@ -1514,7 +1514,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch04/097_朝暉雛_battle_v1.png"
+  "src": "large/097.webp"
  },
  {
   "id": "098",
@@ -1529,7 +1529,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch04/098_綿雲兔_battle_v1.png"
+  "src": "large/098.webp"
  },
  {
   "id": "099",
@@ -1545,7 +1545,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch04/099_礁殼巨龜_battle_v1.png"
+  "src": "large/099.webp"
  },
  {
   "id": "100",
@@ -1561,7 +1561,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch04/100_燼岩守_battle_v1.png"
+  "src": "large/100.webp"
  },
  {
   "id": "101",
@@ -1577,7 +1577,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "霓環星章",
-  "src": "/workspace/monster-game/art/batch05/101_星泡小章_battle.png"
+  "src": "large/101.webp"
  },
  {
   "id": "102",
@@ -1593,7 +1593,7 @@
   "note": "",
   "evoFrom": "星泡小章",
   "evoTo": "穹瀾星章王",
-  "src": "/workspace/monster-game/art/batch05/102_霓環星章_battle.png"
+  "src": "large/102.webp"
  },
  {
   "id": "103",
@@ -1609,7 +1609,7 @@
   "note": "",
   "evoFrom": "霓環星章",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch05/103_穹瀾星章王_battle.png"
+  "src": "large/103.webp"
  },
  {
   "id": "104",
@@ -1625,7 +1625,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "焰鱗山貓",
-  "src": "/workspace/monster-game/art/batch05/104_刺棘幼虎_battle.png"
+  "src": "large/104.webp"
  },
  {
   "id": "105",
@@ -1641,7 +1641,7 @@
   "note": "",
   "evoFrom": "刺棘幼虎",
   "evoTo": "熾冠石虎",
-  "src": "/workspace/monster-game/art/batch05/105_焰鱗山貓_battle.png"
+  "src": "large/105.webp"
  },
  {
   "id": "106",
@@ -1657,7 +1657,7 @@
   "note": "",
   "evoFrom": "焰鱗山貓",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch05/106_熾冠石虎_battle_v2.png"
+  "src": "large/106.webp"
  },
  {
   "id": "107",
@@ -1672,7 +1672,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "珀甲棘龍",
-  "src": "/workspace/monster-game/art/batch05/107_琥殼小甲龍_battle.png"
+  "src": "large/107.webp"
  },
  {
   "id": "108",
@@ -1688,7 +1688,7 @@
   "note": "",
   "evoFrom": "琥殼小甲龍",
   "evoTo": "古珀重甲龍",
-  "src": "/workspace/monster-game/art/batch05/108_珀甲棘龍_battle.png"
+  "src": "large/108.webp"
  },
  {
   "id": "109",
@@ -1704,7 +1704,7 @@
   "note": "",
   "evoFrom": "珀甲棘龍",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch05/109_古珀重甲龍_battle.png"
+  "src": "large/109.webp"
  },
  {
   "id": "110",
@@ -1720,7 +1720,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "磁音夜蝠",
-  "src": "/workspace/monster-game/art/batch05/110_鐵翼小蝠_battle.png"
+  "src": "large/110.webp"
  },
  {
   "id": "111",
@@ -1736,7 +1736,7 @@
   "note": "",
   "evoFrom": "鐵翼小蝠",
   "evoTo": "黯鐵翼王",
-  "src": "/workspace/monster-game/art/batch05/111_磁音夜蝠_battle.png"
+  "src": "large/111.webp"
  },
  {
   "id": "112",
@@ -1752,7 +1752,7 @@
   "note": "",
   "evoFrom": "磁音夜蝠",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch05/112_黯鐵翼王_battle.png"
+  "src": "large/112.webp"
  },
  {
   "id": "113",
@@ -1768,7 +1768,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "琉菇海靈",
-  "src": "/workspace/monster-game/art/batch05/113_螢菌海兔_battle.png"
+  "src": "large/113.webp"
  },
  {
   "id": "114",
@@ -1784,7 +1784,7 @@
   "note": "",
   "evoFrom": "螢菌海兔",
   "evoTo": "幽林菌海后",
-  "src": "/workspace/monster-game/art/batch05/114_琉菇海靈_battle.png"
+  "src": "large/114.webp"
  },
  {
   "id": "115",
@@ -1800,7 +1800,7 @@
   "note": "",
   "evoFrom": "琉菇海靈",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch05/115_幽林菌海后_battle.png"
+  "src": "large/115.webp"
  },
  {
   "id": "116",
@@ -1816,7 +1816,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "盛夏芒冰牛",
-  "src": "/workspace/monster-game/art/batch05/116_芒雪小海牛_battle.png"
+  "src": "large/116.webp"
  },
  {
   "id": "117",
@@ -1832,7 +1832,7 @@
   "note": "",
   "evoFrom": "芒雪小海牛",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch05/117_盛夏芒冰牛_battle.png"
+  "src": "large/117.webp"
  },
  {
   "id": "118",
@@ -1848,7 +1848,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch05/118_鬆餅慢懶獸_battle.png"
+  "src": "large/118.webp"
  },
  {
   "id": "119",
@@ -1864,7 +1864,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "辰金疾豹王",
-  "src": "/workspace/monster-game/art/batch05/119_鎏輪幼豹_battle.png"
+  "src": "large/119.webp"
  },
  {
   "id": "120",
@@ -1880,7 +1880,7 @@
   "note": "",
   "evoFrom": "鎏輪幼豹",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch05/120_辰金疾豹王_battle.png"
+  "src": "large/120.webp"
  },
  {
   "id": "121",
@@ -1896,7 +1896,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch05/121_寶輪蜂鳥_battle.png"
+  "src": "large/121.webp"
  },
  {
   "id": "122",
@@ -1912,7 +1912,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "彩摺巨河馬",
-  "src": "/workspace/monster-game/art/batch05/122_摺紙小河馬_battle.png"
+  "src": "large/122.webp"
  },
  {
   "id": "123",
@@ -1928,7 +1928,7 @@
   "note": "",
   "evoFrom": "摺紙小河馬",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch05/123_彩摺巨河馬_battle.png"
+  "src": "large/123.webp"
  },
  {
   "id": "124",
@@ -1944,7 +1944,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch05/124_雷核晶鱷_battle.png"
+  "src": "large/124.webp"
  },
  {
   "id": "125",
@@ -1960,7 +1960,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch05/125_穹夢玄貘_battle.png"
+  "src": "large/125.webp"
  },
  {
   "id": "126",
@@ -1975,7 +1975,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "砂甲貂王",
-  "src": "/workspace/monster-game/art/batch06/reserved/batch06_reserved_砂尾小貂_battle_base_v1.png"
+  "src": "large/126.webp"
  },
  {
   "id": "127",
@@ -1991,7 +1991,7 @@
   "note": "",
   "evoFrom": "砂尾小貂",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch06/reserved/batch06_reserved_砂甲貂王_battle_base_v1.png"
+  "src": "large/127.webp"
  },
  {
   "id": "128",
@@ -2006,7 +2006,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "浮帆棘龍",
-  "src": "/workspace/monster-game/art/batch06/128_絨耳晶龍_battle_base_v2.png"
+  "src": "large/128.webp"
  },
  {
   "id": "129",
@@ -2022,7 +2022,7 @@
   "note": "",
   "evoFrom": "絨耳晶龍",
   "evoTo": "星冠霸棘",
-  "src": "/workspace/monster-game/art/batch06/129_浮帆棘龍_battle_base_v2.png"
+  "src": "large/129.webp"
  },
  {
   "id": "130",
@@ -2038,7 +2038,7 @@
   "note": "",
   "evoFrom": "浮帆棘龍",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch06/130_星冠霸棘_battle_base_v2.png"
+  "src": "large/130.webp"
  },
  {
   "id": "131",
@@ -2053,7 +2053,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "晶輪電龍",
-  "src": "/workspace/monster-game/art/batch06/131_電核絨龍_battle_base_v2.png"
+  "src": "large/131.webp"
  },
  {
   "id": "132",
@@ -2069,7 +2069,7 @@
   "note": "",
   "evoFrom": "電核絨龍",
   "evoTo": "光輪鋼龍",
-  "src": "/workspace/monster-game/art/batch06/132_晶輪電龍_battle_base_v2.png"
+  "src": "large/132.webp"
  },
  {
   "id": "133",
@@ -2085,7 +2085,7 @@
   "note": "",
   "evoFrom": "晶輪電龍",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch06/133_光輪鋼龍_battle_base_v2.png"
+  "src": "large/133.webp"
  },
  {
   "id": "134",
@@ -2100,7 +2100,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "磁翼晶虎",
-  "src": "/workspace/monster-game/art/batch06/134_星環白崽_battle_base.png"
+  "src": "large/134.webp"
  },
  {
   "id": "135",
@@ -2116,7 +2116,7 @@
   "note": "",
   "evoFrom": "星環白崽",
   "evoTo": "星軌白皇",
-  "src": "/workspace/monster-game/art/batch06/135_磁翼晶虎_battle_base_v2.png"
+  "src": "large/135.webp"
  },
  {
   "id": "136",
@@ -2132,7 +2132,7 @@
   "note": "",
   "evoFrom": "磁翼晶虎",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch06/136_星軌白皇_battle_base_v2.png"
+  "src": "large/136.webp"
  },
  {
   "id": "137",
@@ -2147,7 +2147,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "稜鏡糖靈",
-  "src": "/workspace/monster-game/art/batch06/137_星糖雲精_battle_base.png"
+  "src": "large/137.webp"
  },
  {
   "id": "138",
@@ -2163,7 +2163,7 @@
   "note": "",
   "evoFrom": "星糖雲精",
   "evoTo": "萬華星后",
-  "src": "/workspace/monster-game/art/batch06/138_稜鏡糖靈_battle_base.png"
+  "src": "large/138.webp"
  },
  {
   "id": "139",
@@ -2179,7 +2179,7 @@
   "note": "",
   "evoFrom": "稜鏡糖靈",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch06/139_萬華星后_battle_v2.png"
+  "src": "large/139.webp"
  },
  {
   "id": "140",
@@ -2194,7 +2194,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "星翼金龍",
-  "src": "/workspace/monster-game/art/batch06/140_雲紙幼翼_battle_base.png"
+  "src": "large/140.webp"
  },
  {
   "id": "141",
@@ -2210,7 +2210,7 @@
   "note": "",
   "evoFrom": "雲紙幼翼",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch06/141_星翼金龍_battle_base.png"
+  "src": "large/141.webp"
  },
  {
   "id": "142",
@@ -2225,7 +2225,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "星淵皇帶",
-  "src": "/workspace/monster-game/art/batch06/142_星環帶魚_battle_base.png"
+  "src": "large/142.webp"
  },
  {
   "id": "143",
@@ -2241,7 +2241,7 @@
   "note": "",
   "evoFrom": "星環帶魚",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch06/143_星淵皇帶_battle_base.png"
+  "src": "large/143.webp"
  },
  {
   "id": "144",
@@ -2256,7 +2256,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "冰舟巨象",
-  "src": "/workspace/monster-game/art/batch06/144_雲舟小象_battle.png"
+  "src": "large/144.webp"
  },
  {
   "id": "145",
@@ -2272,7 +2272,7 @@
   "note": "",
   "evoFrom": "雲舟小象",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch06/145_冰舟巨象_battle.png"
+  "src": "large/145.webp"
  },
  {
   "id": "146",
@@ -2287,7 +2287,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "六翼炎鳳",
-  "src": "/workspace/monster-game/art/batch06/146_琉羽炎雛_battle_base.png"
+  "src": "large/146.webp"
  },
  {
   "id": "147",
@@ -2303,7 +2303,7 @@
   "note": "",
   "evoFrom": "琉羽炎雛",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch06/147_六翼炎鳳_battle_v4.png"
+  "src": "large/147.webp"
  },
  {
   "id": "148",
@@ -2319,7 +2319,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch06/148_石輪古魚_battle.png"
+  "src": "large/148.webp"
  },
  {
   "id": "149",
@@ -2335,7 +2335,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch06/149_星輪果衛_battle.png"
+  "src": "large/149.webp"
  },
  {
   "id": "150",
@@ -2351,7 +2351,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch06/150_星軌翠龍_battle.png"
+  "src": "large/150.webp"
  },
  {
   "id": "151",
@@ -2366,7 +2366,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "彩羽蝶鹿",
-  "src": "/workspace/monster-game/art/batch07/151_櫻蝶小狐_battle_v2.png"
+  "src": "large/151.webp"
  },
  {
   "id": "152",
@@ -2382,7 +2382,7 @@
   "note": "",
   "evoFrom": "櫻蝶小狐",
   "evoTo": "琉翼蝶后",
-  "src": "/workspace/monster-game/art/batch07/152_彩羽蝶鹿_battle_v2.png"
+  "src": "large/152.webp"
  },
  {
   "id": "153",
@@ -2398,7 +2398,7 @@
   "note": "",
   "evoFrom": "彩羽蝶鹿",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch07/153_琉翼蝶后_battle_v2.png"
+  "src": "large/153.webp"
  },
  {
   "id": "154",
@@ -2413,7 +2413,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "熾甲猛龍",
-  "src": "/workspace/monster-game/art/batch07/154_熔爐火崽_battle.png"
+  "src": "large/154.webp"
  },
  {
   "id": "155",
@@ -2429,7 +2429,7 @@
   "note": "",
   "evoFrom": "熔爐火崽",
   "evoTo": "熔皇霸龍",
-  "src": "/workspace/monster-game/art/batch07/155_熾甲猛龍_battle.png"
+  "src": "large/155.webp"
  },
  {
   "id": "156",
@@ -2445,7 +2445,7 @@
   "note": "",
   "evoFrom": "熾甲猛龍",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch07/156_熔皇霸龍_battle_v3.png"
+  "src": "large/156.webp"
  },
  {
   "id": "157",
@@ -2460,7 +2460,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "疾電翼龍",
-  "src": "/workspace/monster-game/art/batch07/157_星羽幼翼_battle_v2.png"
+  "src": "large/157.webp"
  },
  {
   "id": "158",
@@ -2476,7 +2476,7 @@
   "note": "",
   "evoFrom": "星羽幼翼",
   "evoTo": "蒼穹雷翼",
-  "src": "/workspace/monster-game/art/batch07/158_疾電翼龍_battle_v2.png"
+  "src": "large/158.webp"
  },
  {
   "id": "159",
@@ -2492,7 +2492,7 @@
   "note": "",
   "evoFrom": "疾電翼龍",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch07/159_蒼穹雷翼_battle_v3.png"
+  "src": "large/159.webp"
  },
  {
   "id": "160",
@@ -2507,7 +2507,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "珠甲晶鯨",
-  "src": "/workspace/monster-game/art/batch07/160_星斑幻魚_battle.png"
+  "src": "large/160.webp"
  },
  {
   "id": "161",
@@ -2523,7 +2523,7 @@
   "note": "",
   "evoFrom": "星斑幻魚",
   "evoTo": "淵星古鯨",
-  "src": "/workspace/monster-game/art/batch07/161_珠甲晶鯨_battle.png"
+  "src": "large/161.webp"
  },
  {
   "id": "162",
@@ -2539,7 +2539,7 @@
   "note": "",
   "evoFrom": "珠甲晶鯨",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch07/162_淵星古鯨_battle.png"
+  "src": "large/162.webp"
  },
  {
   "id": "163",
@@ -2554,7 +2554,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "翠角巨犀",
-  "src": "/workspace/monster-game/art/batch07/163_苔晶小犀_battle.png"
+  "src": "large/163.webp"
  },
  {
   "id": "164",
@@ -2570,7 +2570,7 @@
   "note": "",
   "evoFrom": "苔晶小犀",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch07/164_翠角巨犀_battle.png"
+  "src": "large/164.webp"
  },
  {
   "id": "165",
@@ -2585,7 +2585,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "晨星天馬",
-  "src": "/workspace/monster-game/art/batch07/165_霜芽小駒_battle.png"
+  "src": "large/165.webp"
  },
  {
   "id": "166",
@@ -2601,7 +2601,7 @@
   "note": "",
   "evoFrom": "霜芽小駒",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch07/166_晨星天馬_battle.png"
+  "src": "large/166.webp"
  },
  {
   "id": "167",
@@ -2616,7 +2616,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "星裙幻母",
-  "src": "/workspace/monster-game/art/batch07/167_琉罩水母_battle.png"
+  "src": "large/167.webp"
  },
  {
   "id": "168",
@@ -2632,7 +2632,7 @@
   "note": "",
   "evoFrom": "琉罩水母",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch07/168_星裙幻母_battle.png"
+  "src": "large/168.webp"
  },
  {
   "id": "169",
@@ -2647,7 +2647,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "珊甲霸蝦",
-  "src": "/workspace/monster-game/art/batch07/169_赤螯小蝦_battle.png"
+  "src": "large/169.webp"
  },
  {
   "id": "170",
@@ -2663,7 +2663,7 @@
   "note": "",
   "evoFrom": "赤螯小蝦",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch07/170_珊甲霸蝦_battle.png"
+  "src": "large/170.webp"
  },
  {
   "id": "171",
@@ -2679,7 +2679,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch07/171_櫻蘭靈狐_battle.png"
+  "src": "large/171.webp"
  },
  {
   "id": "172",
@@ -2695,7 +2695,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch07/172_黑曜牙獅_battle.png"
+  "src": "large/172.webp"
  },
  {
   "id": "173",
@@ -2711,7 +2711,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch07/173_日輪金雀_battle.png"
+  "src": "large/173.webp"
  },
  {
   "id": "174",
@@ -2727,7 +2727,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch07/174_雙暈月貓_battle.png"
+  "src": "large/174.webp"
  },
  {
   "id": "175",
@@ -2743,7 +2743,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch07/175_玄溟鎮海龜_battle.png"
+  "src": "large/175.webp"
  },
  {
   "id": "176",
@@ -2758,7 +2758,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "曜稜長頸獸",
-  "src": "/workspace/monster-game/art/batch08/176_星頸幼獸_battle.png"
+  "src": "large/176.webp"
  },
  {
   "id": "177",
@@ -2774,7 +2774,7 @@
   "note": "",
   "evoFrom": "星頸幼獸",
   "evoTo": "穹光星頸皇",
-  "src": "/workspace/monster-game/art/batch08/177_曜稜長頸獸_battle.png"
+  "src": "large/177.webp"
  },
  {
   "id": "178",
@@ -2790,7 +2790,7 @@
   "note": "",
   "evoFrom": "曜稜長頸獸",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch08/178_穹光星頸皇_battle.png"
+  "src": "large/178.webp"
  },
  {
   "id": "179",
@@ -2806,7 +2806,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "霓殼星居蟹",
-  "src": "/workspace/monster-game/art/batch08/179_星螺寄居蟹_battle.png"
+  "src": "large/179.webp"
  },
  {
   "id": "180",
@@ -2822,7 +2822,7 @@
   "note": "",
   "evoFrom": "星螺寄居蟹",
   "evoTo": "穹環星殼蟹",
-  "src": "/workspace/monster-game/art/batch08/180_霓殼星居蟹_battle.png"
+  "src": "large/180.webp"
  },
  {
   "id": "181",
@@ -2838,7 +2838,7 @@
   "note": "",
   "evoFrom": "霓殼星居蟹",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch08/181_穹環星殼蟹_battle.png"
+  "src": "large/181.webp"
  },
  {
   "id": "182",
@@ -2854,7 +2854,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "珀稜脊板龍",
-  "src": "/workspace/monster-game/art/batch08/182_琥板小脊龍_battle.png"
+  "src": "large/182.webp"
  },
  {
   "id": "183",
@@ -2870,7 +2870,7 @@
   "note": "",
   "evoFrom": "琥板小脊龍",
   "evoTo": "古珀巨脊龍",
-  "src": "/workspace/monster-game/art/batch08/183_珀稜脊板龍_battle.png"
+  "src": "large/183.webp"
  },
  {
   "id": "184",
@@ -2886,7 +2886,7 @@
   "note": "",
   "evoFrom": "珀稜脊板龍",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch08/184_古珀巨脊龍_battle.png"
+  "src": "large/184.webp"
  },
  {
   "id": "185",
@@ -2902,7 +2902,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "菌燈幻海魚",
-  "src": "/workspace/monster-game/art/batch08/185_螢菇小燈魚_battle.png"
+  "src": "large/185.webp"
  },
  {
   "id": "186",
@@ -2918,7 +2918,7 @@
   "note": "",
   "evoFrom": "螢菇小燈魚",
   "evoTo": "幽淵菌燈王",
-  "src": "/workspace/monster-game/art/batch08/186_菌燈幻海魚_battle.png"
+  "src": "large/186.webp"
  },
  {
   "id": "187",
@@ -2934,7 +2934,7 @@
   "note": "",
   "evoFrom": "菌燈幻海魚",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch08/187_幽淵菌燈王_battle.png"
+  "src": "large/187.webp"
  },
  {
   "id": "188",
@@ -2950,7 +2950,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "極光冰雕豹",
-  "src": "/workspace/monster-game/art/batch08/188_霜晶小海豹_battle.png"
+  "src": "large/188.webp"
  },
  {
   "id": "189",
@@ -2966,7 +2966,7 @@
   "note": "",
   "evoFrom": "霜晶小海豹",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch08/189_極光冰雕豹_battle.png"
+  "src": "large/189.webp"
  },
  {
   "id": "190",
@@ -2982,7 +2982,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch08/190_墨韻雲袋熊_battle.png"
+  "src": "large/190.webp"
  },
  {
   "id": "191",
@@ -2998,7 +2998,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "辰輪金角羊",
-  "src": "/workspace/monster-game/art/batch08/191_鎏角小岩羊_battle.png"
+  "src": "large/191.webp"
  },
  {
   "id": "192",
@@ -3014,7 +3014,7 @@
   "note": "",
   "evoFrom": "鎏角小岩羊",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch08/192_辰輪金角羊_battle.png"
+  "src": "large/192.webp"
  },
  {
   "id": "193",
@@ -3030,7 +3030,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch08/193_寶軸晶蜻蜓_battle.png"
+  "src": "large/193.webp"
  },
  {
   "id": "194",
@@ -3046,7 +3046,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "磁塊駝舟王",
-  "src": "/workspace/monster-game/art/batch08/194_彩木小駱駝_battle.png"
+  "src": "large/194.webp"
  },
  {
   "id": "195",
@@ -3062,7 +3062,7 @@
   "note": "",
   "evoFrom": "彩木小駱駝",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch08/195_磁塊駝舟王_battle.png"
+  "src": "large/195.webp"
  },
  {
   "id": "196",
@@ -3078,7 +3078,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "緋翼晶飛龍",
-  "src": "/workspace/monster-game/art/batch08/196_焰晶幼飛龍_battle.png"
+  "src": "large/196.webp"
  },
  {
   "id": "197",
@@ -3094,7 +3094,7 @@
   "note": "",
   "evoFrom": "焰晶幼飛龍",
   "evoTo": "熾穹琉璃龍",
-  "src": "/workspace/monster-game/art/batch08/197_緋翼晶飛龍_battle.png"
+  "src": "large/197.webp"
  },
  {
   "id": "198",
@@ -3110,7 +3110,7 @@
   "note": "",
   "evoFrom": "緋翼晶飛龍",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch08/198_熾穹琉璃龍_battle.png"
+  "src": "large/198.webp"
  },
  {
   "id": "199",
@@ -3126,7 +3126,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch08/199_熔岩晶巨蜥_battle.png"
+  "src": "large/199.webp"
  },
  {
   "id": "200",
@@ -3142,7 +3142,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch08/200_曜淵翠星蟒_battle.png"
+  "src": "large/200.webp"
  },
  {
   "id": "201",
@@ -3158,7 +3158,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "彩窗變色蜥",
-  "src": "/workspace/monster-game/art/batch09/201_琉璃小守宮_battle.png"
+  "src": "large/201.webp"
  },
  {
   "id": "202",
@@ -3174,7 +3174,7 @@
   "note": "",
   "evoFrom": "琉璃小守宮",
   "evoTo": "綺晶琉璃皇",
-  "src": "/workspace/monster-game/art/batch09/202_彩窗變色蜥_battle.png"
+  "src": "large/202.webp"
  },
  {
   "id": "203",
@@ -3190,7 +3190,7 @@
   "note": "",
   "evoFrom": "彩窗變色蜥",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch09/203_綺晶琉璃皇_battle.png"
+  "src": "large/203.webp"
  },
  {
   "id": "204",
@@ -3206,7 +3206,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "虹嵐雲精靈",
-  "src": "/workspace/monster-game/art/batch09/204_雷雲小電球_battle.png"
+  "src": "large/204.webp"
  },
  {
   "id": "205",
@@ -3222,7 +3222,7 @@
   "note": "",
   "evoFrom": "雷雲小電球",
   "evoTo": "穹雷霓虹君",
-  "src": "/workspace/monster-game/art/batch09/205_虹嵐雲精靈_battle.png"
+  "src": "large/205.webp"
  },
  {
   "id": "206",
@@ -3238,7 +3238,7 @@
   "note": "",
   "evoFrom": "虹嵐雲精靈",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch09/206_穹雷霓虹君_battle.png"
+  "src": "large/206.webp"
  },
  {
   "id": "207",
@@ -3254,7 +3254,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "極光冰棱狐",
-  "src": "/workspace/monster-game/art/batch09/207_冰雕小雪狐_battle.png"
+  "src": "large/207.webp"
  },
  {
   "id": "208",
@@ -3270,7 +3270,7 @@
   "note": "",
   "evoFrom": "冰雕小雪狐",
   "evoTo": "冰魄極光狼",
-  "src": "/workspace/monster-game/art/batch09/208_極光冰棱狐_battle.png"
+  "src": "large/208.webp"
  },
  {
   "id": "209",
@@ -3286,7 +3286,7 @@
   "note": "",
   "evoFrom": "極光冰棱狐",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch09/209_冰魄極光狼_battle.png"
+  "src": "large/209.webp"
  },
  {
   "id": "210",
@@ -3302,7 +3302,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "飛白水墨鯉",
-  "src": "/workspace/monster-game/art/batch09/210_墨韻小錦鯉_battle.png"
+  "src": "large/210.webp"
  },
  {
   "id": "211",
@@ -3318,7 +3318,7 @@
   "note": "",
   "evoFrom": "墨韻小錦鯉",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch09/211_飛白水墨鯉_battle.png"
+  "src": "large/211.webp"
  },
  {
   "id": "212",
@@ -3334,7 +3334,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch09/212_丹青水墨鶴_battle.png"
+  "src": "large/212.webp"
  },
  {
   "id": "213",
@@ -3350,7 +3350,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "韻風手風熊",
-  "src": "/workspace/monster-game/art/batch09/213_褶箱小音熊_battle.png"
+  "src": "large/213.webp"
  },
  {
   "id": "214",
@@ -3366,7 +3366,7 @@
   "note": "",
   "evoFrom": "褶箱小音熊",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch09/214_韻風手風熊_battle.png"
+  "src": "large/214.webp"
  },
  {
   "id": "215",
@@ -3382,7 +3382,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "雅韻古箏狸",
-  "src": "/workspace/monster-game/art/batch09/215_絲弦小音狸_battle.png"
+  "src": "large/215.webp"
  },
  {
   "id": "216",
@@ -3398,7 +3398,7 @@
   "note": "",
   "evoFrom": "絲弦小音狸",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch09/216_雅韻古箏狸_battle.png"
+  "src": "large/216.webp"
  },
  {
   "id": "217",
@@ -3414,7 +3414,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "潑墨竹熊王",
-  "src": "/workspace/monster-game/art/batch09/217_水墨小竹熊_battle.png"
+  "src": "large/217.webp"
  },
  {
   "id": "218",
@@ -3430,7 +3430,7 @@
   "note": "",
   "evoFrom": "水墨小竹熊",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch09/218_潑墨竹熊王_battle.png"
+  "src": "large/218.webp"
  },
  {
   "id": "219",
@@ -3446,7 +3446,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch09/219_琥珀小奇蝦_battle.png"
+  "src": "large/219.webp"
  },
  {
   "id": "220",
@@ -3462,7 +3462,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "嵐電翠晶龍",
-  "src": "/workspace/monster-game/art/batch09/220_翠晶幼飛龍_battle.png"
+  "src": "large/220.webp"
  },
  {
   "id": "221",
@@ -3478,7 +3478,7 @@
   "note": "",
   "evoFrom": "翠晶幼飛龍",
   "evoTo": "穹嵐電晶龍",
-  "src": "/workspace/monster-game/art/batch09/221_嵐電翠晶龍_battle.png"
+  "src": "large/221.webp"
  },
  {
   "id": "222",
@@ -3494,7 +3494,7 @@
   "note": "",
   "evoFrom": "嵐電翠晶龍",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch09/222_穹嵐電晶龍_battle.png"
+  "src": "large/222.webp"
  },
  {
   "id": "223",
@@ -3510,7 +3510,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "穹海琉星龜",
-  "src": "/workspace/monster-game/art/batch09/223_琉金星海龜_battle.png"
+  "src": "large/223.webp"
  },
  {
   "id": "224",
@@ -3526,7 +3526,7 @@
   "note": "",
   "evoFrom": "琉金星海龜",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch09/224_穹海琉星龜_battle.png"
+  "src": "large/224.webp"
  },
  {
   "id": "225",
@@ -3542,7 +3542,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch09/225_淵瀾彩晶皇_battle.png"
+  "src": "large/225.webp"
  },
  {
   "id": "226",
@@ -3558,7 +3558,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "綺光琉璃螺",
-  "src": "/workspace/monster-game/art/batch10/226_彩璃小圓貝_battle.png"
+  "src": "large/226.webp"
  },
  {
   "id": "227",
@@ -3574,7 +3574,7 @@
   "note": "",
   "evoFrom": "彩璃小圓貝",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch10/227_綺光琉璃螺_battle.png"
+  "src": "large/227.webp"
  },
  {
   "id": "228",
@@ -3590,7 +3590,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch10/228_彩窗琉璃蝶_battle.png"
+  "src": "large/228.webp"
  },
  {
   "id": "229",
@@ -3606,7 +3606,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "旋風小渦靈",
-  "src": "/workspace/monster-game/art/batch10/229_晨霧小露靈_battle.png"
+  "src": "large/229.webp"
  },
  {
   "id": "230",
@@ -3622,7 +3622,7 @@
   "note": "",
   "evoFrom": "晨霧小露靈",
   "evoTo": "嵐霜龍捲君",
-  "src": "/workspace/monster-game/art/batch10/230_旋風小渦靈_battle.png"
+  "src": "large/230.webp"
  },
  {
   "id": "231",
@@ -3638,7 +3638,7 @@
   "note": "",
   "evoFrom": "旋風小渦靈",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch10/231_嵐霜龍捲君_battle.png"
+  "src": "large/231.webp"
  },
  {
   "id": "232",
@@ -3654,7 +3654,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "翠光冰雕鹿",
-  "src": "/workspace/monster-game/art/batch10/232_冰花小雪鹿_battle.png"
+  "src": "large/232.webp"
  },
  {
   "id": "233",
@@ -3670,7 +3670,7 @@
   "note": "",
   "evoFrom": "冰花小雪鹿",
   "evoTo": "極穹冰花鹿",
-  "src": "/workspace/monster-game/art/batch10/233_翠光冰雕鹿_battle.png"
+  "src": "large/233.webp"
  },
  {
   "id": "234",
@@ -3686,7 +3686,7 @@
   "note": "",
   "evoFrom": "翠光冰雕鹿",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch10/234_極穹冰花鹿_battle.png"
+  "src": "large/234.webp"
  },
  {
   "id": "235",
@@ -3702,7 +3702,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "潑墨雲步貓",
-  "src": "/workspace/monster-game/art/batch10/235_墨點小山貓_battle.png"
+  "src": "large/235.webp"
  },
  {
   "id": "236",
@@ -3718,7 +3718,7 @@
   "note": "",
   "evoFrom": "墨點小山貓",
   "evoTo": "墨韻玄影豹",
-  "src": "/workspace/monster-game/art/batch10/236_潑墨雲步貓_battle.png"
+  "src": "large/236.webp"
  },
  {
   "id": "237",
@@ -3734,7 +3734,7 @@
   "note": "",
   "evoFrom": "潑墨雲步貓",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch10/237_墨韻玄影豹_battle.png"
+  "src": "large/237.webp"
  },
  {
   "id": "238",
@@ -3747,7 +3747,7 @@
   "note": "屬性資料未載明",
   "evoFrom": "",
   "evoTo": "曦陽霓雲獅",
-  "src": "/workspace/monster-game/art/batch10/238_晨霞小雲獅_battle.png"
+  "src": "large/238.webp"
  },
  {
   "id": "239",
@@ -3760,7 +3760,7 @@
   "note": "屬性資料未載明",
   "evoFrom": "晨霞小雲獅",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch10/239_曦陽霓雲獅_battle.png"
+  "src": "large/239.webp"
  },
  {
   "id": "240",
@@ -3773,7 +3773,7 @@
   "note": "屬性資料未載明",
   "evoFrom": "",
   "evoTo": "飛白水墨獺",
-  "src": "/workspace/monster-game/art/batch10/240_墨浪小水獺_battle.png"
+  "src": "large/240.webp"
  },
  {
   "id": "241",
@@ -3786,7 +3786,7 @@
   "note": "屬性資料未載明",
   "evoFrom": "墨浪小水獺",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch10/241_飛白水墨獺_battle.png"
+  "src": "large/241.webp"
  },
  {
   "id": "242",
@@ -3802,7 +3802,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "極光冰晶熊王",
-  "src": "/workspace/monster-game/art/batch10/242_冰雕小白熊_battle.png"
+  "src": "large/242.webp"
  },
  {
   "id": "243",
@@ -3818,7 +3818,7 @@
   "note": "",
   "evoFrom": "冰雕小白熊",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch10/243_極光冰晶熊王_battle.png"
+  "src": "large/243.webp"
  },
  {
   "id": "244",
@@ -3834,7 +3834,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch10/244_辰針金羚王_battle.png"
+  "src": "large/244.webp"
  },
  {
   "id": "245",
@@ -3850,7 +3850,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "曜羽晶飛龍",
-  "src": "/workspace/monster-game/art/batch10/245_晨星幼飛龍_battle.png"
+  "src": "large/245.webp"
  },
  {
   "id": "246",
@@ -3866,7 +3866,7 @@
   "note": "",
   "evoFrom": "晨星幼飛龍",
   "evoTo": "晨曦星穹龍",
-  "src": "/workspace/monster-game/art/batch10/246_曜羽晶飛龍_battle.png"
+  "src": "large/246.webp"
  },
  {
   "id": "247",
@@ -3882,7 +3882,7 @@
   "note": "",
   "evoFrom": "曜羽晶飛龍",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch10/247_晨曦星穹龍_battle.png"
+  "src": "large/247.webp"
  },
  {
   "id": "248",
@@ -3898,7 +3898,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch10/248_螢礁珊瑚蟹_battle.png"
+  "src": "large/248.webp"
  },
  {
   "id": "249",
@@ -3914,7 +3914,7 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch10/249_曜紫晶皇蠍_battle.png"
+  "src": "large/249.webp"
  },
  {
   "id": "250",
@@ -3930,6 +3930,6 @@
   "note": "",
   "evoFrom": "",
   "evoTo": "",
-  "src": "/workspace/monster-game/art/batch10/250_伴途墨星皇_battle.png"
+  "src": "large/250.webp"
  }
 ]
