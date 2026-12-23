@@ -119,4 +119,18 @@
 }
 #app #panel #atelier50 button{display:inline-flex;align-items:center;justify-content:center;text-align:center}
 #app #panel #atelier50 button.a50-save{width:100%}
-#app #panel #atelier50 .a50-swatches button{display:inline-grid;place-items:center}
+/* An empty inline grid track can shrink a percentage-sized swatch to zero. */
+#app #panel #atelier50 .a50-swatches button{
+ display:inline-flex;align-items:center;justify-content:center;
+ width:39px;height:39px;min-width:39px;padding:3px;
+ background:var(--tint) content-box;
+}
+#app #panel #atelier50 .a50-swatches button i{
+ width:29px;height:29px;flex:none;display:block;position:relative;
+}
+#app #panel #atelier50 .a50-swatches button[aria-pressed="true"] i::after{
+ content:"";display:block;position:absolute;top:6px;left:11px;
+ width:6px;height:12px;box-sizing:border-box;
+ border:solid white;border-width:0 2px 2px 0;transform:rotate(45deg);
+ filter:drop-shadow(0 1px 1px #34271f);
+}
