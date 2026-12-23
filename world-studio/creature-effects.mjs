@@ -1,3 +1,4 @@
+import {drawSignature} from './creature-signatures.mjs';
 // V43 · All paths use actor-local art coordinates, preserving a transparent FX pass.
 const TAU=Math.PI*2, {sin,cos,PI}=Math;
 export const clamp=(n,l=0,h=1)=>Math.min(h,Math.max(l,n));
@@ -48,6 +49,7 @@ function motif(c,x,y,r,angle,s,alpha){
   }c.restore()
 }
 export function cast(c,p,u,from,to,ordinary=false){
+  if(!ordinary&&drawSignature(c,p,u,from,to,timing(p)))return;
   let {release,hit}=timing(p),s=p.skill;if(ordinary){release=.29;hit=.49;s={...s,type:p.attack==='遠射'?'orb':'strike',motif:p.attack==='浪擊'?'wave':'claw',charges:1}}
   const [x,y]=from,[tx,ty]=s.type==='ward'?from:to;
   const k=Number(p.id),angle=k*2.39996322973,twist=(k%2?1:-1),f=progress(u,.01,release,hit,.97),b=ramp(u,release,hit),e=ramp(u,hit,.93),spark=progress(u,hit-.045,hit+.032,hit+.051,.96);

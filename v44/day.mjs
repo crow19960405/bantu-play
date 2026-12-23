@@ -2,7 +2,7 @@ import { cast,npcPose,drawNpc,portraitURL,timeLabel } from './npc.mjs';
 
 import {prepareResident,poseImage} from '../v45/residents.mjs';
 import {cleanSprite} from '../v45/edge.mjs';
-const fps=48,warmed=new Map();
+const fps=60,warmed=new Map();
 const $=q=>document.querySelector(q);
 const person=$('#person'),play=$('#play'),slider=$('input'),buttons=Array.from(document.querySelectorAll('nav button'));
 const query=new URLSearchParams(location.search);

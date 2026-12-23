@@ -31,7 +31,7 @@ export function singleSprite(img){
 export function designedRig(p,dir,rig=globalThis.BantuRig){
   return makeRig(p,dir,rig,async url=>singleSprite(await loadImage(url)))
 }
-async function loadImage(url){
+export async function loadImage(url){
   if(typeof Image==='undefined'){
     // Read the same media bytes in the offline sprite exporter.
     const {createRequire}=await import('node:module');

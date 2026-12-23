@@ -97,6 +97,88 @@ function glimmer(c,x,y,r,col){
 function ray(c,x,y,w,col,h=.036){
  c.fillStyle=col;c.beginPath();c.ellipse(x,y,w,h,0,0,Math.PI*2);c.fill()
 }
+const tau46=2*Math.PI;
+function stream(c,x,y,k,t,vertical){
+ const u=(t*.48+k*5.1)%1,v=k*.56+.22;
+ const px=x+(vertical?v:.23+.58*u),py=y+(vertical?.16+.68*u:v);
+ c.globalAlpha=(.26+.37*k)*Math.sin(Math.PI*u);
+ c.lineWidth=.027;c.strokeStyle='#d8fffe';
+ c.beginPath();c.moveTo(px-.182,py);c.quadraticCurveTo(px-.02,py+.052*Math.sin(t*4.2+k*16),px+.19,py-.018);c.stroke();
+ ray(c,px-.1,py+.107,.095,'#bcfbff',.013);
+ c.globalAlpha=1
+}
+function lava46(c,flow,i,x,y,k,t){
+ const dx=flow?.dx[i]||0,dy=flow?.dy[i]??1;
+ const u=(k+t*.47)%1,a=Math.sin(u*Math.PI);
+ const px=x+.5+dx*(u-.5)*1.25,py=y+.5+dy*(u-.5)*1.25;
+ const j=(k-.5)*.28+.076*Math.cos(t*3+i);
+ c.globalAlpha=.36*a;
+ ray(c,px-dy*j,py+dx*j,.34,'#fe5b16',.2);
+ c.globalAlpha=.75*a;c.lineWidth=.058;c.strokeStyle='#ffb948';c.beginPath();
+ c.moveTo(px-.26*dx,py-.26*dy);
+ c.quadraticCurveTo(px-dy*j,py+dx*j,px+.19*dx-dy*j,py+.19*dy+dx*j);c.stroke();
+ c.globalAlpha=1;
+ if(k<.095){
+  const f=(k*12+t*.39)%1;
+  glimmer(c,x+.5,y+.5,.61+.15*Math.cos(t*3+i),'#ff812582');
+  c.globalAlpha=.32*Math.sin(f*Math.PI);
+  ray(c,x+.5+.27*Math.sin(t+i+f),y+.3-f*1.67,.08+.24*f,'#fff2da',.09+f*.37);
+  c.globalAlpha=1
+ }
+}
+function breeze(c,S,V,x0,x1,y0,y1,t){
+ const plants=S.hd?.growth;if(!plants)return;
+ const p=V.player,walk=p?.motion??0;
+ for(let y=Math.max(0,y0-1);y<Math.min(plants.length,y1+3);y++){
+  const wind=Math.sin(t*1.67+y*.36);
+  for(const a of plants[y]){
+   if(a.x<x0-a.w||a.x>x1+a.w)continue;
+   const contact=walk?Math.max(0,1-Math.hypot(p.x+.5-a.x,p.y+.94-a.y)*.84):0;
+   const swing=a.sway*(.52*Math.sin(t*2.21-a.x*.66+a.seed*3)+.34*wind+.21*Math.sin(t*4.08+a.seed*9))+
+    (contact?contact*walk*(a.x>p.x+.5?.33:-.33):0);
+   c.save();c.translate(a.x,a.y);c.rotate(swing);c.scale(a.flip,1-contact*walk*.1);
+   c.drawImage(a.img,-a.w*.5,-a.h,a.w,a.h);c.restore()
+  }
+ }
+}
+// Two solid oak leaves rotate around fixed hinges. The collision layer
+// retains its original open/closed rules. Do not cross a half-open gate.
+function gate46(c,g,amount){
+ const span=(2*[0,1,1][g.s??1]+1)*.5,cx=g.x+.5,base=g.y+.955;
+ const angle=amount*Math.PI*.5,reach=span*Math.cos(angle),recede=Math.sin(angle)*.64;
+ if(reach<.008)return;
+ c.save();
+ c.beginPath();c.moveTo(cx-span,base);c.lineTo(cx-span,base-1.57);
+ c.bezierCurveTo(cx-span,base-2.46,cx+span,base-2.46,cx+span,base-1.57);
+ c.lineTo(cx+span,base);c.closePath();c.clip();
+ for(const s of [-1,1]){
+  c.save();c.translate(cx+s*span,base);c.transform(-s*reach,-recede,0,1,0,0);
+  const wood=c.createLinearGradient(0,0,1,0);
+  wood.addColorStop(0,'#543321');wood.addColorStop(.42,'#905b37');wood.addColorStop(1,'#573521');
+  c.fillStyle=wood;c.fillRect(0,-2.54,1,2.54);
+  for(let j=0;j<6;j++){
+   c.fillStyle='#dea36880';c.fillRect(j/6,-2.5,.014,2.5);
+   c.fillStyle='#38231b';c.fillRect(j/6+.153,-2.5,.013,2.5)
+  }
+  for(const row of [-1.52,-.39]){
+   c.fillStyle='#392921';c.fillRect(0,row,1,.105);
+   for(const x of [.16,.51,.84])ray(c,x,row+.047,.022,'#d4a557',.028)
+  }
+  ray(c,.84,-.92,.072,'#42281a',.116);ray(c,.84,-.95,.046,'#e2b363',.066);
+  c.restore()
+ }
+ c.restore()
+}
+function smoke46(c,x,y,t,seed,warm){
+ const drift=t*.21+seed;
+ for(let j=0;j<6;j++){
+  const f=(drift+j/6)%1;
+  const px=x+f*(.34+Math.sin(drift*7+f*3.5)*.26),py=y-.08-f*2.36;
+  c.globalAlpha=.55*Math.sin(Math.PI*f)**.67;
+  glimmer(c,px,py,.18+f*.61,warm?'#f0e2cfbd':'#effbffcc')
+ }
+ c.globalAlpha=1
+}
 function effects(c,S,V,open){
  const {size:r,x:X,y:Y,w,h,ms}=V,{m}=S.compiled,t=ms*.001;
  c.save();c.translate(X,Y);c.scale(r,r);c.beginPath();c.rect(0,0,m.w,m.h);c.clip();
@@ -104,18 +186,11 @@ function effects(c,S,V,open){
  const dive=m.world?.movement==='dive';
  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){
   const i=y*m.w+x,v=m.tiles[i],k=(i*.75487766)%1;
-  if((v===3||v===8||v===9)&&m.flow[i]&&k<.44){
-   let a=(t*.45+i*.617)%1;
-   c.globalAlpha=.42*Math.sin(Math.PI*a);
-   ray(c,x+.32+a*.3,y+.18+k+.2*a,.12+k*.24,'#e0fffd',.023);
-   ray(c,x+.23+a*.3,y+.28+k+.2*a,.05+k*.16,'#e0fffd',.017);c.globalAlpha=1
+  if((v===3||v===8||v===9)&&m.flow[i]&&k<.4){
+   const vertical=m.tiles[i+m.w]===v&&m.tiles[i-m.w]===v&&(m.tiles[i+1]!==v||m.tiles[i-1]!==v||k<.08);
+   stream(c,x,y,k,t,vertical)
   }
-  if(v===18){
-   const f=(k+t*.33)%1;
-   c.fillStyle='rgba(252,102,20,'+(.21+.13*Math.sin(i+t*3))+')';c.fillRect(x,y,1,1);
-   ray(c,x+.3+.4*f,y+.5+.19*Math.sin(i+2*t),.27,'#ffbf55ad',.04);
-   if(k<.22){c.globalAlpha=.4*(1-f);ray(c,x+.5+.2*Math.sin(t+i),y+.5-f*1.6,.1+f*.2,'#ffeddb',.1+f*.16);c.globalAlpha=1}
-  }
+  if(v===18)lava46(c,S.hd?.lavaFlow,i,x,y,k,t);
   if(dive&&k<.047){
    c.strokeStyle='#d7fffb88';c.lineWidth=.023;c.beginPath();c.arc(x+.5+.18*Math.cos(t+i),y+1-(t*.48+i*.382)%2,.044+k*1.15,0,2*Math.PI);c.stroke()
   }
@@ -126,25 +201,31 @@ function effects(c,S,V,open){
   c.save();c.translate(x,y);c.rotate(t*.45);c.drawImage(img,-w/2,-w/2,w,w);c.restore();
   for(let i=0;i<7;i++){let a=(t*1.4+i*.7)%1;ray(c,x+(.5-a)*w*.58,y+w*.48-.22*Math.sin(a*Math.PI),.045,'#d6f8ffa6')}
  }
- if(S.gate&&!open){
-  const g=S.gate;const wide=2*[0,1,1][g.s]+1;
-  const x=g.x+.5-wide/2;for(let j=0;j<wide*3;j++){c.fillStyle=j%2?'#6e4228':'#84502e';c.fillRect(x+j/3,g.y-1.05,.34,2)}
-  c.fillStyle='#3a2820';c.fillRect(x,g.y-.68,wide,.13);c.fillRect(x,g.y+.46,wide,.13);
-  for(let j=0;j<2;j++)ray(c,g.x+.5+(j?1:-1)*.26,g.y+.03,.085,'#edbc65',.107)
- }
+ if(S.gate)gate46(c,S.gate,S.gateAmount??Number(open));
+ breeze(c,S,V,x0,x1,y0,y1,t);
  for(const o of S.sparks){
   if(o.x<x0-5||o.x>x1+4||o.y<y0-5||o.y>y1+9)continue;
   const x=o.x+.5,y=o.y+.85,a=t*.39+o.x*4.7;
-  if(o.id===1||o.id===84||o.id===152||o.id===54){
+  if([1,84,152,54,172,114].includes(o.id)){
    const heat=o.id!==54;
-   if(heat)glimmer(c,x-1.1,y-.6,.98+.12*Math.sin(t*8),'#ff914eb4');
-   for(let j=0;j<5;j++){
-    const u=(a+j/5)%1;c.globalAlpha=.48*Math.sin(u*Math.PI);
-    ray(c,x+(o.id===1?1.2:0)+.25*u*Math.sin(a+j+u),y-(o.id===1?4.2:.32)-u*1.9,.08+u*.26,'#ffffee',.1+u*.31)
-   }c.globalAlpha=1
+   if(heat)glimmer(c,x+(o.id===1?-1.1:0),y-.6,.96+.13*Math.sin(t*8)+.17*Math.sin(a*5),'#ff914eb4');
+   const size=[.68,1,1.42][o.s??1];
+   smoke46(c,x+(o.id===1?1.2*size:0),y-(o.id===1?4.2*size:o.id===152?2.7*size:.54),t,o.x,heat)
+  }else if(o.id===176){
+   for(let j=0;j<18;j++){
+    const q=(t*.9+j*.375)%1;
+    const dx=(j%2?1:-1)*(.6+(j%5)*.085);
+    ray(c,x+dx*q,y-1.08+.82*q-Math.sin(q*Math.PI)*.43,.047,'#ddffffb0',.068)
+   }
+  }else if(o.id===162){
+   for(let j=0;j<4;j++){
+    const q=(t*.36+j/4)%1;c.globalAlpha=.54*Math.sin(Math.PI*q);
+    ray(c,x+.16*Math.cos(t+j),y+.07+q*.55,.76+q*.22,'#e7fff5',.034)
+   }
+   c.globalAlpha=1
   }else{
-   const lamp=o.id===12||o.id===25||o.id===94;
-   glimmer(c,x,y-(lamp?1.25:.56),1.44+.22*Math.sin(a*4),lamp?'#ffd06b88':o.id===27?'#ad9aff77':'#8ffcf599')
+   const lamp=o.id===12||o.id===25||o.id===94||o.id===53;
+   glimmer(c,x,y-(lamp?1.25:.56),1.34+.27*Math.sin(a*4)+.14*Math.cos(t*3.6+o.y),lamp?'#ffd06b88':o.id===27?'#ad9aff77':'#8ffcf599')
   }
  }
  if(dive){c.fillStyle='#209aab22';c.fillRect(x0,y0,x1-x0,y1-y0)}
@@ -208,13 +289,15 @@ function heroFrames(look,frameForDir){
   }return out
  })
 }
+const gestures={greet:['招呼',2000],happy:['開心',1850],sleep:['小睡',5200],attack:['出招',1700],hurt:['受擊',1600]};
 function renderParty(c,S,V,frames,look,id,fallback,run){
  const p=S.p,moving=p.step>0,a=moving?1-p.step/p.duration:1;
  const [x,y]=[V.x+(p.from.x+(p.x-p.from.x)*a+.5)*V.size,V.y+(p.from.y+(p.y-p.from.y)*a+.93)*V.size];
  const bx=V.x+(p.petFrom.x+(p.pet.x-p.petFrom.x)*a)*V.size,by=V.y+(p.petFrom.y+(p.pet.y-p.petFrom.y)*a)*V.size;
+ const action=p.emote||'',progress=action?clamp(p.progressMs/gestures[action][1],0,1):0;
  const follower=()=>{
   if(id==null)return;
-  const ok=buddy(c,{followerId:id,followDir:p.petDir,timeMs:V.ms,v44PetAmp:p.motion,v44PetPhase:p.cycle,running:run},bx,by,V.size,shadow);
+  const ok=buddy(c,{followerId:id,followerHappy:action==='happy'?progress:0,tiredFollow:action==='sleep'&&progress>.2&&progress<.8,followDir:p.petDir,timeMs:V.ms,v44PetAmp:p.motion,v44PetPhase:p.cycle,running:run},bx,by,V.size,shadow);
   if(!ok&&fallback)c.drawImage(fallback,bx,by,V.size,V.size)
   if(ok||fallback)V.occlude?.(c,(bx-V.x)/V.size,(by-V.y)/V.size,'pet')
  };
@@ -224,7 +307,7 @@ function renderParty(c,S,V,frames,look,id,fallback,run){
   ray(c,x,y,V.size*.67,'#594223',V.size*.32);ray(c,x,y-.09*V.size,V.size*.62,'#bc8b47',V.size*.27);
   ray(c,x,y-.1*V.size,V.size*.52,'#674626',V.size*.19)
  }
- hero(c,frames[p.dir],look,x,y,V.size,p.dir,p.motion>.01,(p.cycle*2)%1,Math.floor(p.cycle*2)%2,run,V.ms,{gain:p.motion});
+ hero(c,frames[p.dir],look,x,y,V.size,p.dir,p.motion>.01,(p.cycle*2)%1,Math.floor(p.cycle*2)%2,run,V.ms,{gain:p.motion,action,progress});
  V.occlude?.(c,(x-V.x)/V.size-.5,(y-V.y)/V.size-.93,'hero');
  if(by+V.size*.92>y)follower()
 }
@@ -234,6 +317,7 @@ function chrome(){
  '<aside class="fh45"><header><div class="floc45">'+icon('compass',33)+'<span><b></b><small></small></span></div><div class="ftime45"></div></header>'+
  '<nav>'+btn('atlas','世界地圖','map')+btn('quit','回旅程','back')+'</nav>'+
  '<div class="steps45">'+['up','left','down','right'].map((d,i)=>'<button class="'+d+'" data-dir="'+d+'" aria-label="'+['向上','向左','向下','向右'][i]+'">'+icon('up',22)+'</button>').join('')+'</div>'+
+ '<div class="emotes46">'+btn('gestures','動作','')+'<div hidden role="group" aria-label="旅人動作">'+Object.entries(gestures).map(([k,[name]])=>btn('emote:'+k,name,'')).join('')+btn('emote:stop','收起','')+'</div></div>'+
  '<div class="pad45">'+btn('action','互動','','primary45')+btn('route','導覽','route')+btn('run','跑步','')+'</div>'+
  '<div class="ftell45" role="status"></div><div class="fcoord45"></div></aside>'+
  '<section class="fpanel45" hidden><div class="fbook45" role="dialog" aria-modal="true" aria-label="世界地圖"><header><div class="tabs45">'+btn('route','路線','route')+btn('atlas','地區','map')+btn('habitat','棲地','')+'</div><button data-f="dismiss" aria-label="關閉">'+icon('close')+'</button></header><div class="fpbody45"></div></div></section>'+
@@ -245,21 +329,34 @@ function getGate(m){return m.objects.find(o=>o.id===168)}
 function gateArea(g,p){return Math.abs(g.x-p.x)<=1&&p.y<=g.y&&p.y>=g.y-footprint(g)[1]+1}
 function gaze(dx,dy){return dx===0?dy<0?'up':'down':dx<0?'left':'right'}
 
-export async function openField({game,close,initialMap,frameForDir,onTownNpc}){
+export async function openField({game,close,initialMap,frameForDir,onTownNpc,peer=null,previewMinute=null}){
  if(document.getElementById('bt-field45'))return;
  const app=document.createElement('div');app.id='bt-field45';app.tabIndex=-1;app.innerHTML=chrome();document.body.append(app);app.focus({preventScroll:true});
  const el=s=>app.querySelector(s),button=a=>el('[data-f="'+a+'"]'),hud=el('.fh45'),panel=el('.fpanel45'),body=el('.fpbody45'),load=el('.fload45'),msg=el('.ftell45');
  const cv=el('canvas'),c=cv.getContext('2d'),ac=new AbortController();
  const listen=(o,name,fn,opt)=>o.addEventListener(name,fn,{...opt,signal:ac.signal});
- const previous=game&&memory.get(game),save=game?.save||{},look=save.playerAppearance||{};
+ const previous=!peer&&game&&memory.get(game),save=game?.save||{},look=peer?peer.look:(save.playerAppearance||{});
+ if(peer)peer.attach(app,ac.signal);
  const pref=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const companion=save.party?.[save.follower||0]??save.party?.[0];
- const follower=companion?.isEgg?null:companion?.speciesId;
- const start=(Number(save.playMs)||0)/1000+540+(Number(save.npcShift?.localMinute)||0);
+ const follower=peer?peer.pet:companion?.isEgg?null:companion?.speciesId;
+ let visitorFrames=null;
+ if(peer)heroFrames(peer.remoteLook).then(f=>visitorFrames=f).catch(()=>{});
+ const start=Number.isInteger(previewMinute)&&previewMinute>=0&&previewMinute<1440?previewMinute:(Number(save.playMs)||0)/1000+540+(Number(save.npcShift?.localMinute)||0);
  const keys=new Set(),zoom=[.8,1,1.26];
  let S,index,frames,illustration,lastTick=0,frameId,request=0,loaded=false,ended=false,inTalk=false,tab='',zoomIndex=1;
  let run=false,sprint=false,elapsed=0,stepWait=0,hideTimer,held='',path=[],guide=null,manual=null,autoTalk=false,viewport=null,oldButton='',oldMinute='';
- let activeRegion,lastFocus;
+ let activeRegion,lastFocus,seq=0;
+ const emotes=el('.emotes46 div');
+ function gestureMenu(open){emotes.hidden=!open;button('gestures').setAttribute('aria-expanded',String(open))}
+ gestureMenu(false);
+ function doGesture(name){
+  gestureMenu(false);stop();
+  const p=S.p;
+  p.emote=Object.hasOwn(gestures,name)?name:'';
+  p.seq=++seq;p.progressMs=0;
+  app.focus({preventScroll:true})
+ }
  const gates=new Map();
  function forget(){keys.clear();held='';sprint=false;stepWait=0}
  function stop(){forget();path=[];guide=null;autoTalk=false}
@@ -269,7 +366,7 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc}){
  }
  function quit(service){
   if(ended)return;
-  if(game&&S)memory.set(game,{id:S.meta.id,position:{x:S.p.x,y:S.p.y},back:S.back});
+  if(!peer&&game&&S)memory.set(game,{id:S.meta.id,position:{x:S.p.x,y:S.p.y},back:S.back});
   ended=true;request++;stop();cancelAnimationFrame(frameId);clearTimeout(hideTimer);ac.abort();S?.people.dispose?.();app.remove();close?.();
   if(service)onTownNpc?.(service)
  }
@@ -324,10 +421,16 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc}){
    setBusy(true,'準備出發',4,title);
    const near=(map.world?.exits||[]).find(q=>q.to===config.from);
    const at=config.position||near||(map.world??map.interior).spawn;
-   const spawn=compiled.canWalk(at.x,at.y)&&!people.occupied(at.x,at.y)?at:(map.world??map.interior).spawn;
+   let spawn=compiled.canWalk(at.x,at.y)&&!people.occupied(at.x,at.y)?at:(map.world??map.interior).spawn;
+   if(peer&&!peer.host&&!S){
+    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+     const x=spawn.x,y=spawn.y,valid=n=>compiled.canStep(x+dx*(n-1),y+dy*(n-1),x+dx*n,y+dy*n)&&!people.occupied(x+dx*n,y+dy*n);
+     if(valid(1)&&valid(2)&&valid(3)){spawn={x:x+dx*3,y:y+dy*3};break}
+    }
+   }
    S?.people.dispose?.();
    S={meta,map,bg,hd,p:newPlayer(spawn,compiled,people),compiled,people,back:config.back||null,points:pointList(map,people),
-    gate:getGate(map),open:gates.get(id)??true,sparks:map.objects.filter(o=>[1,12,25,27,28,54,84,90,94,152].includes(o.id))};
+    gate:getGate(map),open:gates.get(id)??true,sparks:map.objects.filter(o=>[1,12,25,27,28,53,54,84,90,94,114,152,162,172,176].includes(o.id))};
    incoming=null;
    if(!hd)ready.then(canvas=>{
     if(version!==request||!canvas)return;
@@ -355,8 +458,12 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc}){
  function gateChange(){
   const g=S.gate;
   if(S.open&&[S.p,S.p.pet].some(p=>gateArea(g,p))){tell('先讓旅人和萌伴離開門洞再關門。');return}
+  const from=S.gateAmount??Number(S.open);
   S.open=!S.open;gates.set(S.meta.id,S.open);S.compiled=configureGate(S.map);
-  stop();tell(S.open?'城門已開啟':'城門已關閉')
+  const to=Number(S.open);
+  S.gateAmount=pref?to:from;
+  S.hinge=pref||to===from?null:{from,to,begin:elapsed,duration:1770*Math.abs(from-to)};
+  stop();tell(S.hinge?(S.open?'城門開啟中':'城門關閉中'):(S.open?'城門已開啟':'城門已關閉'))
  }
  function doAction(p){
   if(!active()||!p)return;
@@ -418,7 +525,8 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc}){
   navigate(selected||{x,y,kind:'tile'},!!selected)
  }
  function walk(d){
-  const p=S.p,n={x:p.x+dir[d][0],y:p.y+dir[d][1]};p.dir=d;
+  const p=S.p,n={x:p.x+dir[d][0],y:p.y+dir[d][1]};p.dir=d;p.emote='';if(!emotes.hidden)gestureMenu(false);
+  if(S.hinge&&S.gateAmount<.93&&gateArea(S.gate,n))return false;
   if(!S.compiled.canStep(p.x,p.y,n.x,n.y)||S.people.occupied(n.x,n.y))return false;
   p.from={x:p.x,y:p.y};p.petFrom=p.pet;p.pet=p.from;p.petDir=gaze(p.from.x-p.petFrom.x,p.from.y-p.petFrom.y);
   p.x=n.x;p.y=n.y;p.step=p.duration=(run||sprint)?115:195;
@@ -426,6 +534,7 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc}){
  }
  function advance(dt){
   const p=S.p;
+  if(p.emote&&!p.step){p.progressMs+=dt;if(p.progressMs>=gestures[p.emote][1])p.emote=''}
   // Interpolate the same walking/running cycle as the story character.
   // Animation affects only the pose, never the target cell or step timer.
   const movingMs=Math.min(p.step,dt);
@@ -459,7 +568,7 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc}){
   const px=p.from.x+(p.x-p.from.x)*a,py=p.from.y+(p.y-p.from.y)*a;
   const {map}=S,W=map.w*r,H=map.h*r,settle=(n,size,max,pad)=>size+2*pad<max?(max-size)/2:clamp(n,max-size-pad,pad);
   const X=settle(w/2-r*(px+.5),W,w,52),Y=settle(h*.46-r*(py+.5),H,h,Math.min(117,h*.3));
-  const minute=(start+elapsed*.001)%1440;
+  const minute=peer?peer.minute():(start+elapsed*.001)%1440;
   const V=viewport={x:X,y:Y,size:r,w,h,minute,ms:pref?0:elapsed,player:p,phase:phase(minute),background:S.hd||S.bg};
   c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
   c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
@@ -469,11 +578,23 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc}){
   const rx=V.background.width/W,ry=V.background.height/H;
   c.drawImage(V.background,sx*rx,sy*ry,sw*rx,sh*ry,X+sx,Y+sy,sw,sh);
   if(!S.hd)S.people.clearBaked?.(c,V);
+  if(S.hinge){
+   const {from,to,begin,duration}=S.hinge,u=clamp((elapsed-begin)/duration,0,1);
+   S.gateAmount=from+(to-from)*(.5-.5*Math.cos(Math.PI*u));
+   if(u>=1){S.hinge=null;tell(S.open?'城門已開啟':'城門已關閉',1150)}
+  }
   effects(c,S,V,S.open);
   for(const q of S.points)if(q.kind==='exit'||q.kind==='back'||(q.kind==='door'&&dist(q,p)<9))marker(c,V,q,q.kind);
   trace(c,V,path,guide);
   depthPass(S,V);
   S.people.draw(c,V);
+  if(peer){
+   const friend=peer.update(S,V,run||sprint);
+   if(friend&&visitorFrames){
+    renderParty(c,{p:friend,meta:S.meta},V,visitorFrames,peer.remoteLook,peer.remotePet,null,friend.run);
+    peer.label(c,V,friend);
+   }
+  }
   renderParty(c,S,V,frames,look,follower,illustration,run||sprint);
   drawHud(V)
  }
@@ -548,6 +669,7 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc}){
   const d=keyDir[e.code],shift=e.code==='ShiftLeft'||e.code==='ShiftRight';
   e.stopPropagation();
   if(e.type==='keyup'){if(d)keys.delete(d);if(shift)sprint=false;return}
+  if(e.code==='Escape'&&!emotes.hidden){e.preventDefault();gestureMenu(false);app.focus();return}
   if(e.code==='Escape'){e.preventDefault();if(!e.repeat)tab?hideBook():path.length?stop():quit();return}
   if(tab||!active())return;
   if(e.target instanceof HTMLButtonElement&&e.code==='Enter')return;
@@ -571,6 +693,9 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc}){
   if(key==='quit')return quit();
   if(key==='retry')return startField(load.dataset.retry);
   if(!S||!loaded)return;
+  if(key==='gestures')return gestureMenu(emotes.hidden);
+  if(key==='emote')return doGesture(arg);
+  if(!emotes.hidden)gestureMenu(false);
   if(key==='dismiss')return hideBook();
   if(['route','atlas','habitat'].includes(key))return book(key);
   if(key==='region'){
@@ -599,6 +724,7 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc}){
  for(const ev of ['pointerup','pointercancel','lostpointercapture'])listen(app,ev,()=>{held=''});
  listen(app,'click',e=>{const d=e.target.closest('[data-dir]')?.dataset.dir;if(e.detail===0&&d&&active()&&!S.p.step){stop();walk(d)}});
  listen(cv,'click',e=>{
+  if(!emotes.hidden){gestureMenu(false);return}
   if(!active()||!viewport)return;
   const box=cv.getBoundingClientRect(),x=Math.floor((e.clientX-box.left-viewport.x)/viewport.size),y=Math.floor((e.clientY-box.top-viewport.y)/viewport.size);
   mousePoint(x,y)
@@ -609,7 +735,7 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc}){
  async function startField(id){
   setBusy(true,'展開旅人地圖…');
   try{
-   [index,frames]=await Promise.all([getIndex(),heroFrames(look,frameForDir)]);
+   [index,frames]=await Promise.all([getIndex(),heroFrames(look,peer?undefined:frameForDir)]);
    if(ended)return;
    refreshFaces();
    const chosen=index.maps.some(m=>m.id===id)?id:'W01';

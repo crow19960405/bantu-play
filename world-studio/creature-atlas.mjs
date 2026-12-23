@@ -20,7 +20,7 @@ export async function atlas(req,{resources,draw,describe,canvas,toBytes,progress
     if(j%14===13)await yieldFrame()
    }
    files.set(path,await toBytes(sheet));
-   meta.views.push({direction:directions[d],path,source:r.art?.redesigned?"新版立繪與分層動作":r.art?.retained?"保留立繪與分層動作":describe(r),mirrored:!!(r.art&&!r.art.frames&&r.art.v.mirror),seat:r.art?.rider?seatPoint(r.art,req.seats[d]):null})
+   meta.views.push({direction:directions[d],path,source:r.art?.flight?"四向獨立飛行原畫與關節補間":r.art?.redesigned?"新版立繪與分層動作":r.art?.retained?"保留立繪與分層動作":describe(r),mirrored:!!(r.art&&!r.art.frames&&r.art.v.mirror),seat:r.art?.rider?seatPoint(r.art,req.seats[d]):null})
   }
   files.set('clip.json',new TextEncoder().encode(JSON.stringify(meta,null,2)));
   return {files,meta}

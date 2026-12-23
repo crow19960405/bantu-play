@@ -9,7 +9,10 @@ export const cast = Object.freeze({
   g9n:      ['洞監',360,1380,840,135,'巡查礦脈']
 });
 const url = key => new URL('./npc-art/'+key+'.webp',import.meta.url).href;
-export const portraitURL = (id,mood='smile') => (Object.hasOwn(cast,id)||id==='zhaowu') ? url(id+'-'+(mood==='serious'?'serious':'smile')) : '';
+export function portraitURL(id,mood='smile'){
+ if((id==='smith'||id==='mishu')&&['warm','explain','tired'].includes(mood))return new URL('../v46/'+id+'-'+mood+'.webp',import.meta.url).href;
+ return (Object.hasOwn(cast,id)||id==='zhaowu') ? url(id+'-'+(mood==='serious'?'serious':'smile')) : ''
+}
 const day = v=>((v%1440)+1440)%1440;
 export const npcMinute = (playMs=0, offsetMinutes=0) => day(540+(Number(playMs)||0)/1000+(Number(offsetMinutes)||0));
 export const timeLabel = m=>[Math.floor(day(m)/60),Math.floor(day(m)%60)].map(n=>String(n).padStart(2,'0')).join(':');
@@ -51,11 +54,16 @@ export function waitForNpc(game){
 }
 const serious = /危險|小心|當心|注意|別|不可|不能|無法|失去|不足|沒有|怪物|困難|受傷|敵|戰鬥|攻擊|故障|威脅|挑戰|捕捉|拜託|任務|試煉|求助|上鎖|關門|歇業|休息中|鎖門|失蹤|鐵鎚/;
 export function emotion(id,line){
+  if(id==='mishu'||id==='smith'){
+   if(/晚安|好累|休息一下|準備打烊/.test(line))return 'tired';
+   if(/太好|謝謝|辛苦|完成|獲得/.test(line))return 'smile';
+   if(!serious.test(line))return /打造|裝備|前往|路線|步驟|可以|地圖|如何|教學/.test(line)?'explain':'warm'
+  }
   return serious.test(line)||id==='poach'&&!/謝謝|太好|高興|辛苦|拿到/.test(line)?'serious':'smile';
 }
 export function shell(id,name,html,opts={}){
   const {line='',original='',closed=false}=opts;
-  const mood=closed?'serious':emotion(id,line);
+  const mood=closed?(['smith','mishu'].includes(id)?'tired':'serious'):emotion(id,line);
   const src=portraitURL(id,mood)||original;
   const title=name||cast[id]?.[0]||'';
   return '<div class="talkstage npc44" data-actor="'+id+'" data-mood="'+mood+'">'+

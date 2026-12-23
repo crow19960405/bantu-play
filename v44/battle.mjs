@@ -249,7 +249,8 @@ function displayActor(c,a,side,t,l,engine,now,actionT){
    const phase=hit?t.hitFlash.t:moving&&mode==='run'?actionT*1.9%1:(now/3200+side*.27)%1;
    const scale=size/(flight?301:333);
    c.scale(scale,scale);c.translate(-256,-363);c.scale(512/l.w,448/l.h);
-   lib.motion.render(c,{...art,act:mode},phase,{transparent:true,fx:false})
+   if(active&&lib.motion.specialActor(art))lib.motion.renderCombat(c,art,actionT,{skill:fx.name44===art.p.skill.name||fx.kind==='buff'});
+   else lib.motion.render(c,{...art,act:mode},phase,{transparent:true,fx:false})
  }else engine.fallback(c,a.spec,a.imageUrl,0,-size*.44,size,!side,undefined,alpha);
  c.restore();
  return {x:px,y:y-size*.398,art,lib}
@@ -303,8 +304,10 @@ export function drawBattle(c,t,engine){
      const mult=Math.min(l.you.size,l.foe.size)/154,local=pt=>({x:pt.x/mult,y:pt.y/mult});
      c.save();c.scale(mult,mult);
      const source=local(a),dest=local(b);
-     engine.moves(c,{...fx,t:u},source,dest);
-     if(a.art&&fx.kind!=='buff'&&u>.59&&u<.965){
+     const signature=a.art&&a.lib.motion.specialActor(a.art)&&fx.name44===a.art.p.skill.name;
+     if(signature)a.lib.fx.cast(c,a.art.p,u,[source.x,source.y],[dest.x,dest.y]);
+     else engine.moves(c,{...fx,t:u},source,dest);
+     if(!signature&&a.art&&fx.kind!=='buff'&&u>.59&&u<.965){
        // Keep the move's elemental trail and land a single species-specific
        // crest on impact. Do not attach a false second target to buff moves.
        const {p:profile}=a.art,{timing,cast}=a.lib.fx,hit=timing(profile).hit;

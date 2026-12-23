@@ -96,11 +96,11 @@ async function select(){
      scene.time=index*duration/frames;playing=false;params.delete('frame')
    }
    controls.hidden=false;saddle.hidden=act!=='mount';custom.parentElement.hidden=p.id!=='006';
-   pin.parentElement.hidden=!!art.frames;backdrop();
+   pin.parentElement.hidden=!!(art.frames||art.flight);backdrop();
    seek.max=frames-1;timeline.hidden=false;
    canvas.setAttribute('aria-label',p.name+'，朝'+direction.selectedOptions[0].label+'，'+action.selectedOptions[0].label+(opponent?'，對手'+opponent.name:''));
    note.textContent=opponent?p.name+'使用「'+p.skill.name+'」，'+opponent.name+'以「'+opponent.skill.name+'」回應。':
-     art.frames?'三張原畫搭配連續動作。':'分層動作'+(!art.retained&&art.v.mirror?'，東向沿用西向鏡像。':'。');
+     art.flight?'四向共 16 張展翅原畫，依翼拍節奏補間。':art.frames?'三張原畫搭配連續動作。':'分層動作'+(!art.retained&&art.v.mirror?'，東向沿用西向鏡像。':'。');
    if(art.retained||other?.retained)note.textContent+=' 保留原畫僅有單一視角，左右使用鏡像，南北沿用同一張原畫。';
    canvas.hidden=false;still.hidden=true;button.disabled=false;animate()
  }catch{

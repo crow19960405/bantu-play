@@ -14,9 +14,10 @@ export function onlineURL(){
  const path=document.documentElement.dataset.journey; if(!path)return null; const u=new URL(path,document.baseURI);return u.protocol==='https:'||u.origin===location.origin?u.href:null
 }
 export function liveCard(){
- const up=!!onlineURL();
- if(!up&&!location.hostname.endsWith('.github.io'))return '';
- return '<div class="card"><p>同行試玩 · 八人房</p><p>'+(up?'邀請同行者加入房間，一起前往各地會館、執行委託和切磋。房間的測試進度與旅人存檔分開保存。':'這個公開版本尚未連接多人伺服器。可以先查看各地會館與委託，或返回旅人存檔繼續遊玩。')+'</p></div>'+(up?'<button class="primary" data-act="v44-live">進入同行試玩</button>':'')+'<button data-act="v44-atlas">會館與委託</button><button data-act="title">返回</button>'
+ const hosted=!!onlineURL();
+ return '<div class="solo46"><small>伴途　·　V46</small><h2>連線遊玩</h2><p>'+(hosted?'建立八人房相約切磋，或在同一網路進入雙人探索。':'和身邊的朋友在同一網路探索 34 個地區與 6 處室內。每次同行獨立於單人存檔。')+'</p></div>'+
+ (hosted?'<button class="primary" data-act="v44-live">進入八人房</button>':'')+
+ '<button class="'+(hosted?'':'primary')+'" data-act="duo46">雙人同行</button><button data-act="v44-atlas">會館與委託</button><button data-act="title">返回</button>'
 }
 export function handleV44(game,action,arg){
  if(action==='phone'){game.v44Contacts=false;game.phoneChat='';return false}

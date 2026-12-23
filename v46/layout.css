@@ -1,0 +1,28 @@
+#stage .brand45 .mark46{font:600 11px/1.4 system-ui;vertical-align:.12em;letter-spacing:.06em;border-radius:16px;color:#ffe2a8;box-shadow:inset 0 0 0 1px #dec08b8a;padding:.21em .66em}
+#stage[data-mode=single] #panel,#stage[data-mode=online-plan] #panel{box-sizing:border-box;display:grid;grid-template-columns:1fr;gap:9px;width:min(90vw,396px);max-height:90dvh;overflow:auto;overscroll-behavior:contain}
+#stage:is([data-mode=online-plan],[data-mode=single]) #panel button,.peer46 button{margin:0;width:100%;min-height:44px;border-radius:10px;height:auto;line-height:1.5;letter-spacing:.04em;color:#48351b;border:1px solid #b69761;background:linear-gradient(#fffefa,#f6e3be);padding:8px 12px;cursor:pointer;font-weight:650}
+#stage:is([data-mode=online-plan],[data-mode=single]) #panel .primary,.peer46 :is(.main,[aria-pressed=true]){background:linear-gradient(#497157,#234639);color:#fff3cf;border-color:#bd995d}
+.solo46,.peer46{color:#273e36;text-align:left;font:500 16px/1.65 system-ui,sans-serif;text-shadow:none}
+.solo46{margin:3px 6px}
+:is(.solo46,.peer46) h2{font:700 27px/1.3 'Noto Serif TC',PMingLiU,serif;color:#183e30;margin:3px 0 7px}
+:is(.solo46,.peer46) small{font-weight:600;letter-spacing:.07em;color:#836331}
+:is(.solo46,.peer46) p{margin:0 0 8px;font:500 15px/1.55 system-ui,sans-serif}
+dialog.peer46{border:1px solid #ba995f;color:#294339;width:min(94vw,472px);max-height:92dvh;box-sizing:border-box;background:linear-gradient(135deg,#fffef3,#f6eedb);box-shadow:0 24px 75px #0f1e1c99,inset 0 0 0 4px #fffcf1;border-radius:18px;padding:clamp(14px,4vw,28px);margin:auto;overflow:auto;position:fixed;inset:0;overscroll-behavior:contain;user-select:text}
+.peer46::backdrop{background:#102d28b8}
+.peer46 :is(button,textarea){font:inherit;box-sizing:border-box}
+.peer46 nav{display:grid;position:static;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.peer46 section{display:grid;gap:9px}
+.peer46 section strong{letter-spacing:.15em;text-align:center;font-variant-numeric:tabular-nums;font-size:25px;user-select:all}
+.peer46 form{float:right}
+.peer46 form button{border-radius:50%;width:36px;height:36px;min-height:0;padding:0;font-size:24px}
+.peer46 textarea{width:100%;min-height:56px;max-height:95px;resize:vertical;border:1px solid #8c987d;background:#fffdf7;border-radius:8px;padding:8px;color:#253d34;font:14px/1.35 system-ui;user-select:text}
+.peer46 [role=status]{color:#825017;font-size:14px;margin:10px 0 0}
+.peer46 :focus-visible{outline:2px solid #6d8d5a;outline-offset:1px}
+#bt-field45 .link46{position:absolute;top:var(--y);left:50%;transform:translateX(-50%);pointer-events:none;background:#193a36e8;border:1px solid #ded296;border-radius:12px;padding:7px 14px;color:#fff3cc;font-size:14px;white-space:nowrap}
+@media(max-width:900px){#bt-field45 .link46{top:calc(var(--y) + 92px);padding:3px 10px;font-size:12px}}
+@media(max-height:460px){#bt-field45 .link46{top:calc(var(--y) + 64px);left:var(--x);transform:none}.solo46 p{font-size:13px}}
+#bt-field45 .emotes46{position:absolute;right:var(--r);bottom:calc(var(--b) + var(--key) * 2 + 12px)}
+#bt-field45 .emotes46>button{min-width:66px;font-size:14px}
+#bt-field45 .emotes46>div{position:absolute;bottom:0;right:0;display:grid;grid-template-columns:repeat(2,minmax(68px,1fr));gap:5px;padding:6px;border:1px solid #b7955f;border-radius:12px;background:#16362fea;box-shadow:0 4px 16px #112a2670;pointer-events:auto;max-height:calc(100dvh - 154px);overflow:auto}
+#bt-field45 .emotes46>div button{padding:4px;font-size:14px}
+@media(max-width:720px){#bt-field45 .ftell45{bottom:calc(var(--b) + 146px)}}

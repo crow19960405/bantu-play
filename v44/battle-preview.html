@@ -17,7 +17,28 @@
 <div class="preview-controls"><label>地區 <select id="scene"><option value="valley">晨露山谷</option><option value="track">礦洞棧道</option><option value="cave">晶石洞窟</option><option value="farm">田埂</option><option value="lake">湖畔</option></select></label>
 <span>版面試看・不讀寫存檔</span><a href="../">返回試玩版</a></div>
 </div></main>
-<script type="module">
+<script type="importmap">{
+  "imports": {
+    "../v44/battle.mjs": "../v44/battle.mjs?v=46d",
+    "../v44/core.mjs": "../v44/core.mjs?v=46d",
+    "../v44/day.mjs": "../v44/day.mjs?v=46d",
+    "../v44/npc.mjs": "../v44/npc.mjs?v=46d",
+    "../v44/world.mjs": "../v44/world.mjs?v=46d",
+    "../v45/creatures.mjs": "../v45/creatures.mjs?v=46d",
+    "../v45/residents.mjs": "../v45/residents.mjs?v=46d",
+    "../v45/routines.mjs": "../v45/routines.mjs?v=46d",
+    "../v45/field.mjs": "../v45/field.mjs?v=46d",
+    "../v45/terrain.mjs": "../v45/terrain.mjs?v=46d",
+    "../world-studio/creature-atlas.mjs": "../world-studio/creature-atlas.mjs?v=46d",
+    "../world-studio/creature-effects.mjs": "../world-studio/creature-effects.mjs?v=46d",
+    "../world-studio/creature-motion.mjs": "../world-studio/creature-motion.mjs?v=46d",
+    "../world-studio/creature-flight.mjs": "../world-studio/creature-flight.mjs?v=46d",
+    "../world-studio/creature-stage.mjs": "../world-studio/creature-stage.mjs?v=46d",
+    "../world-studio/creature-signatures.mjs": "../world-studio/creature-signatures.mjs?v=46d",
+    "../v46/link.mjs": "../v46/link.mjs?v=46d"
+  }
+}</script>
+    <script type="module">
 import './assets.mjs';
 import {drawBattle,fitCanvas,prepareControls} from './battle.mjs';
 const el=id=>document.getElementById(id),stage=el('stage'),panel=el('panel'),canvas=el('view'),scene=el('scene'),ctx=canvas.getContext('2d');

@@ -13261,8 +13261,8 @@ var C1 = class {
             let e = this.mode === `opening` ? `<button data-act="skip-open">跳過</button>` : ``;
             return (this.evoUrl ? `<img class="summaryart" ${C45.attr(this.evoUrl)} alt="">` : ``) + `<button data-act="next">繼續</button>` + e;
         }
-        if (this.mode === `title`) return `<div class="brand45"><i aria-hidden="true">伴</i><h1>伴途</h1><b>B A N T U</b><small>與萌伴踏上旅程，發現每一片未知的土地。</small></div><button class="primary" data-act="single">單人遊玩</button><button data-act="field-v45">世界探索</button><button data-act="online-plan">連線遊玩</button>`;
-        if (this.mode === `single`) return [ this.save ? `<button class="primary" data-act="continue">繼續</button><button data-act="v44-current">下載存檔</button>` : ``, this.newAsk ? `<div class="card"><p>開始新旅程會覆蓋目前進度。確定要覆蓋嗎？</p></div><button class="primary" data-act="new-ok">確定覆蓋</button><button data-act="new-no">取消</button>` : `<button class="primary" data-act="new">新的旅程</button>`, `<button data-act="title">返回</button>` ].join(``);
+        if (this.mode === `title`) return `<div class="brand45"><i aria-hidden="true">伴</i><h1>伴途</h1><b>B A N T U <span class="mark46">V46</span></b><small>與萌伴踏上旅程，發現每一片未知的土地。</small></div><button class="primary" data-act="single">單人遊玩</button><button data-act="field-v45">世界探索</button><button data-act="online-plan">連線遊玩</button>`;
+        if (this.mode === `single`) return [ '<div class="solo46"><small>伴途　·　V46</small><h2>單人遊玩</h2><p>'+(this.save?'繼續原有的旅程，或帶著隊伍踏進新地圖。':'從故事開始，或先和墨金總裁一起探索新地圖。')+'</p></div>', this.save ? `<button class="primary" data-act="continue">繼續</button><button data-act="v44-current">下載存檔</button>` : ``, !this.newAsk?'<button data-act="solo46">'+(this.save?'帶隊探索世界':'與墨金總裁同行')+'</button>':'', this.newAsk ? `<div class="card"><p>開始新旅程會覆蓋目前進度。確定要覆蓋嗎？</p></div><button class="primary" data-act="new-ok">確定覆蓋</button><button data-act="new-no">取消</button>` : `<button class="primary" data-act="new">新的旅程</button>`, `<button data-act="title">返回</button>` ].join(``);
         if (this.mode === `online-plan`) return this.onlinePlanPanel();
         if (this.mode === `settings`) return this.settingsPanel();
         if (this.mode === `save`) return this.savePanel();
@@ -13862,7 +13862,7 @@ var C1 = class {
     runAct(e, t = ``) {
         this.onAct(e, t);
     }
-    async openWorld45(initialMap){
+    async openWorld45(initialMap,peer=null,solo=false){
         if(this.exploring45||this.battle||this.mode==='networld')return;
         const game=this,stage=game.ui.stage,previous=stage.inert;
         game.clearAllMovementInput();
@@ -13875,20 +13875,25 @@ var C1 = class {
         };
         try{
           const {openField}=await import('../v45/field.mjs');
-          const onTownNpc=game.mode!=='title'&&game.save&&game.region?.id==='bay-town' ? id=>{
+          const onTownNpc=!peer&&game.mode!=='single'&&game.mode!=='title'&&game.save&&game.region?.id==='bay-town' ? id=>{
              if(!['smith','nanny','shopkeep'].includes(id))return;
              const person=game.region.npcs.find(n=>n.id===id);
              if(person)game.talk(person)
           }:undefined;
-          await openField({game,close,initialMap,onTownNpc,frameForDir:dir=>Wl(Lc(game.save?.playerAppearance),jl[dir]??0,0)});
+          const mins=new URLSearchParams(location.search).get('time');
+          const previewMinute=/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(mins||'')?Number(mins.slice(0,2))*60+Number(mins.slice(3)):null;
+          const guest=solo&&!game.save?{save:{party:[{speciesId:'003'}],playerAppearance:{gender:'girl',outfit:'traveler'}}}:game;
+          await openField({game:guest,peer,previewMinute,close,initialMap,onTownNpc,frameForDir:guest!==game?undefined:dir=>Wl(Lc(game.save?.playerAppearance),jl[dir]??0,0)});
         }catch(error){
-          document.getElementById('bt-field45')?.remove();close();
+          peer?.close();document.getElementById('bt-field45')?.remove();close();
           console.error(error);alert('暫時無法開啟世界地圖，請稍後再試。');
         }
     }
     onAct(e, t) {
         if(this.exploring45)return;
         if(e==='field-v45')return this.openWorld45();
+        if(e==='solo46')return this.openWorld45(undefined,null,true);
+        if(e==='duo46')return import('../v46/link.mjs').then(({lobby})=>lobby(peer=>this.openWorld45('W01',peer))).catch(()=>alert('無法讀取同行功能，請重新整理。'));
         if (e === "art45-tab") return C45.changeTab(this,t);
         if(e==="phone"||e==="v44-address")pn("open"); if(handleV44(this,e,t))return;
         if(e==="npc-wait-v44")return N44.waitForNpc(this); if(e==="close")this.closedV44=null;
@@ -15716,7 +15721,7 @@ var C1 = class {
         }
     }
     onKey(e, t) {
-        if(this.exploring45)return;
+        if(this.exploring45||document.querySelector('dialog.peer46[open]'))return;
         if (this.rebind && t) {
             e.preventDefault();
             let t = $h(this.binds, this.rebind, e.code);

@@ -103,9 +103,9 @@ function pose(action,id,u,d){
   else if(read){tilt=(side||1)*.021*pulse;nod=.053*w;squash=.013*pulse}
   else {tilt=(side||1)*.038*w;nod=.031*cos;squash=.016*pulse}
   break}
- case 'greet':tilt=(side||1)*.065*pulse;nod=.095*pulse;squash=.053*pulse;expression='smile';break;
+ case 'greet':tilt=(side||1)*.065*pulse;nod=.095*pulse+.018*w;squash=.053*pulse;expression='smile';break;
  case 'talk':nod=.033*Math.sin(2*q);tilt=.012*w;bob=1.1*(1-Math.cos(2*q));expression='speak';break;
- case 'focus':nod=(side||1)*.08*pulse;squash=.024*pulse;tilt=(side||1)*.029*pulse;break;
+ case 'focus':nod=(side||1)*(.08*pulse+.017*w);squash=.024*pulse;tilt=(side||1)*.029*pulse;break;
  case 'happy':tilt=.028*w;bob=6*Math.pow(Math.sin(q),4);nod=-.03*w;expression='smile';break;
  case 'surprise':bob=6*Math.exp(-(((u-.28)*8)**2));tilt=-(side||1)*.063*pulse;nod=-.08*pulse;expression='gasp';break;
  case 'hurt':case 'attack':case 'skill':tilt=-(side||1)*.078*Math.sin(q)*pulse;squash=.05*pulse;bob=2*pulse;expression='squint';break;
@@ -187,7 +187,7 @@ function draw(im,time,action='walk',dir=0,id=0){
  if(!im?.width||!im?.height||typeof document==='undefined')return im;
  const role=+id||+(im.src?.match(/(?:npc[-/])(\d+)-[0-3]-\d+\.webp/)?.[1])||96;
  const a=layer(im);if(!a)return im;
- const d=+dir||0,cycle=duration(action),steps=Math.round(48*cycle),f=((Math.floor(time*48+.00001)%steps)+steps)%steps,u=f/steps,key=propFor(action,role),item=props.get(key);
+ const d=+dir||0,cycle=duration(action),steps=Math.max(96,Math.round(144*cycle)),f=((Math.floor(time*steps/cycle+.00001)%steps)+steps)%steps,u=f/steps,key=propFor(action,role),item=props.get(key);
  if(key&&!item)ensureProp(key);
  const code=[role,d,action,f,item?1:0].join('-');
  if(a.frames.has(code))return a.frames.get(code);
@@ -261,13 +261,69 @@ export async function prepareResident(id){
 export function poseImage(id,d,action,t){
  const im=imageOf(id,d);
  if(!im)return imageOf(id,0);
- const frames=paintRig.dedicated.has(id)&&action==='walk'?(id===183?[1,0,2,0]:[2,1,3,1]).map(f=>imageOf(id,d,f)??im):null;
+ const frames=paintRig.dedicated.has(id)&&(action==='walk'||id===97||id===183)?(id===183?[1,0,2,0]:[2,1,3,1]).map(f=>imageOf(id,d,f)??im):null;
  const key=routineProp(action,id),path=key?'npc/props/'+key+'.webp':null;
  if(key&&!paintings.has(path))paintRig.ensureProp(key);
  return routineFrame({base:im,frames,role:id,dir:d,action,tool:paintings.get(path)},t,paintRig)
 }
 const storyDir={down:0,left:1,up:2,right:3};
-const heroSize={97:1.38,99:1.29,183:1.25,124:1.23,135:1.42,103:1.31,128:1.22};
+// Measured crown-to-sole heights. The adult traveller stands 1.44 tiles
+// high; stature and costume, rather than the art's transparent padding, set scale.
+export const residentHeight=Object.freeze({96:1.42,97:1.53,98:1.36,99:1.42,100:1.44,101:1.47,102:1.45,103:1.43,124:1.43,125:1.40,126:1.46,127:1.41,128:1.47,129:1.37,130:1.41,131:1.5,132:1.44,133:1.44,134:1.45,135:1.5,183:1.41});
+const neckLine={96:65,97:55,98:63,99:67,100:65,101:52,102:63,103:56,124:64,125:62,126:52,127:65,128:57,129:63,130:67,131:52,132:68,133:57,134:56,135:68,183:79};
+const registration=new WeakMap();
+function actorBounds(ref){
+ if(!ref)return {top:6,sole:248};
+ if(registration.has(ref))return registration.get(ref);
+ const c=document.createElement('canvas');c.width=c.height=256;
+ const w=256*ref.width/ref.height,ctx=c.getContext('2d');
+ ctx.drawImage(ref,128-w/2,0,w,256);
+ const bytes=ctx.getImageData(0,0,256,256).data;
+ let top=256,sole=0;
+ for(let y=0;y<256;y++){
+  let row=0;
+  for(let x=0;x<256;x++)if(bytes[(y*256+x)*4+3]>110)row++;
+  if(row>3){top=Math.min(top,y);sole=y+1}
+ }
+ const value=sole>top?{top,sole}:{top:5,sole:249};
+ registration.set(ref,value);return value
+}
+// Register the skull and coat separately, with both boots on the same world
+// baseline as the traveller. A foot lifted during a stride remains in motion.
+export function paintResident(c,img,role,dir,action,x,feet,height){
+ const ref=imageOf(role,dir)||imageOf(role,0);
+ const {top,sole}=actorBounds(ref);
+ const moving=action==='walk'||action==='run';
+ const dedicated=moving&&action==='walk'&&paintRig.dedicated.has(role);
+ const ay=moving?dedicated?249+.92*(top-254):6+top*248/256:top;
+ const by=moving?dedicated?249+.92*(sole-254):6+sole*248/256:sole;
+ const neck=neckLine[role]||65;
+ const seam=moving?dedicated?249+.92*(neck-254):6+neck*248/256:neck;
+ const portion=Math.max(.27,Math.min(.312,(seam-ay)/(by-ay)*.61+.3*.39));
+ const body=height*(1-portion)/(by-seam);
+ const skull=height*portion/(seam-ay);
+ const y=feet-height*(1-portion);
+ const w=img.width,h=img.height,z=seam/256*h;
+ // Draw one overlapping registration unit at the collar to avoid a seam
+ // under fractional zoom. Whole-frame sizing never depends on the prop.
+ c.drawImage(img,0,z-1,w,h-z+1,x-128*body,y-body,256*body,(257-seam)*body);
+ // Raised tools (including the smith's hammer and the guard's spear) cross
+ // the collar line. Keep them in the arm's coordinate system, not the head's.
+ if(role===97||role===135){
+  const [left,right]=role===97?[[90,161],[94,171],[89,169],[82,161]][dir]??[89,166]:[76,172];
+  const srcUnit=w/256;
+  c.drawImage(img,0,0,left*srcUnit,z+1,x-128*body,y-seam*body,left*body,(seam+1)*body);
+  c.drawImage(img,right*srcUnit,0,(256-right)*srcUnit,z+1,x+(right-128)*body,y-seam*body,(256-right)*body,(seam+1)*body);
+  c.drawImage(img,left*srcUnit,0,(right-left)*srcUnit,z+1,x+(left-128)*skull,y-seam*skull,(right-left)*skull,(seam+1)*skull)
+ }else c.drawImage(img,0,0,w,z+1,x-128*skull,y-seam*skull,256*skull,(seam+1)*skull)
+}
+export function streetPose(id,action,clock,ordinal){
+ if(action!=='eat'&&action!=='rest')return action;
+ // The map shows passers-by with hand food or tea. Tables belong indoors.
+ const slot=Math.floor((clock+ordinal*3.83+id*.923)/4.7)%6;
+ if(id===97||id===183)return (slot===1||slot===5)?'idle':slot===3?'focus':action==='eat'?'snack':'sip';
+ return ['idle','focus','idle','talk','idle','greet'][slot]
+}
 function paintBody(ctx,img,x,y,h){
  if(!img)return;
  const w=h*img.width/img.height;
@@ -280,12 +336,12 @@ export function storyActor(c,id,x,y,size,dir,ms,minute,talking){
  const pose=npcPose(id,minute??540);
  if(pose.closed)return;
  const d=storyDir[dir]??0;
- const action=talking?'talk':pose.action;
+ const action=talking?'talk':streetPose(asset,pose.action,ms/1000,0);
  const im=poseImage(asset,d,action,ms/1000);
  if(!im)return;
- const h=size*(heroSize[asset]??1.31);
+ const h=size*(residentHeight[asset]??1.44);
  const bottom=y+size*.95;
- c.save();c.imageSmoothingEnabled=true;paintBody(c,im,x+size*.5,bottom,h);c.restore();
+ c.save();c.imageSmoothingEnabled=true;paintResident(c,im,asset,d,action,x+size*.5,bottom,h);c.restore();
  return bottom-h;
 }
 
@@ -313,7 +369,7 @@ function initResidents(map,blocked) {
   const n=npcs[i];
   const peer=groups.get(n.assetId)||0;
   groups.set(n.assetId,peer+1);
-  return {...plan,peer,x:n.x,y:n.y,role:profileName(n),story:townRole[n.assetId],index:0,sign:1,wait:1.55+(i*2.7)%4,step:null,d:plan.initialDirection,rx:n.x,ry:n.y,t:i*.427,action:'idle',activity:'休息',status:lifeFor(n.assetId,9)};
+  return {...plan,peer,ordinal:i,x:n.x,y:n.y,role:profileName(n),story:townRole[n.assetId],index:0,sign:1,wait:1.55+(i*2.7)%4,step:null,d:plan.initialDirection,rx:n.x,ry:n.y,t:i*.427,action:'idle',activity:'休息',status:lifeFor(n.assetId,9)};
  })
 }
 function simulate(n,dt,hour,player,engaged){
@@ -373,7 +429,7 @@ function doorSign(ctx,x,b,size,t){
 }
 function label(ctx,text,x,y,size,w,h,hi){
  const font=Math.max(12,Math.min(15,Math.round(size*.34)));
- ctx.font='600 '+font+'px system-ui,sans-serif';ctx.textBaseline='middle';ctx.textAlign='center';
+ ctx.font='600 '+font+'px "Noto Sans CJK TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif';ctx.textBaseline='middle';ctx.textAlign='center';
  const ww=ctx.measureText(text).width+16,hh=font+9;
  const l=Math.max(5,Math.min(w-ww-5,x-ww/2)),t=Math.max(5,Math.min(h-hh-5,y-hh));
  ctx.fillStyle=hi?'#27463df7':'#2d3229d9';ctx.strokeStyle=hi?'#ffe6a1':'#e6c996';ctx.lineWidth=1;
@@ -409,7 +465,7 @@ function chatView(n,onDone,onService,host){
  const face=()=>{
   if(disposed)return;
   const now=performance.now(),t=(now-started)/1000;
-  if(!big.hidden||now-last<(reduced?300:1000/48)){frame=requestAnimationFrame(face);return}
+  if(!big.hidden||now-last<(reduced?300:1000/60)){frame=requestAnimationFrame(face);return}
   last=now;ctx.clearRect(0,0,340,340);
   // Use the resident's own front art with the same expression rig as the field.
   const img=night?poseImage(n.assetId,n.d,job.action,job.action==='sleep'?t:Math.min(t,routineDuration(job.action)-.03)):poseImage(n.assetId,0,t>2?'idle':mood,t);
@@ -420,12 +476,13 @@ function chatView(n,onDone,onService,host){
   started=performance.now();mood=expression;last=-Infinity;
   q('p').textContent=line;
   if(!n.story||night)return;
-  const state=['focus','sad','sleep'].includes(expression)?'serious':'smile';
+  const guest=n.story==='mishu'||n.story==='smith';
+  const state=guest?(expression==='talk'?'explain':expression==='focus'?'serious':expression==='happy'?'smile':job.hour>=19?'tired':'warm'):['focus','sad','sleep'].includes(expression)?'serious':'smile';
   const url=portraitURL(n.story,state);
   if(!url)return;
   big.onload=()=>{big.hidden=false;ink.hidden=true};
   big.onerror=()=>{big.hidden=true;ink.hidden=false};
-  big.src=url;big.alt=n.role+(state==='smile'?'微笑':'認真');
+  big.src=url;big.alt=n.role+({smile:'微笑',serious:'認真',warm:'親切',explain:'解說',tired:'疲倦'})[state];
  }
  function cleanup(report=true){
   if(disposed)return;disposed=true;cancelAnimationFrame(frame);
@@ -496,15 +553,16 @@ export async function residents({map,blocked,returnToTown,host}){
   c.save();c.imageSmoothingEnabled=true;
   const labels=[];
   for(const n of [...people].sort((a,b)=>a.ry-b.ry)){
-   const px=x+(n.rx+.5)*size,py=y+(n.ry+.97)*size;
+   const px=x+(n.rx+.5)*size,py=y+(n.ry+.93)*size;
    if(px<-size||px>w+size||py<0||py>h+2*size)continue;
    const focused=n===nearest;
    const sleeping=closedFor(n.action),transition=sleeping&&n.action!=='sleep';
    const time=transition?Math.min(.999,n.status.progress)*routineDuration(n.action):n.t;
-   const variation=n.peer?[1,.96,1.05,.92,1.02][n.peer%5]:1;
-   const extent=(sleeping&&!map.interior ? .83 : (heroSize[n.assetId]??1.29)*variation)*size;
+   const variation=n.peer?[1,.986,1.02,.97,1.01][n.peer%5]:1;
+   const extent=(sleeping&&!map.interior ? .83 : (residentHeight[n.assetId]??1.44)*variation)*size;
    const onStreet=sleeping&&!map.interior;
    if(onStreet){
+    n.visibleAction='doorSign';
     doorSign(c,px,py,size,n.t);
     // Indoors can show a bed on the floor. Outside the clock transition is
     // visible in a framed cottage cutaway above the closed sign instead.
@@ -519,16 +577,19 @@ export async function residents({map,blocked,returnToTown,host}){
    }
    else{
     const looking=n===chat||focused&&distance(n,player)<=1&&!n.step&&n.status.active;
-    const action=n===chat&&!sleeping?'talk':looking?'greet':n.action;
+    const activity=map.interior?n.action:streetPose(n.assetId,n.action,time,n.ordinal);
+    const action=n===chat&&!sleeping?'talk':looking?'greet':activity;
+    n.visibleAction=action;
     const d=looking?dirTo(n,player,n.d):n.d;
     const face=poseImage(n.assetId,d,action,time);
     if(face){
-     oval(c,px,py-.04*size,.32*size,.105*size,'#34281550');
-     paintBody(c,face,px,py,extent)
+     oval(c,px,py-.018*size,.29*size,.076*size,'#34281550');
+     if(sleeping||action==='eat'||action==='rest')paintBody(c,face,px,py,extent);
+     else paintResident(c,face,n.assetId,d,action,px,py,extent)
     }
    }
    view.occlude?.(c,n.rx,n.ry,'npc',focused);
-   if(!chat&&(focused||n===guide&&distance(n,player)<6))labels.push([n.role+(sleeping?'・'+n.status.activity:''),px,py-(onStreet?.75*size+(transition?Math.min(150,2.26*size):0):extent)-4,focused]);
+   if(!chat&&(focused||n===guide&&distance(n,player)<6))labels.push([n.role+(sleeping?'・'+n.status.activity:''),px,py-(onStreet?Math.max(1.55*size,.75*size+(transition?Math.min(150,2.26*size):0)):extent)-4,focused]);
   }
   for(const [text,l,t,hi] of labels)label(c,text,l,t,size,w,h,hi);
   c.restore();

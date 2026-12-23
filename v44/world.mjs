@@ -1,3 +1,5 @@
+import {drawField} from '../world-studio/creature-stage.mjs';
+import {cleanSprite} from '../v45/edge.mjs';
 import * as C45 from '../v45/creatures.mjs';
 import './assets.mjs';
 // Render-only, in the original game's map projection. No player state or storage is written.
@@ -6,164 +8,378 @@ const clamp=(x,a=0,b=1)=>max(a,min(b,x)), smooth=v=>(v=clamp(v),v*v*(3-2*v));
 const range=(a,b,x)=>smooth((x-a)/(b-a));
 const dirs={left:'W',right:'E',up:'N',down:'S'};
 const reduce=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
-export const HEIGHT=1.28, gaitSamples=64;
+export const HEIGHT=1.44, gaitSamples=96;
 function oval(c,x,y,rx,ry,color,r=0){
  c.fillStyle=color;c.beginPath();c.ellipse(x,y,rx,ry,r,0,tau);c.fill();
 }
 function line(c,x,y,a,b,width,color){
  c.strokeStyle=color;c.lineWidth=width;c.beginPath();c.moveTo(x,y);c.lineTo(a,b);c.stroke()
 }
-function rod(c,x,y,a,b,w,tone,light,dark='#553a2b'){
- line(c,x,y,a,b,w+2.9,dark);line(c,x,y,a,b,w,tone);
- line(c,x-w*.18,y,a-w*.18,b,w*.25,light)
-}
-const ink='#563d2c';
-const uniform={
- traveler:['#987455','#b49773','#efe3ce','#fff6e2',181,195],
- strawhat:['#405b70','#6a849b','#f8ead3','#fff9eb',183,201],
- cloak:['#4b493b','#73634b','#475134','#74814b',187,209],
- vest:['#575046','#726656','#ebddc9','#fff9e5',182,201]
+// Painted joints use a 240-unit skeleton, with soles at y=240. The two
+// sexes and four outfits keep their own cut lines for all four facings.
+// A row is [neck x, chin, shoulder, belt, hem, left and right eye, eye y].
+const tailoring={
+ traveler:[
+  [[128,130,133,178,184,107,147,94],[123,124,130,175,181],[133,124,130,175,181],[128,128,132,173,179]],
+  [[128,105,111,150,194,109,143,81],[118,104,109,151,194],[138,96,108,148,189],[128,132,129,155,194]]
+ ],
+ strawhat:[
+  [[128,135,137,176,185,108,148,103],[122,132,134,172,181],[134,132,134,172,181],[128,136,136,175,182]],
+  [[128,135,136,161,205,104,143,103],[121,125,128,159,201],[135,121,126,157,201],[128,135,136,162,203]]
+ ],
+ cloak:[
+  [[128,142,137,178,198,108,148,101],[126,138,138,174,195],[130,138,138,174,195],[128,130,136,176,196]],
+  [[128,91,95,133,212,114,140,70],[113,90,91,132,208],[143,90,92,132,208],[128,109,103,136,206]]
+ ],
+ vest:[
+  [[128,127,132,179,183,107,147,94],[122,121,128,172,177],[134,121,128,172,177],[128,129,133,176,182]],
+  [[128,127,130,176,204,106,146,95],[126,116,121,168,200],[130,116,121,168,200],[128,124,126,172,201]]
+ ]
 };
-// The painted face, hair, headwear and clothing retain their original tint. Limbs are
-// articulated in local 256 px model coordinates. Each leg has a separate support
-// and recovery phase. Solve the knee from the hip and ankle on every frame.
+const wool={
+ cream:['#bf956f','#eacea9','#fff2da'],moss:['#64784b','#96a675','#dce0bb'],
+ clay:['#965434','#c58157','#ffd2a3'],navy:['#384c66','#627d93','#cad7de'],
+ rose:['#9f6460','#d8978c','#ffdfd5'],gold:['#a0773d','#d6aa61','#f4e0ad']
+};
+const trousers={
+ traveler:['#76523b','#916947','#ac8562'],cloak:['#302f24','#4b4737','#716b50'],
+ strawhat:['#29394a','#465f76','#74899e'],vest:['#37312b','#51483c','#736758']
+};
+const calf=['#bc8869','#ebbc93','#ffdbb1'],leather=['#3e2a21','#69432c','#996a45'];
+const wrap=u=>u-Math.floor(u);
 
-// Each clip has a separate support and recovery track. The period wraps
-// continuously, including the last sample back to heel contact.
-const steps45=[false,true].map(run=>Array.from({length:gaitSamples},(_,i)=>{
- const t=i/gaitSamples,support=run?.36:.525;
- const u=clamp(t/support),v=clamp((t-support)/(1-support));
- const contact=1-2*smooth(u)+2*smooth(v);
- const lift=sin(PI*v)**2;
- return {x:(run?35:26)*contact,lift:(run?21:12.5)*lift,
-  toe:(run?.61:.36)*lift*cos(PI*v),swing:contact,weight:sin(PI*u)**2}
+// The ankle rolls onto the toe at push-off and clears the ground on the
+// return swing. An offset of half a cycle drives the opposite limb.
+const strides=[false,true].map(run=>Array.from({length:gaitSamples},(_,i)=>{
+ const t=i/gaitSamples,duty=run?.368:.531;
+ const p=clamp(t/duty),r=clamp((t-duty)/(1-duty));
+ const contact=1-2*(smooth(p)*.38+p*.62)+2*smooth(r);
+ const lift=sin(PI*r)**2;
+ return {x:(run?41:31)*contact,lift:(run?29:17)*lift*(1+.23*cos(PI*r)),
+  toe:(run?.60:.43)*lift*cos(PI*r)*1.36,swing:contact,weight:sin(PI*p)**2}
 }));
 export function gait(phase,side,run){
- const f=(((phase+(side<0?.5:0))%1)+1)%1;
- const table=steps45[run?1:0],frame=f*gaitSamples,i=Math.floor(frame),s=frame-i;
- const a=table[i],b=table[(i+1)%gaitSamples],mix=k=>a[k]+(b[k]-a[k])*s;
- return {x:mix('x'),lift:mix('lift'),toe:mix('toe'),swing:mix('swing'),
-  weight:mix('weight'),plant:f<(run?.36:.525)}
+ const u=wrap(phase+(side<0?.5:0)),frame=u*gaitSamples,i=Math.floor(frame),s=frame-i;
+ const table=strides[run?1:0],a=table[i],b=table[(i+1)%gaitSamples],mix=k=>a[k]+(b[k]-a[k])*s;
+ return {x:mix('x'),lift:mix('lift'),toe:mix('toe'),swing:mix('swing'),weight:mix('weight'),plant:u<(run?.368:.531)}
 }
-const sleeves45={cream:['#e8cfae','#fff1d6'],moss:['#bfc19d','#f3ead4'],rose:['#e8c4b5','#ffebd7'],clay:['#e5baa0','#ffe7ce'],navy:['#b1bbc2','#f9ecdd'],gold:['#e6c898','#fff0cb']};
-const leg45={traveler:['#956f52','#ac896a'],cloak:['#494439','#686049'],strawhat:['#3d5468','#688096'],vest:['#524b43','#6c6255']};
-function leg(c,hip,h,foot,bottom,sign,side,k,mounted,palette,skirt,amp,outfit,far) {
- const skin=skirt||outfit==='vest',shin=skin?'#efc29b':leg45[outfit]?.[0]||palette[0],lit=skin?'#ffddb2':leg45[outfit]?.[1]||palette[1];
- const boot=skirt?18:15,dx=foot-hip,dy=bottom-boot-h,d=max(1,Math.hypot(dx,dy));
- const bend=Math.sqrt(max(0,27**2-d*d*.25))*(mounted?.92:.39+.29*amp);
- const kx=(hip+foot)*.5+(sign||side*.14)*bend*dy/d;
- const ky=(h+bottom-boot)*.5-(sign||side*.14)*bend*dx/d;
- const width=skirt?15:17;
- c.save();
- // Paint one contour for both segments so the knee never resembles a hinge.
- for(const [ink,z] of [['#593e30',2.7],[shin,0]]){
-  line(c,hip,h,kx,ky,width+z,ink);line(c,kx,ky,foot,bottom-boot,width-1+z,ink);
+function gradient(c,x0,y0,x1,y1,p){
+ const g=c.createLinearGradient(x0,y0,x1,y1);
+ g.addColorStop(0,p[0]);g.addColorStop(.15,p[1]);g.addColorStop(.34,p[2]);g.addColorStop(.76,p[1]);g.addColorStop(1,p[0]);return g
+}
+// Taper continuous, shaded contours through the knee and elbow, avoiding
+// stacking two closed strokes across the joint.
+function limb(c,x,y,j,k,u,v,r,base,cuff=r*.78){
+ const draw=(x0,y0,x1,y1,a,b,fill)=>{
+  const dx=x1-x0,dy=y1-y0,n=max(1,Math.hypot(dx,dy)),nx=dy/n,ny=-dx/n;
+  c.fillStyle=fill;c.beginPath();
+  c.moveTo(x0-a*nx,y0-a*ny);c.lineTo(x0+a*nx,y0+a*ny);
+  c.lineTo(x1+b*nx,y1+b*ny);c.lineTo(x1-b*nx,y1-b*ny);c.fill()
+ };
+ const knee=(r+cuff)*.49;
+ for(const z of [1.35,0]){
+  const upper=z?'#563822':gradient(c,x-r,y,x+r,y-(j-x)*.47,base);
+  const lower=z?'#563822':gradient(c,j-knee,k,j+knee,k-(u-j)*.48,base);
+  draw(x,y,j,k,r+z,knee+z,upper);draw(j,k,u,v,knee+z,cuff+z,lower);
+  oval(c,x,y,r+z,r+z,upper);oval(c,j,k,knee+z,knee+z,lower);oval(c,u,v,cuff+z,cuff+z,lower)
  }
- line(c,kx-width*.18,ky+1,foot-width*.18,bottom-boot-1,3,lit);
- if(outfit==='vest'&&!skirt)rod(c,hip,h,kx,ky-1,18,'#51483d','#71645a');
- if(!skin)line(c,foot-6,bottom-boot-3,foot+6,bottom-boot-3,2.4,lit);
- c.translate(foot,bottom-boot);c.rotate(-sign*k.toe*amp);
- const toe=sign||side*.2;
- rod(c,0,0,toe*1.4,boot-6,15,'#62432f','#956944','#3b281f');
- line(c,-7,0,7,0,3,'#80593e');
- oval(c,toe*4,boot-5,10+abs(sign)*3,5.4,'#38261e');
- oval(c,toe*4,boot-6,9+abs(sign)*3,4.2,'#715038');
- line(c,toe*5-4,boot-8,toe*5+3,boot-8,1.6,'#ac7d58');
- if(far){c.fillStyle='#2f231e33';oval(c,toe*4,boot-6,9+abs(sign)*3,4.2,'#3221174d')}
+ line(c,j-knee*.7,k+1,j+knee*.45,k-.5,1.3,'#482a2033');
+ line(c,j-knee*.65,k-1,j+knee*.27,k-2.2,1.6,'#ffebbd42');
+ line(c,j+knee*.61,k+3,j+knee*.19,k+2.2,1.4,'#4b230e42')
+}
+function boot(c,x,y,sign,k,s,amp,near){
+ c.save();c.translate(x,y);c.scale(sign||s,1);c.rotate(k.toe*amp*(sign?1:.16));
+ const reach=sign?22:13;
+ c.fillStyle=gradient(c,-9,-13,13,-13,leather);c.strokeStyle='#38251d';c.lineWidth=1.65;
+ c.beginPath();c.moveTo(-9,-24);c.quadraticCurveTo(0,-26,9,-24);
+ c.lineTo(7,-15);c.bezierCurveTo(8,-12,reach-6,-13,reach-3,-10);
+ c.quadraticCurveTo(reach+2,-6,reach,-2);
+ c.quadraticCurveTo(5,1,-9,-2);c.lineTo(-9,-24);c.fill();c.stroke();
+ line(c,-8,-21,8,-21,3.4,'#4e3525');line(c,-7,-22,6,-22,1.3,'#bd8a5e');
+ for(let i=0;i<3;i++)line(c,0,-17+i*3,6,-18+i*3,1.4,'#c08f66');
+ line(c,-8,-2,reach-1,-2,3.3,'#3b291c');line(c,4,-7,reach-4,-7,1.7,'#b58768');
+ if(!near)oval(c,4,-6,9,3,'#311f1836');
  c.restore()
 }
-function arm(c,shoulder,y,s,sign,k,amp,run,palette,ride){
- const reach=ride?sign*20:sign*k.x*amp*.79;
- const ex=shoulder+(sign?-reach*.54:s*(6+amp*(2+2*k.swing))),ey=y+20-abs(reach)*.11;
- const hx=ride?shoulder+sign*23:ex+(sign?sign*(run?11:3)*amp-reach*.52:s*1.6);
- const hy=ride?y+29:ey+18-(sign&&run?9*amp:0)-abs(reach)*.15-(sign?0:(1+k.swing)*amp*(run?7.8:4.6));
- const tone=palette[2],light=palette[3];
- // The rear arm is shaded by the torso. Stagger the hand, cuff, and
- // highlight to give the wrist a small follow-through at direction changes.
- const rear=sign&&s<0;
- line(c,shoulder,y,ex,ey,18,'#735037');line(c,ex,ey,hx,hy,16,'#735037');
- line(c,shoulder,y,ex,ey,15.5,tone);line(c,ex,ey,hx,hy,13.5,tone);
- line(c,shoulder-1,y,ex-1,ey-1,11,light);line(c,ex-1,ey,hx-1,hy-1,9,light);
- line(c,ex-4,ey+2,ex+4,ey+.3,1.3,'#c59d7566');
- line(c,hx-6,hy-2,hx+6,hy-2,3,tone);
- oval(c,hx,hy+8,6.2,8.3,'#724c35');oval(c,hx-.2,hy+8,5.1,7,'#f4caa2');
- oval(c,hx-s*3.9,hy+7,2.1,4,'#ffdab1');
- if(rear)line(c,shoulder,y,ex,ey,14,'#62442e30')
+// Gesture curves share the ordinary idle pose at both ends. Positions are
+// in the rig's 240 units. A planted foot never follows a moving pelvis.
+function gesture(action,progress,side,back){
+ if(!action||!Number.isFinite(progress)||progress<=0||progress>=1)return null;
+ const u=progress,w=tau*u,f=side||(back?-1:1);
+ const beat=(a,b,c,d)=>range(a,b,u)*(1-range(c,d,u));
+ const g={x:0,drop:0,hop:0,tilt:0,nod:0,eyes:0,hem:0,spread:0,lift:0,foot:0,
+  left:[0,0,0],right:[0,0,0]};
+ const envelope=beat(0,.23,.72,1);
+ if(action==='happy'){
+  const bend=beat(0,.11,.12,.23)+beat(.39,.47,.47,.56)+.55*beat(.74,.81,.82,1);
+  const hop=(a,b)=>4*clamp((u-a)/(b-a))*(1-clamp((u-a)/(b-a)));
+  g.hop=26*hop(.19,.45)+20*hop(.54,.78);g.drop=bend*13;
+  g.x=3.3*sin(w*2)*envelope;g.tilt=.063*sin(2*w-.2)*envelope;
+  g.nod=-g.tilt*.8-.04*f*bend;g.hem=.16*sin(2*w-1.6)*envelope;
+  g.eyes=max(beat(.19,.23,.31,.38),beat(.57,.62,.67,.72));
+  const throwUp=beat(.09,.25,.34,.48)+beat(.48,.62,.68,.93);
+  const lift=.75*throwUp+.25*envelope;
+  g.right=[lift,2.02+.16*sin(w*2),2.65];g.left=[lift,2.1-.13*sin(w*2),2.58];
+  g.spread=g.hop*.25;g.foot=g.hop*.26;g.lift=g.hop*.18
+ }else if(action==='sleep'){
+  const sink=beat(0,.28,.79,1),drowse=beat(.08,.34,.79,.98);
+  const air=sin(2*w-.64)*drowse;
+  g.drop=47*sink+1.8*air;g.x=-f*(side?12:3)*sink;
+  g.spread=side?9*sink:8*sink;g.foot=side?10*sink:0;
+  g.tilt=f*((side?.31:.096)*drowse+.025*air);
+  g.nod=f*((side?.19:.18)*drowse-.048*air);g.hem=-f*.13*sink;
+  g.eyes=beat(.11,.20,.81,.91);
+  g.right=[drowse,side?.70:-.14,side?1.94:-1.43+.052*air];
+  g.left=[drowse,side?.63:-.17,side?1.79:-1.62-.052*air]
+ }else if(action==='hurt'){
+  const hit=beat(.02,.15,.2,.69),brace=beat(.14,.38,.49,1);
+  const shake=sin(w*4)*hit*(1-u);
+  g.x=f*(-13*hit+2.3*shake);g.drop=17*brace+3*hit;g.spread=8*brace;
+  g.tilt=f*(-.23*hit+.106*brace+.055*shake);g.nod=f*(-.12*hit+.18*brace);
+  g.hem=f*(.12*hit-.08*brace);g.eyes=beat(.085,.16,.48,.71);
+  g.right=[brace,side?.24:-.28,side?2.19:-2.33];
+  g.left=[beat(0,.14,.27,.86),side?-.73:.77,side?-1.1:1.05]
+ }else if(action==='greet'){
+  const wave=beat(.02,.24,.71,.96),swing=sin(w*2.55-.73);
+  g.x=f*3.7*envelope;g.drop=4.8*beat(0,.14,.18,.31)+2.45*beat(.7,.81,.83,1);
+  g.tilt=-f*(.048+.016*swing)*envelope;g.nod=f*(.136+.034*cos(w*2.55))*wave;
+  g.eyes=.95*beat(.32,.36,.38,.44);g.hem=-g.tilt;
+  g.right=[wave,1.32+.12*swing,2.84+.46*swing];g.left=[envelope,side?-.25:.43,side?-.31:-.62]
+ }else if(action==='attack'){
+  const wind=beat(0,.24,.27,.43),strike=beat(.27,.43,.5,.88),recover=beat(.45,.61,.68,1);
+  g.drop=13*wind+6*strike+5*recover;g.x=f*(-10*wind+13*strike);
+  g.spread=6*wind+12*strike+5*recover;g.foot=f*13*strike;g.lift=10*beat(.18,.29,.32,.47);
+  g.tilt=f*(-.158*wind+.19*strike-.03*recover);g.nod=-.57*g.tilt;
+  g.hem=f*(.17*beat(.12,.34,.36,.54)-.16*beat(.4,.56,.58,.92));
+  g.eyes=beat(.41,.455,.47,.56);
+  g.right=[beat(0,.18,.58,.95),side?-.96*wind+1.82*strike:.96*wind-.46*strike,
+   side?1.88+.48*wind-.16*strike:-1.92-.44*wind-.42*strike];
+  g.left=[envelope,side?.42*wind-.87*strike:.44+.4*strike,side?2.24*wind-.6*strike:-1.95+.87*strike]
+ }else return null;
+ return g
 }
-// Restore the side of the vest behind the original stationary hand. This
-// preserves the chosen clothing colours, belt, apron and skirt hem while the
-// nearer arm swings freely. Each row uses the adjacent painted fold.
-const sleeveZone45={traveler:[[126,146,137],[108,131,119],[109,135,122],[117,143,128]],
- strawhat:[[124,145,135],[107,131,119],[117,148,132],[101,127,115]],
- vest:[[121,144,132],[109,130,119],[118,142,131],[109,131,119]]};
-function coverSleeve45(c,img,zone,sign,hem){
- if(!zone)return;
- const [l,r]=zone,dx=sign>0?r:l-5;
- c.drawImage(img,dx,137,5,hem-137,l,137,r-l,hem-137)
-}
-const blinkX={
- traveler:[[108,148,94],[107,149,82]],
- strawhat:[[107,149,103],[108,148,105]],
- cloak:[[108,148,100],[110,146,76]],
- vest:[[108,148,94],[108,148,89]]
-};
-export function hero(c,img,look,x,y,tile,dir,move,phase,parity,run,ms,opt={}){
- const size=tile*HEIGHT/232, sign=dir==='right'?1:dir==='left'?-1:0;
- const reduced=reduce?.matches, mounted=!!opt.mounted;
- const fallen=clamp(opt.fallen||0),a=look.outfit||'traveler',girl=look.gender==='girl';
-
- const material=uniform[a]||uniform.traveler,cloak=a==='cloak',skirt=girl;
- const sleeve=sleeves45[look.shirtColor]||sleeves45.cream;
- const palette=[material[0],material[1],sleeve[0],sleeve[1]],hem=material[skirt?5:4];
- const zone=sign&&!cloak?sleeveZone45[a]?.[(girl?2:0)+(sign>0?1:0)]:null;
- if(!img)return y-HEIGHT*tile;
- let u=(phase+parity%2)*.5;
- const amp=move&&!mounted?(reduced?.52:1)*(opt.gain??1):0, breathing=move||reduced?0:sin(ms*.0023)*1.9;
-
- const rise=amp*(run?8:4.8)*sin((phase-(run?.05:0))*PI)**2+breathing;
- const sway=amp*(sign?0:sin(tau*(u+.09))*3.2);
- const legs=[gait(u,-1,run),gait(u,1,run)];
- const lean=sign*(run?.076:.023)*amp+(!sign?amp*.016*sin(tau*u):0);
- const bob=(opt.hop||0)-(opt.blocked||0)*1.8+(opt.settle||0);
- c.save();c.lineCap='round';c.lineJoin='round';c.imageSmoothingEnabled=true;
- c.translate(x,y-bob);c.scale(size,size);c.rotate(fallen*1.08);c.translate(-128,-244);
- const pelvis=182-rise,center=128+sway;
- const drawLeg=i=>{
-  const s=i?1:-1,k=legs[i],lx=center+(sign?s*3:s*10);
-  const end=mounted?center+(sign?sign*15:s*23):128+(sign?sign*k.x*amp:s*(11+amp*k.swing*2));
-  const depth=dir==='up'?-1:1;
-  const sole=mounted?230:244-amp*(sign?k.lift:k.lift*.62+(1-k.swing*depth)*2.7);
-  leg(c,lx,pelvis,end,sole,sign,s,k,mounted,palette,skirt,amp,a,i===0)
- };
- if(!sign&&legs[0].swing*(dir==='up'?-1:1)>legs[1].swing*(dir==='up'?-1:1)){drawLeg(1);drawLeg(0)}
- else{drawLeg(0);drawLeg(1)}
- c.save();c.translate(center,pelvis);c.rotate(lean);c.translate(-128,-182);
- const shoulder=sign?6:22;
- if(sign&&!cloak)arm(c,128+sign*shoulder,141,-1,sign,legs[0],amp,run,palette,mounted);
- c.save();c.beginPath();
- // Keep the original silhouette of long capes and skirts. Clear the hand zones
- // for uncovered arms so they can swing independently without a second hand.
- c.moveTo(0,0);c.lineTo(256,0);c.lineTo(256,134);
- if(!sign&&!cloak){
-  c.lineTo(151,134);c.lineTo(150,174);c.lineTo(girl?165:151,hem);c.lineTo(girl?91:105,hem);
-  c.lineTo(106,174);c.lineTo(105,134);
- }else{c.lineTo(256,hem);c.lineTo(0,hem)}
- c.lineTo(0,134);c.closePath();c.clip();c.drawImage(img,0,0,256,256);if(zone)coverSleeve45(c,img,zone,sign,hem);c.restore();
- if(!cloak){
-  if(!sign)arm(c,105,girl?136:141,-1,sign,legs[0],amp,run,palette,mounted);
-  arm(c,zone?.[2]??(sign?128-sign*7:151),girl?136:141,1,sign,legs[1],amp,run,palette,mounted);
+function lowerBody(c,j,s,k){
+ const {side,hipY,hipX,amp,girl,name,mounted,back}=j,near=s>0;
+ const hx=hipX+(side?s*3:s*13),hy=hipY;
+ let toe=mounted?hipX+(side?side*16:s*27):side?side*k.x*amp+s*4:s*(14+amp*k.swing*2.2);
+ let sole=mounted?229:240-amp*(side?k.lift:.68*k.lift+4.4*(1-k.swing*(back?-1:1)));
+ if(j.pose){
+  const p=j.pose;
+  toe+=s*p.spread+(s>0?p.foot:0);
+  sole-=p.hop+(s>0?p.lift:0)
  }
- if(!reduced&&dir==='down'){
-  const q=(ms+1900)%4700,blink=q<142?sin(PI*q/142):0;
-  if(blink>.1){
-   const [l,r,b]=blinkX[a]?.[+girl]||blinkX.traveler[0];
-   for(const ex of [l,r]){
-    c.globalAlpha=blink;oval(c,ex,b,10,9,'#f1c497');line(c,ex-7,b+1,ex+7,b+1,2.7,'#603c27')
+ const ax=toe,ay=sole-19,dx=ax-hx,dy=ay-hy,length=max(1,Math.hypot(dx,dy));
+ const bend=Math.sqrt(max(0,43**2-length*length*.25))*(mounted?.92:.37+.43*amp);
+ const flex=side||s*(.13+(j.pose?.drop||0)*.013);
+ const kneeX=(hx+ax)*.5+flex*bend*dy/length,kneeY=(hy+ay)*.5-flex*bend*dx/length;
+ const skin=girl||name==='vest',palette=skin?calf:trousers[name];
+ limb(c,hx,hy,kneeX,kneeY,ax,ay,girl?10.5:12,palette,girl?8:9);
+ if(name==='vest'&&!girl){
+  const a=hx+.4*(kneeX-hx),b=hy+.4*(kneeY-hy);
+  limb(c,hx,hy,a,b,kneeX,kneeY-5,13.3,trousers.vest,12);
+  line(c,kneeX-10,kneeY-4,kneeX+9,kneeY-4,3,'#3b3428')
+ }
+ if(!skin)line(c,ax-8,ay-7,ax+7,ay-8,2,palette[2]);
+ boot(c,ax,sole,side,k,s,amp,near)
+}
+function sleeve(c,j,s,k){
+ const {side,girl,amp,mounted,run,sleeveTone,breath}=j;
+ const shoulder=side?(s>0?-side*6:side*10):s*(girl?21.5:23.8);
+ const reach=side*k.x*amp;
+ let ex=shoulder+(side?-.63*reach:s*(6+amp*(3+k.swing*3))),ey=31-abs(reach)*.22;
+ let hx=mounted?shoulder+side*24:ex+(side?side*(run?17:6)*amp-reach*.43:s*(3.7+breath));
+ let hy=mounted?40:ey+26-(side&&run?13*amp:0)-abs(reach)*.14-(side?0:(1+k.swing)*amp*(run?10:6));
+ if(j.pose){
+  const [mix,a,b]=s>0?j.pose.right:j.pose.left;
+  const sign=side||s,arm=Math.atan2(sign*(ex-shoulder),ey-5),fore=Math.atan2(sign*(hx-ex),hy-ey);
+  const upper=arm+(a-arm)*mix,lower=fore+(b-fore)*mix;
+  const l1=Math.hypot(ex-shoulder,ey-5),l2=Math.hypot(hx-ex,hy-ey);
+  ex=shoulder+sign*l1*sin(upper);ey=5+l1*cos(upper);
+  hx=ex+sign*l2*sin(lower);hy=ey+l2*cos(lower)
+ }
+ const tone=j.name==='cloak'?['#303323','#55583c','#777e54']:sleeveTone;
+ limb(c,shoulder,5,ex,ey,hx,hy,girl?9:9.7,tone,7.4);
+ c.save();c.translate(hx,hy);c.rotate(-Math.atan2(hx-ex,hy-ey));
+ line(c,-7,-7,7,-6,6.4,tone[0]);line(c,-7,-7.2,7,-6.2,4.5,tone[2]);
+ line(c,-5,-9,5,-10,1.1,'#a4705288');
+ line(c,-6,-1,6,-1,4,tone[0]);line(c,-6,-2,6,-2,2.5,tone[2]);
+ oval(c,0,8,6.9,9,'#613f2c');oval(c,-.4,8,5.8,7.9,gradient(c,-7,7,8,7,calf));
+ oval(c,-s*4.8,6,2.2,4.4,'#ffd9b2');line(c,-s*3,9,-s*2,13,1.2,'#b9745155');
+ c.restore()
+}
+// The existing tinted hero sheet is the colour authority for the head,
+// wardrobe and accessories. Only the fixed sleeve area of side views is
+// replaced with adjacent garment pixels before articulating the near arm.
+const heroTextures=new WeakMap();
+function texture(img){
+ if(heroTextures.has(img))return heroTextures.get(img);
+ let clean=img;
+ try{clean=cleanSprite(img)}catch{/* use the in-memory sprite if readback is unavailable */}
+ heroTextures.set(img,clean);return clean
+}
+function satchel(c,j){
+ const {side,back,flutter}=j;
+ const x=side?-side*19:back?-22:22;
+ c.save();c.translate(x,57);c.rotate((side||1)*(.12+flutter*.76));
+ c.fillStyle=gradient(c,-13,0,14,2,leather);c.strokeStyle='#513420';c.lineWidth=2;
+ c.beginPath();c.moveTo(-13,-7);c.quadraticCurveTo(0,-12,13,-7);c.lineTo(13,11);
+ c.quadraticCurveTo(2,17,-13,11);c.closePath();c.fill();c.stroke();
+ line(c,-11,0,11,0,2.5,'#482a20');line(c,-11,-2,8,-2,1.1,'#ce965e');
+ oval(c,1,2,2.4,2.6,'#e4b754');c.restore()
+}
+function clothing(c,j){
+ const {img,cut,side,back,girl,name,flutter}=j;
+ const [nx,,shoulder,belt,hem]=cut;
+ const dx=side?nx+(girl?1.6:0)*side:128;
+ const half=side?18:21.5,tw=side?42:48;
+ const skirt=girl&&name!=='cloak';
+ const cape=name==='cloak';
+ const from=name==='cloak'?(girl?shoulder-3:cut[1]+5):max(shoulder-2,cut[1]);
+ // Cloak and long dress silhouettes are separate panels with their own pivot.
+ if(cape){
+  const h=girl?120:91,sw=girl?65:43;
+  c.save();c.translate(0,-5);c.rotate(-flutter*.52);
+  const reveal=j.pose?range(0,.55,max(j.pose.left[0],j.pose.right[0])):0;
+  if(!girl){
+   const a=side?14:22,b=side?29:38-16*reveal;
+   c.beginPath();c.moveTo(-a,0);c.lineTo(a,0);c.lineTo(b,27);c.lineTo(b,h);c.lineTo(-b,h);c.lineTo(-b,27);c.closePath();c.clip()
+  }
+  c.drawImage(img,128-sw,from,2*sw,hem-from,-sw*(girl?.85:.99),0,sw*(girl?1.7:1.98),h);
+  // The master cloak painting includes stationary cuffs. Replace those
+  // areas with the neighbouring fabric only when the arms leave the coat.
+  if(reveal&&(side||girl&&!back)){
+   c.save();c.globalAlpha*=reveal;
+   if(!girl){
+    c.drawImage(img,side<0?112:139,171,6,20,side<0?-4:-15,44,20,40)
+   }else if(side){
+    c.drawImage(img,side<0?139:109,139,7,40,-9,44,21,42)
+   }else for(const sign of [-1,1]){
+    c.save();c.scale(sign,1);
+    c.beginPath();c.moveTo(16,31);c.lineTo(43,54);c.lineTo(48,94);c.lineTo(22,94);c.closePath();c.clip();
+    c.drawImage(img,149,166,8,26,16,31,32,64);c.restore()
    }
+   c.restore()
+  }
+  c.restore();return
+ }
+ const to=skirt?belt:hem,topH=skirt?56:72;
+ c.drawImage(img,dx-half,from,half*2,to-from,-tw/2,-5,tw,topH);
+ if(side){
+  // Follow the actual facing so the coloured front placket stays visible.
+  const sx=dx+(side>0?6:-13);
+  c.drawImage(img,sx,from+4,7,to-from-4,side>0?-tw/2+2:-10,2,tw/2+8,topH-7)
+ }
+ if(skirt){
+  const sh=hem-belt,sw=side?63:name==='vest'?81:74;
+  const skirtH=name==='vest'?44:55;
+  const mid=side?dx-side*2:128;
+  c.save();c.translate(0,48);c.rotate(flutter*.72);
+  c.beginPath();c.moveTo(-22,0);c.lineTo(22,0);
+  c.lineTo(sw*.49,skirtH-6);c.quadraticCurveTo(0,skirtH+5,-sw*.49,skirtH-6);c.closePath();c.clip();
+  c.drawImage(img,mid-sw/2,belt,sw,sh,-sw/2,0,sw,skirtH);
+  if(side){
+   const sx=mid+(side>0?12:-19);
+   c.drawImage(img,sx,belt,7,sh*.8,-14,0,27,skirtH*.8)
+  }
+  c.restore()
+ }
+ if(name==='strawhat'&&(!back||side))satchel(c,j)
+}
+function portrait46(c,j){
+ const {img,cut,side,back,girl,name,nod,blink}=j;
+ const [nx,chin,,,,ex1,ex2,eyeY]=cut;
+ const crop=11;
+ // Keep the profile leaning slightly toward the travel direction. The hat
+ // adds to the height without changing where the neck meets the collar.
+ const h=name==='strawhat'?76:girl&&name==='cloak'&&!back?64:girl?69:72;
+ const sx=girl?(name==='cloak'?.72:name==='strawhat'?.568:.65):(name==='cloak'?.57:.625);
+ const sy=h/(chin-crop);
+ const loose=girl&&(name==='traveler'||name==='cloak'||name==='vest');
+ c.save();c.translate(side*1.5,-6);c.rotate(nod);c.scale(sx,sy);
+ c.translate(-nx,-chin);
+ if(loose&&!back){
+  const width=name==='cloak'?27:32,extra=name==='vest'?7:21;
+  c.beginPath();c.moveTo(0,0);c.lineTo(256,0);c.lineTo(256,chin+extra);
+  c.lineTo(nx+width,chin+extra);c.lineTo(nx+width*.73,chin-1);
+  c.lineTo(nx-width*.73,chin-1);c.lineTo(nx-width,chin+extra);
+  c.lineTo(0,chin+extra);c.closePath();c.clip();
+  c.drawImage(img,0,0,256,chin+extra,0,0,256,chin+extra)
+ }else {
+  const end=back&&girl?chin+4:chin+1;
+  c.drawImage(img,0,0,256,end,0,0,256,end)
+ }
+ if(side&&j.pose?.eyes>.06){
+  const offset={traveler:[[100,91],[98,74]],strawhat:[[97,98],[97,90]],cloak:[[99,105],[96,62]],vest:[[97,87],[100,82]]};
+  const [eye,y]=offset[name][+girl],x=side<0?eye:256-eye,r=girl&&name==='cloak'?6.5:8;
+  c.globalAlpha*=j.pose.eyes;
+  oval(c,x,y,r,r*1.22,'#f4caa3');
+  c.beginPath();c.moveTo(x-r*.8,y);c.quadraticCurveTo(x,y+3.5,x+r*.8,y);
+  c.strokeStyle='#603825';c.lineWidth=2;c.stroke()
+ }
+ if(!side&&!back&&blink>.06){
+  c.globalAlpha*=blink;
+  for(const x of [ex1,ex2]){
+   const w=girl&&name==='cloak'?7.4:10.1;
+   oval(c,x,eyeY,w,w*.94,'#f4caa3');
+   c.beginPath();c.moveTo(x-w*.8,eyeY);c.quadraticCurveTo(x,eyeY+3.7,x+w*.8,eyeY);c.strokeStyle='#603825';c.lineWidth=2.3;c.stroke()
   }
  }
- c.restore();c.restore();
- return y-bob-(232+rise)*size
+ c.restore()
+}
+export function hero(c,img,look,x,y,tile,dir,move,phase,parity,run,ms,opt={}){
+ if(!img)return y-HEIGHT*tile;
+ const side=dir==='right'?1:dir==='left'?-1:0,back=dir==='up';
+ const girl=look.gender==='girl',name=Object.hasOwn(tailoring,look.outfit)?look.outfit:'traveler';
+ const cut=tailoring[name][+girl][side<0?1:side>0?2:back?3:0];
+ const mounted=!!opt.mounted,reduced=reduce?.matches;
+ const amp=move&&!mounted?clamp(opt.gain??1)*(reduced?.56:1):0;
+ const pulse=(ms||0)*tau/3400;
+ const breath=reduced?0:sin(pulse)*(1-amp);
+ const u=wrap((phase+parity%2)*.5),clock=tau*u;
+ const stride=sin(clock-(run?.18:.06));
+ const lift=amp*(run?9:4.6)*stride**2;
+ const pose=mounted||move||reduced?null:gesture(opt.action,opt.progress,side,back);
+ const hipX=(side?0:amp*3.5*sin(clock+.23)+breath*.42)+(pose?.x||0);
+ const hipY=(mounted?179:149)-lift+(pose?pose.drop-pose.hop:0);
+ const shoulderY=hipY-69-1.65*breath;
+ const lean=side*amp*(run?.118:.043)+(side?0:amp*.022*sin(clock-.32))+.006*breath+(pose?.tilt||0);
+ const lag=amp*sin(clock-.64)*(run?.115:.067)+(reduced?0:.015*cos(pulse+.4)*(1-amp));
+ const nod=-lean*.47+(side?.012:.021)*amp*sin(clock-.62)+.013*breath+
+  (reduced?0:.022*(1-amp)*cos(pulse-.16));
+ const q=((ms||0)+1550)%3400,blink=!reduced&&q<150?sin(PI*q/150):0;
+ const t={side,back,amp,girl,name,cut,img:texture(img),mounted,run,hipX,hipY,breath,pose,flutter:lag+(pose?.hem||0),nod:nod+(pose?.nod||0),blink:max(blink,pose?.eyes||0),
+  sleeveTone:wool[look.shirtColor]||wool.cream};
+ const left=gait(u,-1,run),right=gait(u,1,run);
+ const bob=(opt.hop||0)-(opt.blocked||0)*1.8+(opt.settle||0);
+ const size=tile*HEIGHT/240;
+ c.save();c.lineCap='round';c.lineJoin='round';c.imageSmoothingEnabled=true;
+ c.translate(x,y-bob);c.scale(size,size);c.rotate(clamp(opt.fallen||0)*1.08);c.translate(0,-240);
+ if(!side&&(back?-1:1)*(left.swing-right.swing)>0){
+  lowerBody(c,t,1,right);lowerBody(c,t,-1,left)
+ }else{lowerBody(c,t,-1,left);lowerBody(c,t,1,right)}
+ c.translate(hipX,hipY);c.rotate(lean);c.translate(0,shoulderY-hipY);
+ const cape=name==='cloak';
+ if(cape&&pose){
+  c.save();c.globalAlpha*=max(pose.left[0],pose.right[0]);
+  sleeve(c,t,-1,left);if(back)sleeve(c,t,1,right);c.restore()
+ }
+ if(!cape){
+  if(side||back)sleeve(c,t,-1,left);
+  if(back)sleeve(c,t,1,right)
+ }
+ const skin=gradient(c,-8,-5,9,-7,calf);
+ oval(c,0,-6,9.5,12,'#66422c');oval(c,0,-6,8.1,11,skin);
+ clothing(c,t);
+ if(!cape&&!back){
+  if(!side)sleeve(c,t,-1,left);
+  sleeve(c,t,1,right)
+ }
+ if(cape&&pose&&!back){
+  c.save();c.globalAlpha*=pose.right[0];
+  sleeve(c,t,1,right);c.restore()
+ }
+ portrait46(c,t);c.restore();
+ return y-bob-(240+lift+1.65*breath+(pose?pose.hop-pose.drop:0))*size
 }
 
 // Delayed follow animation only. The save and collision grid always use native coordinates.
@@ -249,6 +465,8 @@ function obtain(species,dir){
  return rec
 }
 function petPose(c,r,x,y,side,clock,amp,phase,run,up,flip,fade,cheer){
+ const pose46=drawField(...arguments);
+ if(pose46)return pose46;
  const {R,p,v,eyes}=r, {W,H}=R;
  const wave=clock*2.04,beat=wave*3.7,fly=p.gait==='飛行',float=fly||p.gait==='浮游'||p.gait==='洄游';
  const stride=phase*tau, slow=reduce?.matches?.28:1;

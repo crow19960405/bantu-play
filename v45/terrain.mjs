@@ -424,6 +424,28 @@ const canvas=base,c=canvas.getContext('2d');
 // A sorted index of the actual painted facades. Keep the alpha silhouettes
 // for depth compositing, independently of door positions and collision cells.
 canvas.roofs=[];
+// Moving plants are kept in row order, with roots in map coordinates. They
+// are not painted into the base a second time. Plants underneath roofs or
+// tree canopies stay in the original layer so the canopy always wins.
+canvas.growth=Array.from({length:m.h},()=>[]);
+canvas.lavaFlow=lavaLayout;
+const behind=new Uint8Array(m.w*m.h);
+const windPlant=id=>plant(id)||[8,19,20,21,57,89,136,137,138,139,140,146].includes(id);
+for(const o of m.objects){
+ if(!(hasBuildingDepth(o.id)||treeType(o.id)))continue;
+ const g=geom(o);
+ for(let yy=Math.max(0,Math.floor(g.y));yy<=o.y&&yy<m.h;yy++)
+  for(let xx=Math.max(0,Math.floor(g.x));xx<g.x+g.w&&xx<m.w;xx++)behind[yy*m.w+xx]=1
+}
+const stems=new WeakMap();
+function stemArt(im){
+ if(stems.has(im))return stems.get(im);
+ const r=Math.min(1,105/Math.max(im.width,im.height));
+ if(r===1)return im;
+ const cv=document.createElement('canvas');cv.width=Math.ceil(im.width*r);cv.height=Math.ceil(im.height*r);
+ const pen=cv.getContext('2d');pen.imageSmoothingQuality='high';
+ pen.drawImage(im,0,0,cv.width,cv.height);stems.set(im,cv);return cv
+}
 c.setTransform(base.width/m.w,0,0,base.width/m.w,0,0);
 const clean=true,player=null,bx={x0:0,y0:0,x1:m.w,y1:m.h},lightEnv=m.environment||{},layerVisible=o=>!animatedNpc(o.id),npcPositions=new Map();
 function box(x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
@@ -439,6 +461,13 @@ if(tree){
 if(!groundDetail(o.id)&&!hasBuildingDepth(o.id))shade(X,Y-.018,w*(tree?.23:.46),w*.071,'#2e311cba')
 const stem=plant(o.id)||groundDetail(o.id)&&![142,143,144,145].includes(o.id)||[8,19,20,21].includes(o.id)
 const push=player&&stem?displacement(o):0
+if(windPlant(o.id)&&o.fx!==false&&!behind[idx(o.x,o.y)]&&!has(o.x,o.y)){
+ const seed=variation(o);
+ canvas.growth[o.y].push({x:x+w*.5,y:y+h,w,h,img:stemArt(im),seed,
+  flip:plant(o.id)&&(o.x*3+o.y*7+o.d)%2?-1:1,
+  sway:o.id===57||o.id===89?.18:o.id===36||groundDetail(o.id)?.065:.119});
+ return
+}
 if(plant(o.id)){
  c.save();c.translate(X,Y)
  if((o.x*3+o.y*7+o.d)%2)c.scale(-1,1)

@@ -86,6 +86,27 @@ input{accent-color:var(--green);flex:1;width:64px;margin:0;min-height:36px}
 </div></article>
 <p class="note">小屋預覽使用獨立時鐘。調整時間不會影響旅程與存檔。</p>
 </main>
-<script type="module" src="./day.mjs"></script>
+<script type="importmap">{
+  "imports": {
+    "../v44/battle.mjs": "../v44/battle.mjs?v=46d",
+    "../v44/core.mjs": "../v44/core.mjs?v=46d",
+    "../v44/day.mjs": "../v44/day.mjs?v=46d",
+    "../v44/npc.mjs": "../v44/npc.mjs?v=46d",
+    "../v44/world.mjs": "../v44/world.mjs?v=46d",
+    "../v45/creatures.mjs": "../v45/creatures.mjs?v=46d",
+    "../v45/residents.mjs": "../v45/residents.mjs?v=46d",
+    "../v45/routines.mjs": "../v45/routines.mjs?v=46d",
+    "../v45/field.mjs": "../v45/field.mjs?v=46d",
+    "../v45/terrain.mjs": "../v45/terrain.mjs?v=46d",
+    "../world-studio/creature-atlas.mjs": "../world-studio/creature-atlas.mjs?v=46d",
+    "../world-studio/creature-effects.mjs": "../world-studio/creature-effects.mjs?v=46d",
+    "../world-studio/creature-motion.mjs": "../world-studio/creature-motion.mjs?v=46d",
+    "../world-studio/creature-flight.mjs": "../world-studio/creature-flight.mjs?v=46d",
+    "../world-studio/creature-stage.mjs": "../world-studio/creature-stage.mjs?v=46d",
+    "../world-studio/creature-signatures.mjs": "../world-studio/creature-signatures.mjs?v=46d",
+    "../v46/link.mjs": "../v46/link.mjs?v=46d"
+  }
+}</script>
+    <script type="module" src="./day.mjs?v=46d"></script>
 </body>
 </html>
