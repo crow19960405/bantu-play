@@ -24,7 +24,7 @@ async function gather(pc,sdp){
  return tag+btoa(JSON.stringify({type:pc.localDescription.type,sdp:pc.localDescription.sdp}))
 }
 export function room(host,wire){
- let shown,last='',sent=0,lastPacket=0,remote,prev,arrival=0,offset=0,closed=false,force='',hint='',label,departed=false;
+ let stride=0,shown,last='',sent=0,lastPacket=0,remote,prev,arrival=0,offset=0,closed=false,force='',hint='',label,departed=false;
  const send=p=>{if(!closed)try{wire.send(JSON.stringify(p))}catch{departed=true}};
  wire.ondata=bytes=>{
   if(closed||typeof bytes!=='string'||bytes.length>256)return;
@@ -39,7 +39,7 @@ export function room(host,wire){
   if(!host)offset=minute-clock();
   if(remote?.m!==m||remote.x!==x||remote.y!==y){
     prev=remote?.m===m&&Math.abs(x-remote.x)+Math.abs(y-remote.y)===1?remote:{x,y};
-    arrival=lastPacket;
+    stride=prev===remote?(stride+(run?.5:1))%1:0;arrival=lastPacket;
   }
   const pet={x:px,y:py};
   remote={m,x,y,d,run,pet,pd,act,seq,since:remote?.seq===seq?remote.since:lastPacket};
@@ -61,11 +61,11 @@ export function room(host,wire){
     hint=departed?'同行者已離開':!remote?'等待同行者':expired?'等待夥伴回應':remote.m===id?'雙人同行 · '+(host?'旅人二':'旅人一')+' '+remote.x+'，'+remote.y:'夥伴在 '+remote.m;
     if(hint!==shown&&label){label.textContent=hint;shown=hint}
     if(expired||departed||!remote||remote.m!==id||remote.x>=S.map.w||remote.y>=S.map.h)return;
-    const duration=remote.run?115:208,step=Math.max(0,duration-(now-arrival)),still=prev.x===remote.x&&prev.y===remote.y;
+    const duration=remote.run?212:395,step=Math.max(0,duration-(now-arrival)),still=prev.x===remote.x&&prev.y===remote.y;
     const pet=remote.pet;
     if(pet.x>=S.map.w||pet.y>=S.map.h||Math.abs(pet.x-remote.x)+Math.abs(pet.y-remote.y)>1)return;
     const point=prev.pet||pet;
-    return {x:remote.x,y:remote.y,dir:remote.d,run:remote.run,step,duration,from:prev,petDir:remote.pd,pet,petFrom:point,emote:remote.act,progressMs:now-remote.since,motion:!still&&step>0?1:0,cycle:(V.ms/570)%1};
+    return {x:remote.x,y:remote.y,dir:remote.d,run:remote.run,step,duration,from:prev,petDir:remote.pd,pet,petFrom:point,emote:remote.act,progressMs:now-remote.since,motion:!still&&step>0?1:0,cycle:(stride-step/duration*(remote.run?.5:1)+1)%1};
   },
   label(c,V,p){
     const a=p.step/p.duration,x=V.x+V.size*(p.x+.5+(p.from.x-p.x)*a),y=V.y+V.size*(p.y-1.32+(p.from.y-p.y)*a);

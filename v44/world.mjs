@@ -11,7 +11,9 @@ const clamp=(x,a=0,b=1)=>max(a,min(b,x)), smooth=v=>(v=clamp(v),v*v*(3-2*v));
 const range=(a,b,x)=>smooth((x-a)/(b-a));
 const dirs={left:'W',right:'E',up:'N',down:'S'};
 const reduce=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
-export const HEIGHT=1.44, gaitSamples=96;
+// Feet are registered at the actor anchor (field cell + 0.93). The head
+// crown is 170 cm above that point. A hat is drawn above the crown.
+export const HEIGHT=1.44, HERO_CM=170, gaitSamples=96;
 function oval(c,x,y,rx,ry,color,r=0){
  c.fillStyle=color;c.beginPath();c.ellipse(x,y,rx,ry,r,0,tau);c.fill();
 }
@@ -46,20 +48,28 @@ const wool={
 };
 const wrap=u=>u-Math.floor(u);
 
-// The ankle rolls onto the toe at push-off and clears the ground on the
-// return swing. An offset of half a cycle drives the opposite limb.
+// A field cell is one walking cycle or one running footfall. Hold each
+// planted sole in world space. The swing is a Hermite return with the
+// same incoming/outgoing ground velocity, not an eased sliding contact.
 const strides=[false,true].map(run=>Array.from({length:gaitSamples},(_,i)=>{
- const t=i/gaitSamples,duty=run?.368:.531;
+ const t=i/gaitSamples,duty=run?.302:.536;
  const p=clamp(t/duty),r=clamp((t-duty)/(1-duty));
- const contact=1-2*(smooth(p)*.38+p*.62)+2*smooth(r);
- const lift=sin(PI*r)**2;
- return {x:(run?41:31)*contact,lift:(run?29:17)*lift*(1+.23*cos(PI*r)),
-  toe:(run?.60:.43)*lift*cos(PI*r)*1.36,swing:contact,weight:sin(PI*p)**2}
+ const span=(run?2:1)*240/HEIGHT;
+ const contact=(.5-p)*duty+smooth(r)-(1-duty)*r;
+ const swing=cos(t*tau-(run?-.10:.08));
+ const arc=sin(PI*r)**2;
+ const lift=(run?42:17)*arc*(1+(run?.92:.67)*cos(PI*r));
+ const toe=run?
+  -.11+.11*range(0,.067,t)+1.01*range(.12,.43,t)-1.22*range(.43,.92,t)+.10*range(.92,1,t):
+  -.202+.202*range(0,.105,t)+.68*range(.34,.63,t)-.94*range(.63,.916,t)+.058*range(.916,1,t);
+ return {x:span*contact,lift, toe,swing,weight:range(0,.14,p)*(1-range(.71,1,p)),
+  drive:-cos(t*tau-.13),recover:sin(t*tau-.25)}
 }));
 export function gait(phase,side,run){
  const u=wrap(phase+(side<0?.5:0)),frame=u*gaitSamples,i=Math.floor(frame),s=frame-i;
  const table=strides[run?1:0],a=table[i],b=table[(i+1)%gaitSamples],mix=k=>a[k]+(b[k]-a[k])*s;
- return {x:mix('x'),lift:mix('lift'),toe:mix('toe'),swing:mix('swing'),weight:mix('weight'),plant:u<(run?.368:.531)}
+ return {x:mix('x'),lift:mix('lift'),toe:mix('toe'),swing:mix('swing'),weight:mix('weight'),
+  drive:mix('drive'),recover:mix('recover'),plant:u<(run?.302:.536)}
 }
 // Gesture curves share the ordinary idle pose at both ends. Positions are
 // in the rig's 240 units. A planted foot never follows a moving pelvis.
@@ -199,14 +209,16 @@ function hair47(c,j){
 function portrait48(c,j){
  const {img,cut,side,back,girl,name,nod}=j;
  const [nx,chin]=cut;
- const crop=11;
  // Keep the profile leaning slightly toward the travel direction. The hat
  // adds to the height without changing where the neck meets the collar.
- const h=name==='strawhat'?76:girl&&name==='cloak'&&!back?64:girl?69:72;
+ // Top painted row varies by cut. Align the actual crown, preserving
+ // proportions of smaller faces by giving the neck a longer inset.
+ const crown=name==='strawhat'?13:girl?13:14;
+ const h=name==='strawhat'?82:girl?71:75;
  const sx=girl?(name==='cloak'?.72:name==='strawhat'?.568:.65):(name==='cloak'?.57:.625);
- const sy=h/(chin-crop);
+ const sy=h/(chin-crown);
  const loose=girl&&(name==='traveler'||name==='cloak'||name==='vest');
- c.save();c.translate(side*1.5,-6);c.rotate(nod);c.scale(sx,sy);
+ c.save();c.translate(side*1.5+j.headX,-(girl&&name!=='strawhat'?9:5)+j.headY);c.rotate(nod);c.scale(sx,sy);
  c.translate(-nx,-chin);
  if(loose&&!back){
   const width=name==='cloak'?27:32,extra=name==='vest'?7:21;
@@ -241,24 +253,35 @@ export function hero(c,img,look,x,y,tile,dir,move,phase,parity,run,ms,opt={}){
  const amp=move&&!mounted?clamp(opt.gain??1)*(reduced?.56:1):0;
  const pulse=(ms||0)*tau/3400;
  const breath=reduced?0:sin(pulse)*(1-amp);
- const u=wrap((phase+parity%2)*.5),clock=tau*u;
- const stride=sin(clock-(run?.18:.06));
- const lift=amp*((run?10.2:4.6)*stride**2-(run?2.9:1.15)*cos(2*clock-.46));
+ // The field reports progress from cell centre to cell centre. Register
+ // that boundary at mid-stance, with one planted foot beneath the pelvis.
+ // The gallery and authored animation previews start at heel strike.
+ const centred=opt.stopping!==undefined;
+ const u=wrap((phase+parity%2)*.5+(centred?(run?.151:.268):0)),clock=tau*u;
+ // The loaded leg bends just after touchdown. The skull and sleeves
+ // respond later than the pelvis. A braking step gathers the feet first.
+ const stop=opt.stopping&&move&&!mounted?4*amp*(1-amp):0;
+ const bounce=2*clock-(run?1.43:.45);
+ const lift=amp*(run?2.4-7.8*cos(bounce):.74-4.24*cos(bounce))-stop*4.2;
  const pose=mounted||move||reduced?null:gesture(opt.action,opt.progress,side,back);
- const hipX=(side?0:amp*3.55*sin(clock+.23)+breath*.77)+(pose?.x||0);
+ const load=amp*sin(clock+(run?.48:.015));
+ const hipX=(side?side*(amp*(run?4.8:1.2)+stop*3.7):4.8*load+breath*.77)+(pose?.x||0);
  const rest=reduced?0:cos(pulse-.45)*(1-amp);
  const step=amp*(run?1:.71);
  const trail=step*sin(clock-.8),cloth=step*sin(clock-1.15);
  const secondary=pose?.drag||0,turn=pose?.swivel||0;
  const hipY=(mounted?179:149)-lift+(pose?pose.drop-pose.hop:0);
- const shoulderY=hipY-69-2.13*breath+.42*rest+(pose?.sit||0)*5;
- const lean=side*amp*(run?.118:.043)+(side?0:amp*.022*sin(clock-.32))+.006*breath+(pose?.tilt||0);
+ const shoulderY=hipY-69-1.65*breath+.42*rest+(pose?.sit||0)*5+amp*sin(bounce-.18)*(run?1.64:.94);
+ const lean=(side?side*(amp*((run?.145:.055)+(run?.029:.019)*cos(bounce-.87))+.045*stop):
+  amp*(run?.047:.029)*sin(clock-1.66))+.006*breath+(pose?.tilt||0);
  const lag=amp*sin(clock-.64)*(run?.115:.067)+(reduced?0:.015*cos(pulse+.4)*(1-amp));
- const nod=-lean*.47+(side?.012:.021)*amp*sin(clock-.62)+.013*breath+
+ const nod=-lean*.55+(side?side*.036*sin(bounce-1.16):.026*sin(clock-.62))*amp+.013*breath+
   (reduced?0:.022*(1-amp)*cos(pulse-.16));
  const q=((ms||0)+1550)%3400,blink=!reduced&&q<150?sin(PI*q/150):0;
- const torsion=turn*.86+trail*.7+rest*.19;
- const t={side,back,amp,girl,name,cut,img:texture(img),mounted,run,hipX,hipY,breath,pose,rest,torsion,flutter:lag+(pose?.hem||0),nod:nod+(pose?.nod||0),blink:max(blink,pose?.eyes||0),
+ const torsion=turn*.86-amp*(run?.89:.71)*cos(clock-.21)+rest*.19;
+ const headX=side?side*amp*(1.2+.86*cos(bounce-1.4)):amp*1.31*sin(clock-.97);
+ const headY=amp*(run?2.04:1.12)*sin(bounce-.77)+stop*1.22;
+ const t={side,back,amp,girl,name,cut,img:texture(img),mounted,run,hipX,hipY,breath,pose,rest,torsion,headX,headY,stop,lean,shoulderY,kneeX:0,flutter:lag+(pose?.hem||0),nod:nod+(pose?.nod||0),blink:max(blink,pose?.eyes||0),
   act:pose?opt.action:'',local:pose?.timing||0,tail:cloth*5.2+rest*1.4+secondary*5.4,
   lattice:trail*4.1+turn*3.7+breath*1.13,
   locks:2.36*rest+1.9*breath+7.7*trail-4.4*side*step+secondary*7.6+2.8*turn,
@@ -272,19 +295,23 @@ export function hero(c,img,look,x,y,tile,dir,move,phase,parity,run,ms,opt={}){
   paint48.leg(c,t,1,right);paint48.leg(c,t,-1,left)
  }else{paint48.leg(c,t,-1,left);paint48.leg(c,t,1,right)}
  c.translate(hipX,hipY);c.rotate(lean);c.translate(0,shoulderY-hipY);
- if(side||back)paint48.arm(c,t,-1,left);
- if(back)paint48.arm(c,t,1,right);
+ // Hands sweep *behind* the torso on the return stroke. Swap depth at
+ // the outside of the silhouette, never through the coat or the face.
+ const rear=(s,k)=>side?s<0:amp>.16?(back?k.drive>0:k.drive<0):back;
+ const leftBehind=rear(-1,left),rightBehind=rear(1,right);
+ if(leftBehind)paint48.arm(c,t,-1,left);
+ if(rightBehind)paint48.arm(c,t,1,right);
  paint48.drape(c,t);
  oval(c,0,-3,9.2,11,'#754329');oval(c,0,-3.5,8.51,10,'#e3b183');
  paint48.torso(c,t);
- if(!side&&!back)paint48.arm(c,t,-1,left);
+ if(!leftBehind)paint48.arm(c,t,-1,left);
  const above=!back&&pose&&(opt.action==='greet'||opt.action==='attack')&&pose.right[0]>.51;
- if(!back&&!above)paint48.arm(c,t,1,right);
+ if(!rightBehind&&!above)paint48.arm(c,t,1,right);
  paint48.collar(c,t);
  portrait48(c,t);
  if(above)paint48.arm(c,t,1,right);
  c.restore();
- return y-bob-(240+lift+1.65*breath+(pose?pose.hop-pose.drop:0))*size
+ return y-bob-(240+(name==='strawhat'?7:0)+lift+1.65*breath+(pose?pose.hop-pose.drop:0))*size
 }
 
 // Delayed follow animation only. The save and collision grid always use native coordinates.
@@ -306,17 +333,18 @@ export function sample(t,canvas){
  }else{q.x+=dx*a;q.y+=dy*a}
  q.phase+=min(distance*a,.65)*.74;
  q.amp+=((moving?1:0)-q.amp)*(1-Math.exp(-dt/67));
- // Upper cadence bound keeps a full stride readable at 60 Hz. Distance
- // continues to drive the stride through acceleration, stalls, and pauses.
+ // Match the field stride to displacement, including during acceleration.
+ // Direction changes carry the supporting foot through the corner.
  const travel=Math.hypot(t.x-q.lastX,t.y-q.lastY);
- if(travel<1.35)q.hero+=min(travel*.5,dt/(t.running?525:590));
- q.move+=(Number(!!t.walking)-q.move)*(1-Math.exp(-dt/(t.walking?29:43)));
+ if(travel<1.35)q.hero+=min(travel*(t.running?.5:1),dt/236);
+ q.move+=(Number(!!t.walking)-q.move)*(1-Math.exp(-dt/(t.walking?29:72)));
  const peers=new Map();
  const others=t.others?.map(p=>{
   const old=q.peers.get(p.name)??p,dist=Math.hypot(p.x-old.x,p.y-old.y);
-  const step=(old.step||0)+(dist<1?dist:0);
+  const running=dist/max(1,dt)>.005;
+  const step=(old.step||0)+(dist<1?dist*(running?1:2):0);
   peers.set(p.name,{...p,step});
-  return {...p,walking:dist>.001&&dist<1,phase:step%1,parity:Math.floor(step)%2,running:dist/max(1,dt)>.005}
+  return {...p,walking:dist>.001&&dist<1,phase:step%1,parity:Math.floor(step)%2,running}
  });
  q.peers=peers;
  q.lastX=t.x;q.lastY=t.y;q.now=now;
@@ -417,24 +445,76 @@ export function buddy(c,t,x,y,tile,ground,mount=false){
  const span=max(.32,v.bounds[3]-v.bounds[1]),w=max(.28,v.bounds[2]-v.bounds[0]);
  const height=mount?clamp(1.13+.23*size.height,1.22,1.78):clamp(.355+.45*Math.sqrt(size.height)+.05*size.length,.49,1.61);
  const side=tile*min(height/span,(mount?2.22:1.54)/w);
- const amp=mount?Number(t.walking):t.v44PetAmp,phase=mount?t.v44HeroPhase:t.v44PetPhase;
+ const now=t.timeMs||0,raw=mount?t.v44HeroPhase||0:t.v44PetPhase||0;
+ const amount=clamp(mount?(t.v44Move??Number(!!t.walking)):t.v44PetAmp||0);
  const happy=!mount&&!t.tiredFollow&&t.followerHappy?sin(PI*clamp(t.followerHappy))*.135:0;
  const cx=x+tile*.5,cy=y+tile*.94;
- ground(c,cx,cy,tile*clamp(w*side/tile*.48,.21,mount?.83:.58));
- if(!mount&&p.id==='003'&&!t.tiredFollow&&amp>.32&&(t.running||amp>.82)&&!C45.keepOriginal(p.id)){
-  const d='SWNE'.indexOf(dir);
-  if(!airborne.has(d)){
-   airborne.set(d,null);
-   flightPose(d,C45.loadImage).then(v=>airborne.set(d,v)).catch(()=>airborne.delete(d))
-  }
-  const sheet=airborne.get(d);
-  if(sheet){
-   const rise=tile*(.19*amp+happy);
-   paintFlight(c,sheet,(t.timeMs||0)%3200/3200,cx,cy-rise,tile*1.12,{transparent:true});
-   return {sx:cx,sy:cy-rise-tile*.7}
-  }
+ // These values live only in the rendering canvas. Reset on a teleport,
+ // loading a new scene, changing companion or switching to a mount.
+ const carrier=followers.get(c.canvas);
+ const states=buddy.motion??=new WeakMap(),key=(t.region?.id||'')+'/'+p.id+'/'+mount;
+ let m=states.get(c.canvas);
+ if(!m||m.key!==key||carrier&&carrier!==m.carrier||now<m.at||now-m.at>240){
+  m={at:now,key,carrier,raw,phase:raw%1,amp:amount,rate:0,pace:0,wait:0,wing:0,beat:5.1,up:false,coast:0};
+  states.set(c.canvas,m)
  }
- const [sx,sy]=petPose(c,rec,cx,cy,side,(t.timeMs||0)/1000,amp,phase,t.running,dir==='N'||dir==='S',flip,t.tiredFollow?.64:1,happy);
+ const dt=clamp((now-m.at)*.001,0,.09),travel=clamp(raw-m.raw,0,.7);
+ m.at=now;m.raw=raw;
+ const speed=dt>0?travel/dt:0,moving=mount?t.walking:t.followWalking;
+ // Shoes plant at the end of a stride; a short final swing settles the rear
+ // paw instead of freezing it above the ground when the leader stops.
+ const pace=clamp((t.running?.63:0)+.37*range(1.27,3.1,speed));
+ m.pace+=(pace-m.pace)*(1-Math.exp(-dt*10));
+ const limit=clamp(1000/max(390,p.pace||520),1.33,2.44)*(1+.27*m.pace);
+ const rate=clamp(speed*(mount?1:clamp(1.05-.063*p.weight,.76,1.06)),0,limit);
+ m.rate+=(rate-m.rate)*(1-Math.exp(-dt*(rate>m.rate?24:15)));
+ if(!moving&&speed<.18){
+  m.wait+=dt;
+  if(m.wait<.27&&m.amp>.03){
+   const contact=(Math.ceil((m.phase-.014)*2)/2+.014)-m.phase;
+   m.phase+=max(0,min(contact,dt*max(.59,m.rate)))
+  }
+ }else{
+  m.wait=0;m.phase+=min(limit*dt,max(0,m.rate)*dt)
+ }
+ m.amp+=(amount-m.amp)*(1-Math.exp(-dt*(amount>m.amp?23:13)));
+ const phase=m.phase,amp=m.amp,run=m.pace>.55;
+ const resting=!mount&&!moving&&!happy?range(1.6,3,m.wait):0;
+ const motion={pace:m.pace,rest:resting,sleep:t.tiredFollow?range(2.4,3.2,m.wait):0,crouch:0,unfurl:0};
+ const canFly=!mount&&p.id==='003'&&!reduce?.matches&&!C45.keepOriginal(p.id);
+ const d='SWNE'.indexOf(dir);
+ if(canFly&&amount>.17&&!airborne.has(d)){
+  airborne.set(d,null);
+  flightPose(d,C45.loadImage).then(v=>airborne.set(d,v)).catch(()=>airborne.delete(d))
+ }
+ const sheet=canFly&&airborne.get(d);
+ const launch=sheet&&!t.tiredFollow&&(t.running||m.rate>1.32)&&amount>.58&&moving;
+ m.coast=launch?min(.26,m.coast+dt):max(0,m.coast-1.5*dt);
+ if(!sheet||t.tiredFollow||m.coast<=.01)m.up=false;
+ else if(m.coast>.115)m.up=true;
+ const previous=m.wing;
+ m.wing=sheet?clamp(m.wing+dt*(m.up?2.85:-2.35)):0;
+ const lift=smooth((m.wing-.17)/.83);
+ const radius=tile*clamp(w*side/tile*.48,.21,mount?.83:.58);
+ ground(c,cx,cy,radius*(1-.26*lift));
+ if(sheet&&m.wing>.36){
+  // Start and finish on an inward stroke. Land with feet down, then let the
+  // knees absorb the remaining descent. Clock and anchor survive turns.
+  if(previous<=.36)m.beat=5.1;
+  else if(m.up)m.beat=(m.beat+dt*20)%64;
+  else{
+   const target=Math.ceil((m.beat-5.1)/8)*8+5.1;
+   m.beat+=min(target-m.beat,dt*min(36,(target-m.beat)*2.35/max(.01,m.wing-.36)))
+  }
+  const rise=tile*(.245*lift+happy),size=side*(1.035+.042*lift);
+  c.save();if(t.tiredFollow)c.globalAlpha*=.64;
+  paintFlight(c,sheet,(m.beat%64)/64,cx,cy-rise+size*.082,size,{transparent:true});
+  c.restore();
+  return {sx:cx,sy:cy-rise-side*.5}
+ }
+ motion.crouch=sin(PI*clamp(m.wing/.36))*(m.up?.94:.74);
+ motion.unfurl=range(.1,.36,m.wing);
+ const [sx,sy]=petPose(c,rec,cx,cy-tile*.245*lift,side,now/1000,amp,phase,run,dir==='N'||dir==='S',flip,t.tiredFollow?.64:1,happy,motion);
  return {sx,sy}
 }
 export function tracks(c,x,y,tile,life,dir,side){

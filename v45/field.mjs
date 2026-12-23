@@ -1,3 +1,4 @@
+import {prepareWildlife,wildlife,layerName,levelAt,climb} from '../v49/relief.mjs';
 import {mapFor,singlePlay} from '../v47/solo.mjs';
 import * as ink from '../v47/ink.mjs';
 import {checkpoint} from '../v46/checkpoint.mjs';
@@ -7,7 +8,7 @@ import {getIndex,getMap,media,portrait} from './data.mjs';
 import {faceSource} from './creatures.mjs';
 import {compileMap,footprint} from './runtime.mjs';
 import {hero,buddy} from '../v44/world.mjs';
-import {residents} from './residents.mjs';
+import {residents,businessHours} from './residents.mjs';
 
 const dir={up:[0,-1],left:[-1,0],down:[0,1],right:[1,0]};
 const cardinal=['down','left','up','right'];
@@ -222,7 +223,7 @@ function effects(c,S,V,open){
   if([1,84,152,54,172,114].includes(o.id)){
    const heat=o.id!==54;
    if(heat)glimmer(c,x+(o.id===1?-1.1:0),y-.6,.96+.13*Math.sin(t*8)+.17*Math.sin(a*5),'#ff914eb4');
-   const size=[.68,1,1.42][o.s??1];
+   const bounds=S.hd?.bounds?.get(o),size=bounds&&o.id===1?bounds.w/5:[.68,1,1.42][o.s??1];
    smoke46(c,x+(o.id===1?1.2*size:0),y-(o.id===1?4.2*size:o.id===152?2.7*size:.54),t,o.x,heat)
   }else if(o.id===53){
    const heatX=x-.12,heatY=y-.32;
@@ -246,6 +247,11 @@ function effects(c,S,V,open){
    const lamp=o.id===12||o.id===25||o.id===94;
    glimmer(c,x,y-(lamp?1.25:.56),1.34+.27*Math.sin(a*4)+.14*Math.cos(t*3.6+o.y),lamp?'#ffd06b88':o.id===27?'#ad9aff77':'#8ffcf599')
   }
+ }
+ wildlife(c,m,V,t,x0,x1,y0,y1);
+ if(m.interior&&businessHours(m.interior.id,V.minute).closed){
+  c.fillStyle='#1a274342';c.fillRect(x0,y0,x1-x0,y1-y0);
+  glimmer(c,m.interior.exit.x+.5,m.interior.exit.y,2.9,'#ffca7877')
  }
  if(dive){c.fillStyle='#209aab22';c.fillRect(x0,y0,x1-x0,y1-y0)}
  if(lightWash[V.phase]){c.fillStyle=lightWash[V.phase];c.fillRect(x0,y0,x1-x0,y1-y0)}
@@ -311,7 +317,9 @@ function heroFrames(look,frameForDir){
 const gestures={greet:['招呼',2000],happy:['開心',1850],sleep:['小睡',5200],attack:['出招',1700],hurt:['受擊',1600]};
 function renderParty(c,S,V,frames,look,id,fallback,run){
  const p=S.p,moving=p.step>0,a=moving?1-p.step/p.duration:1;
- const [x,y]=[V.x+(p.from.x+(p.x-p.from.x)*a+.5)*V.size,V.y+(p.from.y+(p.y-p.from.y)*a+.93)*V.size];
+ const crossing=S.map&&levelAt(S.map,p.from)!==levelAt(S.map,p)&&S.meta.movement!=='water';
+ const lift=crossing?Math.sin(a*Math.PI)*(S.meta.movement==='dive'?.18:.085):0;
+ const [x,y]=[V.x+(p.from.x+(p.x-p.from.x)*a+.5)*V.size,V.y+(p.from.y+(p.y-p.from.y)*a+.93-lift)*V.size];
  const bx=V.x+(p.petFrom.x+(p.pet.x-p.petFrom.x)*a)*V.size,by=V.y+(p.petFrom.y+(p.pet.y-p.petFrom.y)*a)*V.size;
  const action=p.emote||'',progress=action?clamp(p.progressMs/gestures[action][1],0,1):0;
  const follower=()=>{
@@ -326,7 +334,7 @@ function renderParty(c,S,V,frames,look,id,fallback,run){
   ray(c,x,y,V.size*.67,'#594223',V.size*.32);ray(c,x,y-.09*V.size,V.size*.62,'#bc8b47',V.size*.27);
   ray(c,x,y-.1*V.size,V.size*.52,'#674626',V.size*.19)
  }
- hero(c,frames[p.dir],look,x,y,V.size,p.dir,p.motion>.01,(p.cycle*2)%1,Math.floor(p.cycle*2)%2,run,V.ms,{gain:p.motion,action,progress});
+ hero(c,frames[p.dir],look,x,y,V.size,p.dir,p.motion>.01,(p.cycle*2)%1,Math.floor(p.cycle*2)%2,run,V.ms,{gain:p.motion,action,progress,stopping:!moving});
  V.occlude?.(c,(x-V.x)/V.size-.5,(y-V.y)/V.size-.93,'hero');
  if(by+V.size*.92>y)follower()
 }
@@ -392,7 +400,7 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
  const err=settings.querySelector('[role=alert]');
  const story=solo&&beforeTitle&&story47?singlePlay({
   game,app,canvas:cv,location:()=>S?.meta.id,ready:()=>!!(loaded&&S&&!ended&&!app.hidden),
-  remember:()=>record.write(here()).ok,exit:()=>quit(null,true),story:story47,signal:ac.signal,
+  atlas:()=>book('atlas'),remember:()=>record.write(here()).ok,exit:()=>quit(null,true),story:story47,signal:ac.signal,
   rejoin(){
    const chosen=game.save?.party?.[game.save.follower||0]||game.save?.party?.[0];
    follower=chosen?.isEgg?null:chosen?.speciesId;illustration=null;refreshFaces();
@@ -408,7 +416,7 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
  }
  function showSettings(){
   if(!active())return;
-  stop();tab='settings46';settings.querySelector('small').textContent=scope+' · V48';
+  stop();tab='settings46';settings.querySelector('small').textContent=scope+' · V49';
   settings.querySelector('strong').textContent=S.meta.name+'　'+S.p.x+'，'+S.p.y;
   settings.querySelector('p').textContent=peer?'將你的位置和設定存到此瀏覽器，再離開房間。下次以相同身分加入即可接續，仍需重新連線。':'將位置、當地時間、城門與設定存到此瀏覽器。下次從相同入口即可接續。';
   settings.querySelector('select').value=String(zoomIndex);settings.querySelector('input').checked=run;
@@ -456,8 +464,12 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
   load.querySelector('p').textContent=txt;
   load.querySelector('progress').value=step
  }
- function active(){return !ended&&loaded&&S&&!tab&&!inTalk&&!app.hidden&&!story?.dialog.open}
+ function active(){return !ended&&loaded&&S&&!tab&&!inTalk&&!app.inert&&!app.hidden&&!story?.dialog.open}
  function configureGate(map){
+  // Resident art is an anchor, not a permanent obstacle. Dynamic occupancy
+  // is owned by the patrol simulation, including after the shift ends.
+  const positions=new Set((map.npcs||[]).map(n=>[n.assetId,n.x,n.y].join('/')));
+  map={...map,objects:map.objects.filter(o=>!positions.has([o.id,o.x,o.y].join('/')))};
   const g=getGate(map);if(!g)return compileMap(map);
   return compileMap({...map,objects:map.objects.map(o=>o===g?{...o,gateOpen:gates.get(map.world.id)??true}:o)})
  }
@@ -468,10 +480,11 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
   let incoming;
   try{
    const map=await getMap(id);
+   prepareWildlife(map,image);
    if(version!==request)return;
    setBusy(true,'確認道路、出入口與居民位置',2,title);
    const compiled=configureGate(map);
-   const people=incoming=await residents({map,blocked:compiled.blocked,returnToTown:story?id=>{inTalk=false;hud.hidden=false;story.service(id).catch(()=>story.open())}:onTownNpc?id=>quit(id):undefined});
+   const people=incoming=await residents({map,blocked:compiled.blocked,location:config.back,minute:peer?peer.minute():(start+elapsed*.001)%1440,returnToTown:story?id=>{inTalk=false;hud.hidden=false;story.service(id).catch(()=>story.open())}:onTownNpc?id=>quit(id):undefined});
    if(version!==request){people.dispose?.();return}
    setBusy(true,map.interior?'繪製室內場景與陳設':'繪製地形、建築與植被',3,title);
    // The live editor terrain is the main view. The smaller, baked image is
@@ -514,7 +527,8 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
    el('.floc45 b').textContent=meta.name;
    el('.floc45 small').textContent=map.world?[meta.country,meta.region].join(' · '):(S.back?.name||'室內')+' · '+id;
    viewport=null;draw(elapsed);setBusy(false);app.focus({preventScroll:true});
-   tell(config.hint||(map.interior?'走到門口可回到原處':meta.movement==='water'?'水道探索 · 乘舟前行':meta.movement==='dive'?'海底探索 · 避開斷崖':'點地面行走，點居民交談。按導覽可尋路。'),3600);
+   const rest=map.interior&&businessHours(id,viewport?.minute);
+   tell(config.hint||(rest?.closed?'居民正在休息，早上 '+two(rest.opens)+' 點恢復作息。可從原門離開。':map.interior?'走到門口可回到原處':meta.movement==='water'?'水道探索 · 乘舟前行':meta.movement==='dive'?'海底探索 · 避開斷崖':'點地面行走，點居民交談。按導覽可尋路。'),3600);
   }catch(err){
    incoming?.dispose?.();
    if(version!==request)return;
@@ -539,9 +553,11 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
  }
  function doAction(p){
   if(!active()||!p)return;
+  if(p.npc?.hidden)return tell('居民已經回家休息。');
+  if(p.kind==='level')return tell('抵達'+p.label);
   stop();const where={id:S.meta.id,name:S.meta.name};
   if(p.kind==='exit')return enter(p.to,{from:where.id});
-  if(p.kind==='door')return enter(p.target,{back:{...where,position:{x:p.x,y:p.y}}});
+  if(p.kind==='door')return enter(p.target,{back:{...where,position:{x:p.x,y:p.y},doorName:p.name,assetId:S.map.objects.find(o=>o.x===p.ax&&o.y===p.ay)?.id}});
   if(p.kind==='back')return enter(S.back?.id||'W01',{position:S.back?.position});
   if(p.kind==='gate')return gateChange();
   if(p.kind==='secret')return book('habitat');
@@ -559,6 +575,7 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
  }
  function navigate(p,auto=true,retry=0){
   stop();
+  if(p.npc?.hidden)return tell('居民已經回家休息。');
   const radius=p.kind==='npc'?1:p.kind==='gate'?2:0;
   if(p.kind==='npc'){
    if(dist(p,S.p)<=1||S.people.near(S.p.x,S.p.y)===p.npc)return doAction(p);
@@ -599,9 +616,12 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
  function walk(d){
   const p=S.p,n={x:p.x+dir[d][0],y:p.y+dir[d][1]};p.dir=d;p.emote='';if(!emotes.hidden)gestureMenu(false);
   if(S.hinge&&S.gateAmount<.93&&gateArea(S.gate,n))return false;
-  if(!S.compiled.canStep(p.x,p.y,n.x,n.y)||S.people.occupied(n.x,n.y))return false;
+  if(!S.compiled.canStep(p.x,p.y,n.x,n.y)||S.people.occupied(n.x,n.y)){
+   if(!path.length&&S.compiled.canWalk(n.x,n.y)&&levelAt(S.map,p)!==levelAt(S.map,n)&&!held&&!stepWait)tell(S.meta.movement==='dive'?'沿著亮色水流穿過斷層':'從階梯上下，或按導覽尋路。',1550);
+   return false
+  }
   p.from={x:p.x,y:p.y};p.petFrom=p.pet;p.pet=p.from;p.petDir=gaze(p.from.x-p.petFrom.x,p.from.y-p.petFrom.y);
-  p.x=n.x;p.y=n.y;p.step=p.duration=(run||sprint)?115:195;
+  p.x=n.x;p.y=n.y;p.step=p.duration=(run||sprint)?212:395;
   return true
  }
  function advance(dt){
@@ -610,8 +630,8 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
   // Interpolate the same walking/running cycle as the story character.
   // Animation affects only the pose, never the target cell or step timer.
   const movingMs=Math.min(p.step,dt);
-  if(movingMs>0)p.cycle=(p.cycle+Math.min(.5*movingMs/p.duration,movingMs/(p.duration===115?525:590)))%1;
-  p.motion+=(Number(p.step>0)-p.motion)*(1-Math.exp(-dt/(p.step?29:43)));
+  if(movingMs>0)p.cycle=(p.cycle+movingMs/p.duration*(p.duration===212?.5:1))%1;
+  p.motion+=(Number(p.step>0)-p.motion)*(1-Math.exp(-dt/(p.step?29:72)));
   p.step=Math.max(0,p.step-dt);stepWait=Math.max(0,stepWait-dt);
   if(p.step||stepWait)return;
   const d=held||Array.from(keys).at(-1);
@@ -628,7 +648,7 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
   if(oldMinute!==time){
    el('.ftime45').textContent=({dawn:'晨',day:'晝',dusk:'暮',night:'夜'})[V.phase]+' · '+time;oldMinute=time
   }
-  const status=path.length?(guide?.label||'前往目標')+' · '+path.length+' 步':(solo?'V48 · ':'')+S.meta.id+'　'+two(S.p.x)+', '+two(S.p.y);
+  const status=path.length?(guide?.label||'前往目標')+' · '+path.length+' 步':(solo?'V49 · ':'')+S.meta.id+'　'+two(S.p.x)+', '+two(S.p.y);
   if(el('.fcoord45').textContent!==status)el('.fcoord45').textContent=status
  }
  function draw(ms){
@@ -639,7 +659,8 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
   const r=clamp(Math.min(w/18,h/12,Math.max(w,h)/35),20,42)*zoom[zoomIndex],a=p.step?1-p.step/p.duration:1;
   const px=p.from.x+(p.x-p.from.x)*a,py=p.from.y+(p.y-p.from.y)*a;
   const {map}=S,W=map.w*r,H=map.h*r,settle=(n,size,max,pad)=>size+2*pad<max?(max-size)/2:clamp(n,max-size-pad,pad);
-  const X=settle(w/2-r*(px+.5),W,w,52),Y=settle(h*.46-r*(py+.5),H,h,Math.min(117,h*.3));
+  const lift=(climb(map,p)-1)*r*(map.world?.movement==='dive'?.4:.22);
+  const X=settle(w/2-r*(px+.5),W,w,52),Y=settle(h*.46-r*(py+.5)+lift,H,h,Math.min(117,h*.3));
   const minute=peer?peer.minute():(start+elapsed*.001)%1440;
   const V=viewport={x:X,y:Y,size:r,w,h,minute,ms:pref?0:elapsed,player:p,phase:phase(minute),background:S.hd||S.bg};
   c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
@@ -722,7 +743,7 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
    body.innerHTML='<h2>'+esc(S.meta.name)+' · 散步導覽</h2><p>點選地點自動步行，途中按方向鍵可接手。也能直接點擊下方地圖。</p>'+
     '<div class="ftour45"><div><div class="fmap45"><i style="left:'+((S.p.x+.5)/S.map.w*100)+'%;top:'+((S.p.y+.5)/S.map.h*100)+'%"></i></div>'+
     '<div class="fzoom45"><button data-f="scale:-1" aria-label="縮小視野" '+(zoomIndex===0?'disabled':'')+'>−</button><span>畫面 '+Math.round(zoom[zoomIndex]*100)+'%</span><button data-f="scale:1" aria-label="放大視野" '+(zoomIndex===2?'disabled':'')+'>＋</button></div></div>'+
-    '<div class="fstops45">'+S.points.map((p,i)=>row('walk:'+i,p.label,labels[p.kind]+'　'+two(p.x)+' , '+two(p.y))).join('')+'</div></div>';
+    '<div class="fstops45">'+(S.map.views49||[]).map(p=>row('level:'+p.l,layerName(S.map,p.l),levelAt(S.map,S.p)===p.l?'目前所在層':S.meta.movement==='dive'?'循洋流前往':S.meta.movement==='water'?'航行至此':'沿階梯前往')).join('')+S.points.map((p,i)=>p.npc?.hidden?'':row('walk:'+i,p.label,labels[p.kind]+'　'+two(p.x)+' , '+two(p.y))).join('')+'</div></div>';
    drawGuide();
   }else if(kind==='choices'){
    body.innerHTML='<h2>選擇互動</h2>'+manual.map((p,i)=>row('choose:'+i,p.label)).join('');
@@ -737,7 +758,7 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
  }
  function key(e){
   if(ended||inTalk)return;
-  if(app.hidden)return;
+  if(app.hidden||app.inert)return;
   if(settings.open||story?.dialog.open){e.stopPropagation();return}
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   const d=keyDir[e.code],shift=e.code==='ShiftLeft'||e.code==='ShiftRight';
@@ -781,6 +802,11 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
    return book('atlas')
   }
   if(key==='scale'){zoomIndex=clamp(zoomIndex+Number(arg),0,zoom.length-1);return book('route')}
+  if(key==='level'){
+   const point=S.map.views49?.find(q=>q.l===Number(arg));
+   if(!point)return;
+   hideBook();return navigate({...point,kind:'level',label:layerName(S.map,point.l)})
+  }
   if(key==='walk'){hideBook();return navigate(S.points[Number(arg)])}
   if(key==='choose'){hideBook();return doAction(manual[Number(arg)])}
   if(key==='map'){hideBook();if(arg!==S.meta.id)return enter(arg);return}

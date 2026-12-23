@@ -1,5 +1,6 @@
 // NPC data, props and four-way art adapted directly from the management centre.
 import {routineFrame,routineProp,routineDuration} from './routines.mjs';
+import {HEIGHT,FOOT,stature} from '../v49/measure.mjs';
 import {media} from './data.mjs';
 import {cleanSprite} from './edge.mjs';
 import {heightStep,altitude,HEIGHT_DIRS as DIRS} from './runtime.mjs';
@@ -83,6 +84,14 @@ function layer(im,flip){
  for(let y=0;y<256;y++)for(let p=0;p<256;p++)if(bytes[4*(256*y+p)+3]>115){l=Math.min(l,p);r=Math.max(r,p);t=Math.min(t,y);b=Math.max(b,y)}
  if(b<t)return null;
  const a={base,l,r,t,b,hip:Math.round(b-(b-t)*.205),mid:128,frames:new Map()};
+ // The ankle rarely lies at the centre of a walking sprite. Use the
+ // dominant run through the stocking, ignoring slender staffs and shadows.
+ let run=0,longest=0;
+ a.ankle=128;
+ for(let x=64;x<192;x++){
+  if(bytes[4*(256*(b-16)+x)+3]>110)run++;else run=0;
+  if(run>longest){longest=run;a.ankle=x-(run-1)*.5}
+ }
  cache.set(im,a);return a;
 }
 function dot(c,x,y,r,color){c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=color;c.fill()}
@@ -97,8 +106,11 @@ function pose(action,id,u,d){
  let bend=0,nod=.009*w,bob=.65*(1-cos),tilt=0,squash=0,expression='neutral',motion=false;
  if(action==='idle'){
   const pace=(id%7)*.26;
-  nod=.014*Math.sin(q+pace)+.028*pulse*Math.cos(q);tilt=.008*Math.sin(q+pace);
-  squash=.012*pulse;bob=.88*(1-cos)+.55*w
+  // Asymmetric weight shift, first a glance and then a small head turn.
+  const glance=smooth((u-.28)/.1)*(1-smooth((u-.52)/.19));
+  nod=.024*Math.sin(q+pace)+.052*glance*(side||(id%2?1:-1))-.012*Math.sin(2*q);
+  tilt=.016*Math.sin(q+pace)+.007*Math.sin(2*q-.3);
+  squash=.012*(1-cos);bob=1.3*(1-cos)+.72*w
  }
  switch(action){
  case 'walk':case 'run':motion=true;bob=(action==='run'?5:3)*w*w;tilt=side*(action==='run'?.06:.023)+w*.014;nod=-.018*w-.021*Math.sin(2*q+.33);squash=(action==='run'?.029:.014)*w*w;break;
@@ -164,7 +176,7 @@ function faceMotion(c,id,d,action,u,p){
     c.fillStyle=beard?'#e4aa7d':'#f2c398';c.beginPath();c.ellipse(x,y,w,w,0,0,TAU);c.fill();
     curve(c,x-w*.85,y,x,y+w*(.7-joy),x+w*.87,y-.25,1.5,'#603724')
    }
-   c.globalAlpha=.72*(1-closed);dot(c,x-.8+.65*p.w,y-w*.26+.65*focus,.85,'#fff2cf')
+   c.globalAlpha=.72*(1-closed);dot(c,x-.8+.65*p.w+(action==='idle'?p.nod*13:0),y-w*.26+.65*focus,.85,'#fff2cf')
   }
  }
  if(side&&id!==98){
@@ -210,32 +222,69 @@ function tailoring(c,id,d,action,u,p){
  }
  c.restore()
 }
+// Side-facing originals often contain ONE visible boot. Restore the whole
+// silhouette on both legs instead of splitting that boot at x=128. The sole
+// stays flat during support; the ankle peels away on the returning leg.
+function profileStride(c,a,id,p,run){
+ const long=[96,98,103,125,127,129,133,134,135].includes(id);
+ const cuff=({96:25,98:13,99:18,100:35,101:33,102:34,103:27,124:36,125:23,126:36,127:24,128:33,129:26,130:36,131:35,132:35,133:34,134:23,135:28})[id]||31;
+ const top=a.b-cuff,knee=a.b-45,sign=p.side,reach=Math.min(run?43:33,cuff+7);
+ if(id===135){const edge=sign<0?84:163;c.drawImage(a.base,edge,a.hip-7,12,256-a.hip,edge,a.hip-7,12,256-a.hip)}
+ const center=a.ankle,left=center-(sign===1?20:id===135?30:36),width=id===135?49:56;
+ for(const leg of [-1,1]){
+  const phase=leg*p.w;
+  const swing=Math.max(0,leg*p.cos);
+  const lift=swing*(run?16:10),roll=swing*(.19-.18*phase);
+  const ankle=128+sign*phase*reach,ay=a.b-12-lift;
+  const joint=128+sign*(phase*reach*.58+swing*(run?15:9)),jy=knee-lift*.38;
+  // The joint, outline and cuff disappear beneath the original hem.
+  for(const [width,col] of [[22,'#543626'],[18,long?'#977055':'#825438']]){
+   stroke(c,128,a.hip-6,joint,jy,width,col);
+   stroke(c,joint,jy,ankle,ay-3,width-2,col)
+  }
+  curve(c,joint-4,jy,joint-4,jy+4,ankle-5,ay-5,2,'#d4ae7b');
+  c.save();
+  c.translate(ankle,ay);c.rotate(roll*sign);c.translate(-center,-a.b+12);
+  c.drawImage(a.base,left,top,width,256-top,left,top,width,256-top);
+  if(leg<0){c.globalCompositeOperation='source-atop';c.fillStyle='#30171343';c.fillRect(left,top,width,256-top)}
+  c.restore()
+ }
+ // Restore uncut skirt, belt and trouser creases. Only the cloth sways.
+ c.save();c.translate(128,a.hip-p.bob*.65);c.rotate(p.w*.034);c.translate(-128,-a.hip);
+ c.drawImage(a.base,0,a.hip-8,256,top-a.hip+9,0,a.hip-8,256,top-a.hip+9);c.restore()
+}
 function drawBody(c,a,id,d,action,u,p){
  const hip=a.hip,mid=a.mid,neck=(face[id]?.[2]||44)+24;
  c.save();
- if(p.motion){
+ if(p.motion&&p.side)profileStride(c,a,id,p,action==='run');
+ else if(p.motion){
   for(let leg=0;leg<2;leg++){
    const l=leg?mid:0,r=leg?256:mid,px=mid+(leg?13:-13);
-   const phase=leg?-p.w:p.w,lift=Math.max(0,(leg?-1:1)*p.cos)*(action==='run'?8:4);
-   const dx=p.side?phase*(action==='run'?7:4):phase*1.7;
+   const phase=leg?-p.w:p.w,lift=Math.max(0,(leg?-1:1)*p.cos)*(action==='run'?12:7);
+   const dx=phase*1.8,depth=phase*(d===2?-1:1);
    // Plant the supporting boot. The shin flexes relative to its own knee,
    // while the trailing ankle rolls toward the ground before the next contact.
    const swing=-(p.side||.35)*phase*(action==='run'?.29:.18),k=hip+22;
    c.save();c.translate(px+dx*.45,hip-p.bob);c.rotate(swing);c.translate(-px,-hip);
    c.drawImage(a.base,l,hip-4,r-l,32,l,hip-4,r-l,32);
    c.translate(px,k);c.rotate(-swing*.32+(p.side||.26)*lift*.031);
-   c.scale(1,1+(p.bob-lift)/Math.max(22,a.b-k));c.translate(-px,-k);
+   c.scale(1,1+(p.bob-lift-Math.max(0,depth)*5)/Math.max(22,a.b-k));c.translate(-px,-k);
    const toe=Math.max(0,lift-1)*.022*(p.side||.21),ankle=a.b-14;
    c.drawImage(a.base,l,k-4,r-l,ankle-k+7,l,k-4,r-l,ankle-k+7);
    c.translate(px,ankle);c.rotate(toe);c.translate(-px,-ankle);
    c.drawImage(a.base,l,ankle-3,r-l,259-ankle,l,ankle-3,r-l,259-ankle);c.restore();
   }
  }else c.drawImage(a.base,0,hip-3,256,259-hip,0,hip-3,256,259-hip);
- const shift=Math.sin(p.q+(id%5)*.23)*(p.motion?2.7:action==='work'?1.85:.94);
+ const shift=Math.sin(p.q+(id%5)*.23)*(p.motion?3.2:action==='work'?1.85:1.95);
  c.translate(mid+shift,hip-p.bob);c.rotate(p.tilt);c.scale(1,1-p.squash);c.translate(-mid,-hip);
- c.drawImage(a.base,0,neck-3,256,hip-neck+7,0,neck-3,256,hip-neck+7);
+ // Shoulder leads the ribcage. Overlapping garment slices preserve
+ // apron ties, carried baskets and fitted cuffs through the weight shift.
+ const ribs=neck+Math.round((hip-neck)*.50);
+ const breath=p.motion?(p.side||1)*p.w*2.5:1.5*Math.sin(p.q-.63);
+ c.drawImage(a.base,0,ribs-3,256,hip-ribs+9,0,ribs-3,256,hip-ribs+9);
+ c.drawImage(a.base,0,neck-4,256,ribs-neck+8,breath*.55,neck-4-breath*.74,256,ribs-neck+8+breath*.74);
  tailoring(c,id,d,action,u,p);
- c.save();c.translate(mid,neck);c.rotate(p.nod);c.translate(-mid,-neck);c.drawImage(a.base,0,0,256,neck+2,0,0,256,neck+2);faceMotion(c,id,d,action,u,p);c.restore();c.restore();
+ c.save();c.translate(mid+breath*.55,neck-breath*.74);c.rotate(p.nod);c.translate(-mid,-neck);c.drawImage(a.base,0,0,256,neck+3,0,0,256,neck+3);faceMotion(c,id,d,action,u,p);c.restore();c.restore();
 }
 function cues(c,act,dir,p,u){
  const x=dir===1?58:192,y=44-6*p.pulse,r=6+3*p.pulse;c.save();c.globalAlpha=Math.min(1,p.pulse*3);
@@ -306,8 +355,10 @@ export function buildPatrols(map,blocked){
   if(!paintRig.ids.includes(n.assetId))continue;
   const origin={x:n.x,y:n.y},path=[origin],local=new Set([key(origin,w)]);
   // Keep a short, collision-checked, mutually exclusive preview route near the NPC anchor.
-  for(let step=0;step<(n.id==="mishu"?0:3);step++){
-   const at=path.at(-1),options=DIRS.map(([dx,dy])=>({x:at.x+dx,y:at.y+dy})).filter(p=>safe(p)&&heightStep(map,at.x,at.y,p.x,p.y)&&!local.has(key(p,w)));
+  const heading=(origin.x*7+origin.y*3+n.assetId)%4;
+  const delta=map.interior?[[n.x<map.interior.spawn.x?-1:1,0],[0,-1]]:[...DIRS.slice(heading),...DIRS.slice(0,heading)];
+  for(let step=0;step<(n.id==="mishu"?0:map.interior?1:3);step++){
+   const at=path.at(-1),options=delta.map(([dx,dy])=>({x:at.x+dx,y:at.y+dy})).filter(p=>safe(p)&&heightStep(map,at.x,at.y,p.x,p.y)&&!local.has(key(p,w)));
    if(!options.length)break;
    const preferred=options.find(p=>step>0&&p.x-at.x===at.x-path[path.length-2].x&&p.y-at.y===at.y-path[path.length-2].y)||options[0];
    path.push(preferred);local.add(key(preferred,w));
@@ -361,7 +412,8 @@ export function poseImage(id,d,action,t){
 const storyDir={down:0,left:1,up:2,right:3};
 // Measured crown-to-sole heights. The adult traveller stands 1.44 tiles
 // high; stature and costume, rather than the art's transparent padding, set scale.
-export const residentHeight=Object.freeze({96:1.42,97:1.53,98:1.36,99:1.42,100:1.44,101:1.47,102:1.45,103:1.43,124:1.43,125:1.40,126:1.46,127:1.41,128:1.47,129:1.37,130:1.41,131:1.5,132:1.44,133:1.44,134:1.45,135:1.5,183:1.41});
+export const residentCentimetres=Object.freeze({96:168,97:181,98:161,99:168,100:170,101:174,102:171,103:169,124:169,125:165,126:172,127:166,128:174,129:162,130:166,131:177,132:170,133:170,134:171,135:177,183:166});
+export const residentHeight=Object.freeze(Object.fromEntries(Object.entries(residentCentimetres).map(([id,cm])=>[id,stature(cm)])));
 const neckLine={96:65,97:55,98:63,99:67,100:65,101:52,102:63,103:56,124:64,125:62,126:52,127:65,128:57,129:63,130:67,131:52,132:68,133:57,134:56,135:68,183:79};
 const registration=new WeakMap();
 function actorBounds(ref){
@@ -431,8 +483,8 @@ export function storyActor(c,id,x,y,size,dir,ms,minute,talking){
  const action=talking?'talk':streetPose(asset,pose.action,ms/1000,0);
  const im=poseImage(asset,d,action,ms/1000);
  if(!im)return;
- const h=size*(residentHeight[asset]??1.44);
- const bottom=y+size*.95;
+ const h=size*(residentHeight[asset]??HEIGHT);
+ const bottom=y+size*FOOT;
  c.save();c.imageSmoothingEnabled=true;paintResident(c,im,asset,d,action,x+size*.5,bottom,h);c.restore();
  return bottom-h;
 }
@@ -452,72 +504,162 @@ const guideFor=(m,blocked)=>{
  }
  return null;
 };
-function initResidents(map,blocked) {
- const guide=guideFor(map,blocked);
- const npcs=guide?[...map.npcs,guide]:map.npcs||[];
- const plans=buildPatrols({...map,npcs},blocked);
- const groups=new Map();
- return plans.map((plan,i)=>{
-  const n=npcs[i];
-  const peer=groups.get(n.assetId)||0;
-  groups.set(n.assetId,peer+1);
-  return {...plan,peer,ordinal:i,x:n.x,y:n.y,role:profileName(n),story:townRole[n.assetId],index:0,sign:1,wait:1.55+(i*2.7)%4,step:null,d:plan.initialDirection,rx:n.x,ry:n.y,t:i*.427,action:'idle',activity:'休息',status:lifeFor(n.assetId,9)};
+// The opening time and the resident inside the room share the same schedule.
+// Map templates sometimes use the same interior for several houses.
+const roomHost={I01:96,I02:97,I03:98,I04:99,I05:103,I06:96};
+export function businessHours(mapId,minute=540){
+ const id=typeof mapId==='string'?mapId:mapId?.interior?.id??mapId?.id;
+ return lifeFor(roomHost[id]??96,minute/60)
+}
+function roomResidents(map,blocked,location){
+ const room=map.interior,at=room.spawn;
+ const role=roomHost[room.id];
+ const roster=map.npcs?.length?map.npcs:role?[{id:room.id+'-host',assetId:role}]:[];
+ const chosen=new Set(),queue=[{...at,cost:0}],visited=new Set([key(at,map.w)]);
+ // Show the host on the walkable side of the counter, a few steps from
+ // the visitor. Preserve the centre aisle, the door and all furniture.
+ for(const cell of queue){
+  if(cell.cost>=6)continue;
+  for(const [dx,dy] of DIRS){
+   const p={x:cell.x+dx,y:cell.y+dy,cost:cell.cost+1};
+   const k=key(p,map.w);
+   if(visited.has(k)||p.x<=0||p.y<=0||p.x>=map.w-1||p.y>=map.h-1||blocked[k]||atPoint(p,room.exit)||!heightStep(map,cell.x,cell.y,p.x,p.y))continue;
+   visited.add(k);queue.push(p)
+  }
+ }
+ const score=p=>3*Math.abs(p.y-at.y+1)+Math.abs(Math.abs(p.x-at.x)-1)+p.cost*.14+(p.x>at.x?0:.1);
+ const positions=queue.filter(p=>p.y<at.y&&p.x!==at.x).sort((a,b)=>score(a)-score(b));
+ return roster.map(n=>{
+  const point=positions.find(p=>!chosen.has(key(p,map.w)))||n;
+  chosen.add(key(point,map.w));
+  const title=room.id==='I06'?'磨坊管理人':room.id==='I01'?'屋主':profileFor(n.assetId).name;
+  const place=String(location?.doorName||'').trim().slice(0,18);
+  return {...n,name:(place?place+'・':'')+title,x:point.x,y:point.y};
  })
 }
-function simulate(n,dt,hour,player,engaged){
- const life=n.status=lifeFor(n.assetId,hour);
+// A short walk to the nearest door, stopping one tile away. Never move through
+// the doorway, a neighbour's destination, a fence, or a change in elevation.
+function routeHome(map,blocked,plan,reserved){
+ const {anchor}=plan,doors=(map.portals||[]).filter(d=>distance(anchor,d)<=9);
+ if(!doors.length)return [anchor];
+ const queue=[[anchor]],seen=new Set([key(anchor,map.w)]);
+ for(const route of queue){
+  const at=route.at(-1);
+  if(doors.some(d=>distance(at,d)===1&&heightStep(map,at.x,at.y,d.x,d.y)))return route;
+  if(route.length>9)continue;
+  for(const [dx,dy] of DIRS){
+   const p={x:at.x+dx,y:at.y+dy},k=key(p,map.w);
+   if(seen.has(k)||reserved.has(k)||blocked[k]||p.x<0||p.y<0||p.x>=map.w||p.y>=map.h||!heightStep(map,at.x,at.y,p.x,p.y))continue;
+   seen.add(k);queue.push([...route,p])
+  }
+ }
+ return [anchor]
+}
+function initResidents(map,blocked,location,minute){
+ const guide=guideFor(map,blocked),inside=!!map.interior;
+ const npcs=(inside?roomResidents(map,blocked,location):guide?[...map.npcs,guide]:map.npcs||[]).filter(n=>paintRig.ids.includes(n.assetId));
+ const plans=buildPatrols({...map,npcs},blocked);
+ const groups=new Map(),reserved=new Set();
+ for(const p of [...(map.portals||[]),...(map.world?.exits||[]),...(map.world?.secrets||[]),map.world?.spawn,...plans.flatMap(a=>a.path)])if(p)reserved.add(key(p,map.w));
+ return plans.map((plan,i)=>{
+  const n=npcs[i],peer=groups.get(n.assetId)||0,seed=(n.x*37+n.y*89+i*71)%127;
+  groups.set(n.assetId,peer+1);
+  const home=inside?[plan.anchor]:routeHome(map,blocked,plan,reserved);
+  for(const p of home)reserved.add(key(p,map.w));
+  const status=lifeFor(n.assetId,minute/60),hidden=!inside&&status.closed;
+  return {...plan,inside,hidden,home,peer,seed,ordinal:i,x:n.x,y:n.y,role:profileName(n),story:townRole[n.assetId],index:0,sign:1,wait:1.6+(seed%18)*.27,step:null,d:plan.initialDirection,rx:n.x,ry:n.y,t:seed*.137,action:status.action,activity:status.activity,status,clock:seed*.137,greeting:0,opacity:hidden?0:1};
+ })
+}
+function resetPosition(n,point){
+ n.x=n.rx=point.x;n.y=n.ry=point.y;n.index=0;n.step=null;n.sign=1
+}
+function simulate(n,dt,hour,player){
+ const life=n.status=lifeFor(n.assetId,hour),nearby=distance(n,player)<=1;
+ const guard=n.assetId===135,until=(guard?7+40/60:20+40/60)-life.hour;
+ const returning=!n.inside&&until>0&&until<(15+n.seed%9)/60;
+ const old=n.action;
  n.t+=dt;
- if(engaged){n.action='talk';n.d=dirTo(n,player,n.d);return}
- // Reservations keep NPCs from crossing the traveller, including while an
- // interrupted stride is returning to its anchor at the end of a shift.
- if(!n.step&&n.path.length>1){
+ // A closed home is occupied inside, not represented by a dummy on the
+ // street. Doorways remain traversable. A new arrival during the night
+ // sees no stranded workers or inactive collision boxes.
+ if(!n.inside&&life.closed){
+  n.hidden=true;n.opacity=0;n.action=life.action;n.activity=life.activity;n.visibleAction=null;
+  resetPosition(n,n.anchor);n.commute=false;n.greeting=0;n.watching=false;return
+ }
+ if(n.inside&&life.closed){
+  // Opening the room from a different clock phase must not leave someone
+  // walking with a bed. Never snap a sleeper onto an occupied tile.
+  if(!atPoint(n.anchor,player))resetPosition(n,n.anchor);
+  else {n.step=null;n.rx=n.x;n.ry=n.y}
+  n.action=life.action;n.activity=life.activity;n.clock=n.action===old?n.clock+dt:0;n.d=n.initialDirection;return
+ }
+ if(n.hidden){
+  if(atPoint(n.home.at(-1),player)||atPoint(n.anchor,player))return;
+  resetPosition(n,n.home.at(-1));n.commute=true;n.index=n.home.length-1;
+  if(!dt){resetPosition(n,n.anchor);n.commute=false}
+  n.hidden=false;n.opacity=dt>0?0:1
+ }
+ n.opacity=Math.min(1,n.opacity+dt*2.3);
+ const patrol=life.active&&!returning&&!nearby;
+ if(!n.step){
   n.wait=Math.max(0,n.wait-dt);
-  const patrol=life.active&&!(n.assetId===135&&life.action==='greet'&&life.end-hour<.1);
-  if((patrol&&n.wait<=0)||(!patrol&&n.index>0)){
-   if(!patrol||n.index===n.path.length-1)n.sign=-1;
+  if(n.index===0)n.commute=returning;
+  const path=n.commute?n.home:n.path;
+  let move=false;
+  if(n.commute){
+   n.sign=returning?1:-1;move=!!path[n.index+n.sign]
+  }else if(n.index&&(!life.active||returning)){
+   n.sign=-1;move=true
+  }else if(patrol&&n.wait<=0&&path.length>1){
+   if(n.index===path.length-1)n.sign=-1;
    else if(n.index===0)n.sign=1;
-   const next=n.path[n.index+n.sign];
-   if(next&&!atPoint(next,player)){
-    n.step={x:next.x,y:next.y,u:0};
-    n.d=facing(n,next,n.d)
-   }else n.wait=.3
+   move=true
+  }
+  const next=move&&path[n.index+n.sign];
+  if(next&&!atPoint(next,player)&&!atPoint(next,player.pet)){
+   n.step={x:next.x,y:next.y,u:0};n.d=facing(n,next,n.d)
   }
  }
  if(n.step){
   const next=n.step;
   if(atPoint(next,player)){n.step=null;n.rx=n.x;n.ry=n.y;n.wait=.75;return}
-  next.u=Math.min(1,next.u+dt*1.38);
-  n.rx=n.x+(next.x-n.x)*next.u;
-  n.ry=n.y+(next.y-n.y)*next.u;
-  n.action='walk';n.activity='巡視';
+  // One complete stride per tile. Fractional movement now drives the
+  // supporting heel rather than a wall clock shared by all townspeople.
+  next.u=Math.min(1,next.u+dt*(guard?1.34:1.02+(n.seed%9)*.036));
+  const travel=next.u-.014*Math.sin(next.u*4*Math.PI);
+  n.rx=n.x+(next.x-n.x)*travel;n.ry=n.y+(next.y-n.y)*travel;
+  n.clock=next.u+(paintRig.dedicated.has(n.assetId)?.25:0);
+  n.action='walk';n.activity=n.commute?returning?'回家':'上工':'巡視';
   if(next.u>=1){
    n.index+=n.sign;n.x=next.x;n.y=next.y;n.step=null;
-   if(n.index===0||n.index===n.path.length-1){n.wait=2.8+(n.t%1.35);n.d=n.initialDirection}
+   if(n.index===0||n.index===(n.commute?n.home:n.path).length-1)n.wait=guard?1.6:3.2+((n.seed+Math.floor(n.t))%8)*.62
   }
+  n.watching=false
  }else{
   n.action=life.action;n.activity=life.activity;
-  n.d=distance(n,player)<=1&&life.active?dirTo(n,player,n.d):n.initialDirection;
-  // Repeated village roles take short, staggered pauses to look up from
-  // their tools. Keep the original drawings, job, destination and work hours.
-  if(n.peer&&life.action==='work'&&distance(n,player)>1){
-   const beat=(n.t+5.1*n.peer)%13;
-   if(beat<4.5){
-    n.action=beat<2?'focus':'idle';
-    n.d=n.peer%2?1:3;
-   }
-  }
+  if(nearby&&life.active&&!n.watching)n.greeting=1.95;
+  n.watching=nearby&&life.active;
+  n.greeting=Math.max(0,n.greeting-dt);
+  if(n.watching&&!returning){
+   n.d=dirTo(n,player,n.d);
+   n.action=n.greeting>0?'greet':'idle'
+  }else if(returning){
+   n.action='idle';n.activity='準備休息';
+   n.opacity=Math.min(n.opacity,Math.min(1,until*60/2))
+  }else if(life.active){
+   // Benches, forges and cradles belong at the workplace. On a patrol
+   // stop residents look around, stagger their pauses, and put tools away.
+   const beat=(n.t+n.seed*.46)%17;
+   if(n.index!==0||guard||beat<3.2)n.action=beat<2?'focus':'idle';
+   n.d=n.index===0?n.initialDirection:beat<5?(n.seed%2?1:3):n.d;
+   if(n.action==='greet')n.action='idle'
+  }else n.d=n.initialDirection;
+  if(n.action!==old)n.clock=0;
+  else n.clock+=dt
  }
 }
 function oval(ctx,x,y,rx,ry,fill){
  ctx.fillStyle=fill;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill();
-}
-function doorSign(ctx,x,b,size,t){
- const a=.83+.05*Math.sin(t*3);
- ctx.save();ctx.translate(x,b);ctx.scale(size,size);
- ctx.fillStyle='#503823';ctx.fillRect(-.038,-.68,.076,.68);
- ctx.fillStyle='#89613d';ctx.fillRect(-.33,-.65,.66,.35);
- ctx.fillStyle='#3c4939';ctx.fillRect(-.29,-.61,.58,.27);
- ctx.fillStyle='rgba(255,220,137,'+a+')';ctx.beginPath();ctx.arc(0,-.475,.095,.67,5.31);ctx.arc(.044,-.49,.074,4.6,1.4,true);ctx.fill();ctx.restore()
 }
 function label(ctx,text,x,y,size,w,h,hi){
  const font=Math.max(12,Math.min(15,Math.round(size*.34)));
@@ -608,8 +750,8 @@ function chatView(n,onDone,onService,host){
  frame=requestAnimationFrame(face);
  return ()=>cleanup(false)
 }
-export async function residents({map,blocked,returnToTown,host}){
- const people=initResidents(map,blocked),guide=people.find(n=>n.id==='mishu')??null;
+export async function residents({map,blocked,returnToTown,host,location,minute=540}){
+ const people=initResidents(map,blocked,location,minute),guide=people.find(n=>n.id==='mishu')??null;
  let now=null,chat=null,closeDialog=null,disposed=false;
  // Load the first usable direction for each profession. Other directions are
  // fetched lazily, so small villages and wilderness maps stay lightweight.
@@ -617,12 +759,12 @@ export async function residents({map,blocked,returnToTown,host}){
   fetchArt(actorFile(id,0));paintRig.ensureProp(id);
  }
  const covers=baseCovers(map,blocked);
- const at=(x,y)=>people.find(n=>atPoint(n,{x,y})||atPoint(n.step,{x,y}))??null;
+ const at=(x,y)=>people.find(n=>!n.hidden&&(atPoint(n,{x,y})||atPoint(n.step,{x,y})))??null;
  const near=(x,y)=>{
   if(disposed)return null;
   const target={x,y};let found=null,best=2.01;
   for(const n of people){
-   if(altitude(map,n.x,n.y)!==altitude(map,x,y))continue;
+   if(n.hidden||altitude(map,n.x,n.y)!==altitude(map,x,y))continue;
    const d=distance(n,target);if(d>=best)continue;
    if(d===2){
     const clear=DIRS.some(([dx,dy])=>{
@@ -640,48 +782,33 @@ export async function residents({map,blocked,returnToTown,host}){
   const {x,y,size,w,h,ms,player,minute,phase}=view;
   const hour=Number.isFinite(minute)?minute/60:(hours[phase]??10);
   const dt=now==null?0:Math.max(0,Math.min(.13,(ms-now)/1000));now=ms;
-  if(!chat)for(const n of people)simulate(n,dt,hour,player,false);
+  if(!chat)for(const n of people)simulate(n,dt,hour,player);
   const nearest=chat??near(player.x,player.y);
   c.save();c.imageSmoothingEnabled=true;
   const labels=[];
   for(const n of [...people].sort((a,b)=>a.ry-b.ry)){
-   const px=x+(n.rx+.5)*size,py=y+(n.ry+.93)*size;
+   if(n.hidden)continue;
+   const px=x+(n.rx+.5)*size,py=y+(n.ry+FOOT)*size;
    if(px<-size||px>w+size||py<0||py>h+2*size)continue;
    const focused=n===nearest;
    const sleeping=closedFor(n.action),transition=sleeping&&n.action!=='sleep';
-   const time=transition?Math.min(.999,n.status.progress)*routineDuration(n.action):n.t;
+   const time=transition?Math.min(.999,n.status.progress)*routineDuration(n.action):n.clock;
    const variation=n.peer?[1,.986,1.02,.97,1.01][n.peer%5]:1;
-   const extent=(sleeping&&!map.interior ? .83 : (residentHeight[n.assetId]??1.44)*variation)*size;
-   const onStreet=sleeping&&!map.interior;
-   if(onStreet){
-    n.visibleAction='doorSign';
-    doorSign(c,px,py,size,n.t);
-    // Indoors can show a bed on the floor. Outside the clock transition is
-    // visible in a framed cottage cutaway above the closed sign instead.
-    if(transition&&(focused||distance(n,player)<=5)){
-     const cut=poseImage(n.assetId,n.d,n.action,time),r=Math.min(75,size*1.13);
-     if(cut){
-      const center=py-size*.78-r;
-      oval(c,px,center,r,r,'#f0ce88');oval(c,px,center,r-2,r-2,'#3e3025f8');
-      paintBody(c,cut,px,center+r*.8,r*1.6);
-     }
-    }
-   }
-   else{
-    const looking=n===chat||focused&&distance(n,player)<=1&&!n.step&&n.status.active;
-    const activity=map.interior?n.action:streetPose(n.assetId,n.action,time,n.ordinal);
-    const action=n===chat&&!sleeping?'talk':looking?'greet':activity;
-    n.visibleAction=action;
-    const d=looking?dirTo(n,player,n.d):n.d;
-    const face=poseImage(n.assetId,d,action,time);
-    if(face){
-     oval(c,px,py-.018*size,.29*size,.076*size,'#34281550');
-     if(sleeping||action==='eat'||action==='rest')paintBody(c,face,px,py,extent);
-     else paintResident(c,face,n.assetId,d,action,px,py,extent)
-    }
+   const extent=(residentHeight[n.assetId]??HEIGHT)*variation*size;
+   const activity=map.interior?n.action:streetPose(n.assetId,n.action,time,n.ordinal);
+   const action=n===chat&&!sleeping?'talk':activity;
+   n.visibleAction=action;
+   const d=n===chat&&!sleeping?dirTo(n,player,n.d):n.d;
+   const face=poseImage(n.assetId,d,action,time);
+   if(face){
+    c.save();c.globalAlpha*=n.opacity;
+    oval(c,px,py-.018*size,.29*size,.076*size,'#34281550');
+    if(sleeping||action==='eat'||action==='rest')paintBody(c,face,px,py,extent);
+    else paintResident(c,face,n.assetId,d,action,px,py,extent);
+    c.restore()
    }
    view.occlude?.(c,n.rx,n.ry,'npc',focused);
-   if(!chat&&(focused||n===guide&&distance(n,player)<6))labels.push([n.role+(sleeping?'・'+n.status.activity:''),px,py-(onStreet?Math.max(1.55*size,.75*size+(transition?Math.min(150,2.26*size):0)):extent)-4,focused]);
+   if(!chat&&(focused||n===guide&&distance(n,player)<6||map.interior&&distance(n,player)<=4))labels.push([n.role+(sleeping?'・'+n.status.activity:''),px,py-extent<34?py+35:py-extent-4,focused]);
   }
   for(const [text,l,t,hi] of labels)label(c,text,l,t,size,w,h,hi);
   c.restore();
@@ -700,7 +827,7 @@ export async function residents({map,blocked,returnToTown,host}){
    }
   },
   talk(n,done){
-   if(disposed||chat||!people.includes(n)){done?.();return}
+   if(disposed||chat||!people.includes(n)||n.hidden){done?.();return}
    chat=n;
    closeDialog=chatView(n,()=>{chat=null;closeDialog=null;done?.()},returnToTown,host)
   },

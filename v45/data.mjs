@@ -22,8 +22,8 @@ export function getDex(){
 }
 async function template(id){
  if(id!=='index'&&!/^[WI]\d\d$/.test(id))throw Error('地區代碼無效');
- if(studio)return read('/workshop/world-v24/'+id+'.json');
- world??=fetch(url('world.gz')).then(check).then(async r=>{
+ if(studio)return read('/workshop/world-v24/'+id+'.json?v=49a');
+ world??=fetch(url('world.gz?v=49a')).then(check).then(async r=>{
   const stream=r.body.pipeThrough(new DecompressionStream('gzip'));
   return new Response(stream).json()
  }).catch(e=>{world=null;throw e});

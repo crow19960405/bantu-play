@@ -1,5 +1,5 @@
 import {flyingChest,ravenFlight,registerInk,plant,tuft,edgeInk,fringeInk,registerEyes,expression,dolphinFin} from './creature-ink.mjs';
-// V48. Keep the original painted texture at its native resolution. Moving
+// V49. Keep the original painted texture at its native resolution. Moving
 // parts meet at shared cross-sections: hip/knee/hock/toe, shoulder/wrist/tip,
 // or a swimming spine. Markers are refined against the opaque silhouette.
 const {sin,cos,min,max,PI,abs,round}=Math,T=2*PI;
@@ -127,23 +127,37 @@ export function anatomy(c,a,mode,u,x,y,scale,opt={}){
   const strike=fight?bell(u,release,release+.093,release+.24,.9):0;
   const hit=mode==='hurt'?bell(u,0,.117,.206,.89):0;
   const phase=T*u*steps,life=T*(opt.time??u),toe=phase-.24;
+  const rush=clamp(opt.pace??(run?1:0)),rest=sleep?1:clamp(opt.sleep||0);
+  const curious=(mode==='idle'?(opt.rest??1):0)*(1-rest);
+  const glance=curious*(sin(life+.37)+.27*sin(2*life-.67));
+  const sniff=curious*bell((opt.time??u)%1,.14,.27,.42,.57);
+  const crouch=hop?move*(.5+.5*cos(phase+.48))**4:0;
+  const quadruped=legs.length>=3&&!bug;
+  // The approach slows briefly as the leader stops and recovers during
+  // the second step. Smooth at both ends of the exported follow loop.
+  const gait=u*steps+(mode==='follow'?.037*sin(T*u-.18):0);
+  const active=air||wet?0:move;
   const flightPhase=opt.time!=null&&air?life*(5.2-mass):phase;
   const wingBeat=flightPhase+.39*sin(flightPhase-.3);
   const breath=sin(life-.39)+.156*sin(2*life-.35),settle=cos(life-.62);
   const dab=sin(life+.17*(+p.id%9)),swing=sin(toe),hopY=.5-.5*cos(phase);
-  const support=run?.37:.61,pressure=move*(run?.041:.021)*(1-mass*.32)*swing*swing;
+  const support=bug?.676:clamp(.629+.057*mass-.253*rush,.375,.716);
+  const transfer=.5-.5*cos(2*T*(gait-.043));
+  const pressure=active*(.022+.016*rush)*(1-mass*.37)*transfer;
+  const load=active*(.007+.006*mass+.004*rush)*(.5+.5*cos(2*T*(gait-.079)))**3;
   const gain=opt.reduced?.22:1;
   const hover=air?.074+.033*sin(wingBeat-.64):wet?.025+.019*cos(phase):cloud&&!sleep?.054+.026*sin(life):0;
-  const bounding=hop?.102*hopY:happy?.073*sin(phase)**2:0;
+  const spring=hop?sin(PI*clamp((u*steps%1-.11)/.76))**2:0;
+  const bounding=hop?move*(.084+.04*rush)*spring:happy?.073*sin(phase)**2:0;
   const airborne=(hover+bounding+.02*hit+.019*launch)*D*gain;
   const sy=y-(airborne+(!legs.length&&!hop?pressure*D:0))*scale/H;
-  const drift=(settle*(sleep?.004:.008)+move*(side?.005:.014)*swing)*D*gain;
+  const drift=(settle*(sleep?.004:.008)+active*(side?.005:.014)*swing+.009*glance)*D*gain;
   const facing=side?(d===3&&!reverse?1:-1):0;
-  const shoulder=(.007*dab+move*.013*sin(phase-.46)+facing*(launch*.04-coil*.03-hit*.043))*D*gain;
-  const rise=D*gain*((legs.length&&!hop?pressure:0)+.009*breath-.027*coil-.018*hit+.009*strike-(sleep?.05:0));
+  const shoulder=(.007*dab+active*.013*sin(phase-.46)+.012*glance+facing*(launch*.04-coil*.03-hit*.043))*D*gain;
+  const rise=D*gain*((legs.length&&!hop?pressure:0)+.009*breath-.027*coil-.018*hit+.009*strike-.05*rest-.026*crouch-load-.014*sniff);
   const belly=root-rise,neck=round(U+(root-U)*.55),chest=neck-rise-(sleep?.017:.009)*D*breath*gain;
-  const skull=U-rise-D*gain*((sleep?.023:.012)*breath+.016*launch+.008*move*cos(2*toe-.51)-(sleep?.071:0));
-  const nod=shoulder+D*gain*(.008*settle+.013*move*cos(toe-.32)+facing*(.024*launch-.019*coil));
+  const skull=U-rise-D*gain*((sleep?.023:.012)*breath+.016*launch+.008*active*cos(2*toe-.51)-.071*rest-.033*sniff-.013*crouch);
+  const nod=shoulder+D*gain*(.008*settle+.017*active*cos(toe-.32)+.011*glance+facing*(.024*launch-.019*coil));
   const bank=(side?facing*(.055*launch-.048*hit-.028*coil):.008*dab)+(air?.024*sin(wingBeat-.7):wet?.028*cos(phase):0);
   if(!opt.transparent){
     c.save();c.fillStyle='rgba(33,43,27,.23)';c.beginPath();
@@ -161,27 +175,46 @@ export function anatomy(c,a,mode,u,x,y,scale,opt={}){
     const order=legs.map((leg,i)=>i).sort((a,b)=>legs[a].sole-legs[b].sole);
     for(const j of order){
       const {left:l,right:r,sole,freedom}=legs[j],len=sole-root;
-      const oppose=bug||n>4?j*.41:n===4?[0,.5,.5,0][j]:j*.5;
-      const step=(u*steps+oppose+.04)%1,stance=step<support;
-      const swingPhase=clamp((step-support)/(1-support)),bend=sin(PI*swingPhase)**2;
-      const extension=stance?1-2*step/support:-cos(PI*swingPhase);
-      const amp=gain*(.29+.71*freedom)*(run?1.16:1)*(1-mass*.23);
-      const activity=air||wet?0:move;
-      const reach=amp*len*(side?(run?.368:.307):.096)*activity*extension;
-      const toes=drift*(1-activity*.61)+reach*(side?facing:(j%2?1:-1))+len*amp*((j%2?1:-1)*(.107*launch-.08*coil+.05*hit)+.018*dab);
-      const height=amp*len*(activity*(bend*(run?.363:.29)+(side?0:.068*extension))+(air?.264+.075*sin(phase+j):0)+.045*strike+.035*hit);
-      const soleY=sole-height;
-      const flex=amp*len*((side?facing:1)*(j<n/2?1:-1))*(.222*activity*bend+.078*coil+.097*launch+.041*hit+.032*breath+(sleep?.22:0));
+      // Four-beat lateral walk, diagonal trot at medium pace, then fore
+      // and hind pairs separate at the gallop. Interpolate the unwrapped
+      // cycle phase so changing pace never flips a planted leg.
+      let oppose=j*.5;
+      if(bug||n>4)oppose=j*(side?.387:.414);
+      else if(n===4){
+        const leg=side?j:[2,0,1,3][j];
+        const trot=[0,.5,.5,1][leg],walkOffset=[0,.5,.724,1.224][leg];
+        const gallop=[0,.214,.54,.819][leg];
+        oppose=mix(mix(walkOffset,trot,ease(rush*1.9)),gallop,ease((rush-.55)*2.22)*(1-mass*.71))
+      }else if(n===3)oppose=[0,.5,.726-rush*.19][j];
+      if(hop)oppose=side&&j>=n/2?.065:0;
+      const step=(gait+oppose+.04)%1,stance=step<support;
+      const f=clamp((step-support)/(1-support));
+      const flexPhase=clamp(f+.039*sin(PI*f));
+      const bend=hop?spring:sin(PI*flexPhase)**2;
+      // Hermite return curve with the same toe velocity as the planted
+      // segment. The paw lifts before the forward reach and rolls on landing.
+      const swingReturn=-1+2*ease(f)-min(2.28,2*(1-support)/support)*f*(1-f)*(1-2*f);
+      const extension=hop?sin(phase-.43):stance?1-2*step/support:swingReturn;
+      const amp=gain*(.29+.71*freedom)*(1+.128*rush)*(1-mass*.23);
+      const activity=active;
+      const reach=amp*min(len,D*.32)*(side?.285+.077*rush:.091)*activity*extension;
+      const toes=drift*(1-activity*.87)+reach*(side?facing:(j%2?1:-1))+len*amp*((j%2?1:-1)*(.107*launch-.08*coil+.05*hit)+.018*dab);
+      const height=amp*len*(activity*(bend*(.271+.077*rush)+(side?0:.046*extension))+(air?.264+.075*sin(phase+j):0)+.045*strike+.035*hit);
+      const soleY=sole-height+D*rest*.004;
+      const recoil=stance?sin(PI*step/support)**2:0;
+      const kneeLoad=activity*(.036+.034*mass)*recoil;
+      const flex=amp*len*((side?facing:1)*(j<n/2?1:-1))*((quadruped?.204:.17)*activity*bend+kneeLoad+.061*crouch+.078*coil+.097*launch+.041*hit+.024*breath+rest*.19);
       const K=round(root+.41*len),A=round(root+.79*len),ky=mix(belly,soleY,.41)-.043*len*bend*activity;
-      const ay=soleY-(sole-A)*(1-.23*bend*activity);
-      const kx=mix(drift,toes,.46)+flex,ax=mix(drift,toes,.88)-.38*flex;
+      const ay=soleY-(sole-A)*(1-.23*bend*activity+.118*activity*sin(PI*f*2));
+      const kx=mix(drift,toes,.43)+flex,ax=mix(drift,toes,.885)-.387*flex;
+      const heelRoll=activity*(stance?.069*sin(PI*step/support):-.084*sin(PI*f));
       band(c,material,l,r,root,K,drift,belly,kx,ky);
       band(c,material,l,r,K,A,kx,ky,ax,ay);
       const tx=toes+(toes-ax)*min(1,(H-sole)/max(1,sole-A));
       band(c,material,l,r,A,H,ax,ay,tx,soleY+H-sole);
       const tip=mix(ax,tx,(sole-A)/max(1,H-A)),heel=air?.72:clamp((1-bend*activity)*(.73+.12*breath)+.22*coil);
       plant(c,legs[j].pad,tip,soleY,side?facing:(j<n/2?-1:1),side,activity*bend,
-        activity*extension,heel,air?.91:sleep?.77:.48*hit,life+j*1.19)
+        activity*extension,clamp(heel+heelRoll),air?.91:.77*rest+.48*hit,life+j*1.19)
     }
   }else if(root<B){
     const sway=D*gain*(wet?.092*sin(phase-1.2):cloud?.041*sin(life-1.21):.014*settle);
@@ -230,7 +263,7 @@ export function anatomy(c,a,mode,u,x,y,scale,opt={}){
       // Avoid dragging a wing through the baseline when its root lies low.
       const stroke=root===B?gain*min(size*len*freedom,D*.245):size*gain*len*freedom;
       const reach=freedom*(feather?.22*launch+.10*hit-.08*coil:head?0:.065*launch);
-      const q=feather?beat:(wet?phase:life)+sign*.6;
+      const q=feather?beat:(wet?phase:life)+sign*.6+(tail?.39*active*sin(phase-.31):0);
       const motion=(lag)=>stroke*sin(q-lag)-len*reach;
       const fold=freedom*(feather?(.11-.24*cos(beat-.16))*(air?1:.25):.027*sin(q));
       const wrist=round(mix(socket,edge,.39)),end=round(mix(socket,edge,.73));
@@ -259,7 +292,7 @@ export function anatomy(c,a,mode,u,x,y,scale,opt={}){
     const bottom=ear?earBase:0,by=ear?baseY:skull-U;
     if(ear)for(let s of [-1,1]){
       const l=s<0?0:split,r=s>0?W:split;
-      const flutter=(.044*sin(life+s*.23)+.053*move*sin(2*phase-.73)+.122*bell(u,.16,.21,.24,.35)+.14*hit+.084*launch+.075*Number(sleep))*gain;
+      const flutter=(.056*sin(life+s*.23)+.047*glance*s+.072*sniff+.074*move*sin(2*phase-.73)+.122*bell(u,.16,.21,.24,.35)+.14*hit+.084*launch+.075*Number(sleep))*gain;
       const tip=nod+s*flutter*(earBase-U)*flick,mid=round(earBase*.64);
       band(c,material,l,r,0,mid,tip,skull-U,nod+(tip-nod)*.26,mix(skull-U,baseY,.64));
       band(c,material,l,r,mid,earBase,nod+(tip-nod)*.26,mix(skull-U,baseY,.64),nod,baseY)
@@ -274,7 +307,7 @@ export function anatomy(c,a,mode,u,x,y,scale,opt={}){
     const ey=wings?mix(skull,belly,(e.y-U)/(root-U)):mix(skull,chest,(e.y-U)/(neck-U));
     tuft(c,e,x,ey,f,q,M.ink.tufts)
   }
-  const blink=sleep?1:happy?.98:max(hit*.95,bell((opt.time??u)%1,.63,.667,.692,.742));
+  const blink=sleep?1:happy?.98:max(rest,hit*.95,bell((opt.time??u)%1,.63,.667,.692,.742));
   if(blink>.04)for(const z of eyes){
     const ey=wings?mix(skull,belly,(z.y-U)/(root-U)):z.y<neck?mix(skull,chest,(z.y-U)/(neck-U)):mix(chest,belly,(z.y-neck)/(root-neck));
     expression(c,z,z.x+(wings?drift:mix(nod,drift+shoulder,clamp((z.y-U)/(neck-U)))),ey,blink,happy,life);

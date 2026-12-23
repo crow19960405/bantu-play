@@ -134,14 +134,19 @@ function drawStage(c,a,mode,u,x,y,scale,opts={}){
   const hit=mode==='hurt'?pulse(u,0,.095,.19,.86):0;
   const sleep=mode==='sleep',happy=mode==='happy',run=mode==='run',swim=mode==='swim';
   const gain=opts.gain??1,motion=['run','follow','walk','swim'].includes(mode)?gain:0;
-  const slow=TAU*(opts.time??u),t=TAU*(mode==='follow'?2*u:u),pace=t+.075*sin(2*t);
+  const rush=opts.pace??(run?1:0),settle=sleep?1:opts.sleep||0;
+  const crouch=crow?opts.crouch||0:0,unfurl=crow?opts.unfurl||0:0;
+  const slow=TAU*(opts.time??u),t=TAU*(mode==='follow'?2*u+.037*sin(TAU*u-.18):u),pace=t+.047*sin(2*t);
+  const attentive=mode==='idle'?(opts.rest??1)*(1-settle):0;
+  const peek=attentive*pulse((opts.time??u)%1,.18,.29,.46,.63);
+  const listen=attentive*pulse((opts.time??u)%1,.47,.55,.61,.69);
   const breath=sin(slow-.28),sway=sin(slow+.97)+.25*sin(2*slow-.24);
   const rise=sin(pace-.32)**2,hop=happy?sin(t-.07)**2:0;
-  const stretch=(run?1.26:1)*motion;
-  const sinking=sleep?(crab?.12:pig?.17:.14):0;
-  const bob=motion*(crab?.008:bug?.015:pig?.029:.019)*(run?1.4:1)*rise;
+  const stretch=(1+.26*rush)*motion;
+  const sinking=settle*(crab?.12:pig?.17:.14)+.069*crouch+.032*peek;
+  const bob=motion*(crab?.008:bug?.015:pig?.029:.019)*(1+.36*rush)*rise;
   const shift=(side?.004:.015)*stretch*sin(pace-.26)+(sleep?.004:.007)*sway;
-  const lean=side?-.044*stretch+.042*wind-.071*lash+.115*hit:shift*.86+.056*hit;
+  const lean=side?-.024*stretch+.042*wind-.071*lash+.115*hit-.018*peek:shift*.80+.056*hit+.009*listen;
   const lift=bob+.063*hop+.026*hit+(swim?.07+.025*sin(t-.45):0)+(pig?.031:.015)*lash;
   const base=a.v.bounds[3]*w;
   if(!opts.transparent){
@@ -157,12 +162,19 @@ function drawStage(c,a,mode,u,x,y,scale,opts={}){
     let r=0,dx=0,dy=0,sx=1,sy=1;
     if(name.startsWith('boot')||name.startsWith('foot')){
       const pair=crow?Number(sgn>0):pig?side?[1,0,1,0][j]:Number(sgn>0):[0,1,1,0][j];
-      const beat=pace+(crab?j*2.46:pair*PI)+(bug?j*.12:0);
-      const stride=sin(beat+.17*sin(beat*2)),flex=ease(max(0,cos(beat)));
+      const beat=pace+(crab?j*2.46:pair*PI)+(bug?j*.21:0);
+      const step=(beat/TAU+1.034)%1,support=(crab?.705:bug?.65:.611)-.182*rush;
+      const swing=max(0,(step-support)/(1-support));
+      const stride=step<support?1-2*step/support:2*ease(swing)-1-1.39*swing*(1-swing)*(1-2*swing);
+      const flex=sin(PI*swing)**2;
       const push=stretch*(side?1:.46);
       r=(crow?.38:crab?.17:pig?.24:.29)*push*stride+(crab?.026:.009)*sin(slow+j*1.37)+sgn*(.14*hop+.06*wind-.15*lash+.17*hit);
       dx=-(side?1:.31)*motion*stride*(crow?3:crab?2.2:4)+sgn*(sleep?2:0);
-      dy=motion*(-flex*(crow?16:pig?10:7)*(run?1.24:1)+bob*w*(1-flex))-(hop*3+hit*3)-(sleep?6:0);
+      dy=-motion*flex*(crow?16:pig?10:7)*(1+.22*rush)+bob*w*(1-flex)-(hop*3+hit*3)-6*settle;
+      // Keep the planted toe at floor height while the hips rise and tilt.
+      // Outer crab legs touch first. The talons tuck during takeoff.
+      dy-=motion*(1-flex)*(part.px-w*.5)*lean;
+      if(crow){dy-=unfurl*7;r+=sgn*(.053*crouch-.087*unfurl)}
       sy=1-stretch*flex*.11+(side?0:.074*motion*stride);
       if(crab&&swim){r+=.29*sin(beat);dy+=6*sin(beat+.28)}
       if(pig&&combat)r+=sgn*jab*.24*sin(u*TAU*5+pair*PI);
@@ -170,14 +182,17 @@ function drawStage(c,a,mode,u,x,y,scale,opts={}){
       const sweep=sin(pace+sgn*.27-.52);
       r=-sgn*(.025+.036*(1+sin(slow-.62))+.089*stretch*(1+sweep)+.15*wind+(.57+.1*sin(t*4))*lash+.27*hit+.32*hop);
       if(side)r=-.025-.092*stretch*sweep-.06*sin(slow+.28)-.21*wind-.48*lash+.08*hit;
-      dy=3*breath+3*wind-7*lash-2*hop;
+      r-=sgn*(.46*unfurl+.077*crouch+.045*listen);
+      dy=3*breath+3*wind-7*lash-2*hop-6*unfurl;
     }else if(name==='head'){
       r=(side?.038:.029)*sin(slow-.32)+(side?-.044:.025)*motion*sin(2*pace-.43)+(side?-.15:.143)*Number(sleep)-.1*wind+.13*lash+.085*hit;
       dy=2*breath-motion*3*sin(2*pace-.54)+4*Number(sleep)+4*wind-3*lash;
-      dx=side?-motion*4*sin(2*pace-.72)-3*lash:3*sway;
+      r+=(side?-.12:.068)*peek+.093*listen-.077*crouch;
+      dy+=5*crouch+4*peek;
+      dx=side?-motion*4*sin(2*pace-.72)-3*lash-3*peek:3*sway+4*listen;
     }else if(name==='cap'){
       r=.064*sin(slow-.39)+.102*stretch*sin(pace-.76)+.08*hop+.12*wind-.16*lash+.04*jab*sin(t*5);
-      sy=1+.023*breath+.037*stretch*sin(2*pace-.88)-.10*wind+.048*lash;
+      sy=1+.023*breath+.037*stretch*sin(2*pace-.88)-.10*wind+.048*lash-.04*peek;r+=.086*listen;
     }else if(name==='drop'){
       r=.19*sin(slow-.9)+.29*stretch*sin(pace-1.03)+.23*lash;sy=1+.11*sin(t*2-.17);
     }else if(name.startsWith('antenna')){
@@ -187,7 +202,7 @@ function drawStage(c,a,mode,u,x,y,scale,opts={}){
     }else if(name.startsWith('ear')){
       const flap=sin(2*pace-.78+sgn*.23);
       r=-sgn*(.077*sin(slow-.14)+.09*pulse(u,.27,.31,.33,.44)+.155*stretch*flap+.20*hop+.20*hit+.15*wind-.24*lash-.15*Number(sleep));
-      dy=motion*2*flap+2*Number(sleep);
+      dy=motion*2*flap+2*settle;r-=sgn*(.11*peek+.17*listen);
     }else if(name==='sprout'){
       r=.11*sin(slow-.7)+.18*stretch*sin(pace-.9)+.27*hit+.22*hop+.26*lash;
       sy=1+.056*motion*sin(2*pace-.65)-.14*wind;
@@ -198,7 +213,7 @@ function drawStage(c,a,mode,u,x,y,scale,opts={}){
     }else if(name.startsWith('claw')){
       const scull=sin(pace+j*PI-.18);
       r=-sgn*(.055+.072*sin(slow+.54*j)+.115*motion*scull+.26*hop+.14*wind+.37*jab+.17*hit+(swim?.204*scull:0));
-      dy=-2*breath+3*motion*scull-5*hop-7*lash;dx=sgn*3*jab;
+      dy=-2*breath+3*motion*scull-5*hop-7*lash-4*peek;dx=sgn*3*jab;r+=.088*listen*sgn;
     }else if(name.startsWith('thumb')){
       r=-sgn*(.12+.14*sin(2*slow+.41*j)+.04*motion+.23*hop+.31*wind+.17*hit+.15*jab*(1+cos(t*6)));
     }else if(name.startsWith('reef')||name==='crown'){
@@ -220,7 +235,7 @@ function drawStage(c,a,mode,u,x,y,scale,opts={}){
   c.drawImage(body,0,0,w,w);
   parts.filter(p=>!p.back&&!p.link).forEach(part);
   parts.filter(p=>p.link).forEach(part);
-  const blink=sleep?1:happy?.98:hit*.96||pulse((slow/TAU)%1,.665,.699,.71,.752);
+  const blink=sleep?1:happy?.98:max(settle,hit*.96,pulse((slow/TAU)%1,.665,.699,.71,.752));
   if(blink>.015)for(const [ex,ey,rx,ry,col,link] of eyes){
     c.save();if(link)joint(link);
     c.translate(ex,ey);c.scale(rx,ry);c.beginPath();c.ellipse(0,0,1.04,1.05,0,0,TAU);c.clip();
@@ -232,18 +247,23 @@ function drawStage(c,a,mode,u,x,y,scale,opts={}){
   c.restore();return true;
 }
 export {drawStage};
-export function drawField(c,r,x,y,side,clock,amp,phase,run,up,flip,fade,cheer){
+export function drawField(c,r,x,y,side,clock,amp,phase,run,up,flip,fade,cheer,motion={}){
   if(!r.R?.original)return null;
   const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const moving=amp>.012,d=r.v.key==='W'?flip?3:1:r.v.key==='N'?2:0;
   const act=moving?(run?'run':'walk'):cheer>.01?'happy':'idle';
   const cycle=moving?phase:clock/(cheer>.01?1.7:3.5);
+  const params={...motion,transparent:true,gain:amp,time:reduced?.075:clock/3.5};
+  // Swimming and hovering continue with the same wave when movement
+  // stops. Their clock is independent of the number of steps travelled.
+  const floating=['洄游','浮游','飛行'].includes(r.p.gait);
+  const cycleTime=floating?clock/Math.max(.7,(r.p.pace||950)/1000*1.41):cycle;
   c.save();c.globalAlpha*=fade;
   if(!specialActor(r)){
-    const seat=anatomy(c,{p:r.p,rig:r.R,v:r.v,d},act,(reduced?.075:cycle)%1,x,y-side*cheer,side,{flip,reduced,transparent:true,gain:amp,time:reduced?.075:clock/3.5,anchor:r.anchor});
+    const seat=anatomy(c,{p:r.p,rig:r.R,v:r.v,d},act,(reduced?.075:cycleTime)%1,x,y-side*cheer,side,{...params,flip,reduced,anchor:r.anchor});
     c.restore();return seat;
   }
-  drawStage(c,{p:r.p,rig:r.R,v:r.v,d},act,reduced?.075:cycle%1,x,y-side*cheer,side,{transparent:true,gain:amp,time:reduced?.075:clock/3.5});
+  drawStage(c,{p:r.p,rig:r.R,v:r.v,d},act,reduced?.075:cycle%1,x,y-side*cheer,side,params);
   c.restore();return [x,y-side*.5];
 }
 export function renderCombat(c,art,u,{skill=false}={}){

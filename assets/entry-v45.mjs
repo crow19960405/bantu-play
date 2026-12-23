@@ -1,3 +1,4 @@
+import {journal49} from '../v49/journal.mjs';
 import {storyActor as npcActor45} from '../v45/residents.mjs';
 import * as C45 from '../v45/creatures.mjs';
 import {rememberSlot,readBeforeBoot} from '../v44/archive.mjs';
@@ -12977,7 +12978,7 @@ var C1 = class {
             return;
         }
         if(this.overlay47&&!['battle','switch','online','networld'].includes(this.mode)){
-            this.ctx.drawImage(this.overlay47.canvas,0,0,this.ui.canvas.width,this.ui.canvas.height);
+            // The live field stays mounted behind the ledger.
             return;
         }
         let e = this.db.stats[0]?.name ?? ``;
@@ -13243,6 +13244,7 @@ var C1 = class {
         this.ui.stage.dataset.dialog = Ud(this.mode, this.lines.length > 0) || this.challengeAsk || this.mineAsk || this.catchResult || this.skillAsk || this.mateAsk || this.scoutRows || this.mode === `ending` ? `open` : ``, 
         this.ui.panel.dataset.menu = this.mode === `battle` || this.mode === `online` || this.mode === `switch` ? this.battleMenu : ``, 
         this.ui.panel.innerHTML = this.wrapHandbook(this.panel());
+        if(this.overlay47)this.ui.panel.querySelector(".ledger49 nav [aria-current]")?.scrollIntoView?.({block:"nearest",inline:"nearest"});
         N44.bind(this);
         let n = this.ui.panel.querySelector(`#chat`);
         n instanceof HTMLInputElement && (n.placeholder = `輸入訊息，按` + Y(`confirm`, this.binds) + `送出`), 
@@ -13253,6 +13255,7 @@ var C1 = class {
         return this.mode === `menu` || this.mode === `party` || this.mode === `box` || this.mode === `summary` || this.mode === `bag` || this.mode === `dex` || this.mode === `quests` || this.mode === `skills` || this.mode === `map` || this.mode === `ride` || this.mode === `settings` || this.mode === `hero` || this.mode === `phone` || this.mode === `save`;
     }
     handbook(e) {
+        if(this.overlay47)return journal49(this,e);
         let t = (e, t, n) => `<button class="booktab${n ? ` on` : ``}" data-act="${e}">${t}</button>`;
         return `<div class="handbook"><div class="bookhead"><strong>手帖</strong><button data-act="guide-replay">重看新手教學</button><button data-act="save-quick">快速寫入</button><button data-act="save">存檔管理</button><button data-act="close">關閉</button></div><div class="booktabs">${[ t(`hero`, `主角`, this.mode === `hero`), t(`dex`, `圖鑑`, this.mode === `dex`), t(`party`, `隊伍`, this.mode === `party` || this.mode === `box` || this.mode === `summary`), t(`bag`, `背包`, this.mode === `bag`), t(`phone`, `手機`, this.mode === `phone`), t(`quests`, `委託`, this.mode === `quests`), t(`map`, `地圖`, this.mode === `map`), t(`ride-page`, `騎乘`, this.mode === `ride`), t(`settings`, `設定`, this.mode === `settings`), t(`save`, `存檔`, this.mode === `save`), t(`menu`, `說明`, this.mode === `menu` || this.mode === `skills`) ].join(``)}</div><div class="bookbody">${e}</div></div>`;
     }
@@ -13269,8 +13272,8 @@ var C1 = class {
             let e = this.mode === `opening` ? `<button data-act="skip-open">跳過</button>` : ``;
             return (this.evoUrl ? `<img class="summaryart" ${C45.attr(this.evoUrl)} alt="">` : ``) + `<button data-act="next">繼續</button>` + e;
         }
-        if (this.mode === `title`) return `<div class="brand45"><i aria-hidden="true">伴</i><h1>伴途</h1><b>B A N T U <span class="mark46">V48</span></b><small>與萌伴踏上旅程，發現每一片未知的土地。</small></div><button class="primary" data-act="single">單人遊玩</button><button data-act="field-v45">世界探索</button><button data-act="online-plan">連線遊玩</button>`;
-        if (this.mode === `single`) return [ '<div class="solo46"><small>伴途　·　V48</small><h2>單人遊玩</h2><p>'+(this.save?'繼續旅程會帶著原隊伍進入 V48 地圖。':'從故事開始，或先和墨金總裁一起探索新地圖。')+'</p></div>', this.save ? `<button class="primary" data-act="continue">繼續</button><button data-act="v44-current">下載存檔</button>` : ``, !this.newAsk&&!this.save?'<button data-act="solo46">與墨金總裁同行</button>':'', this.newAsk ? `<div class="card"><p>開始新旅程會覆蓋目前進度。確定要覆蓋嗎？</p></div><button class="primary" data-act="new-ok">確定覆蓋</button><button data-act="new-no">取消</button>` : `<button class="primary" data-act="new">新的旅程</button>`, `<button data-act="title">返回</button>` ].join(``);
+        if (this.mode === `title`) return `<div class="brand45"><i aria-hidden="true">伴</i><h1>伴途</h1><b>B A N T U <span class="mark46">V49</span></b><small>與萌伴踏上旅程，發現每一片未知的土地。</small></div><button class="primary" data-act="single">單人遊玩</button><button data-act="field-v45">世界探索</button><button data-act="online-plan">連線遊玩</button>`;
+        if (this.mode === `single`) return [ '<div class="solo46"><small>伴途　·　V49</small><h2>單人遊玩</h2><p>'+(this.save?'繼續旅程會帶著原隊伍進入 V49 地圖。':'從故事開始，或先和墨金總裁一起探索新地圖。')+'</p></div>', this.save ? `<button class="primary" data-act="continue">繼續</button><button data-act="v44-current">下載存檔</button>` : ``, !this.newAsk&&!this.save?'<button data-act="solo46">與墨金總裁同行</button>':'', this.newAsk ? `<div class="card"><p>開始新旅程會覆蓋目前進度。確定要覆蓋嗎？</p></div><button class="primary" data-act="new-ok">確定覆蓋</button><button data-act="new-no">取消</button>` : `<button class="primary" data-act="new">新的旅程</button>`, `<button data-act="title">返回</button>` ].join(``);
         if (this.mode === `online-plan`) return this.onlinePlanPanel();
         if (this.mode === `settings`) return this.settingsPanel();
         if (this.mode === `save`) return this.savePanel();
@@ -13991,7 +13994,7 @@ var C1 = class {
     onAct(e, t) {
         if(this.exploring45)return;
         if(e==='save-title-46'&&this.mode==='settings')return this.saveToTitle46();
-        if(this.overlay47&&(e==='map'||e==='field-v45')){this.mode='world';this.render();return}
+        if(this.overlay47&&(e==='map'||e==='field-v45')){this.mode='world';this.overlay47.atlas();return}
         if(e==='field-v45')return this.openWorld45();
         if(e==='solo46')return this.save?this.onAct('continue'):this.openWorld45(undefined,null,true);
         if(e==='duo46')return import('../v46/link.mjs').then(({lobby})=>lobby(peer=>this.openWorld45('W01',peer))).catch(()=>alert('無法讀取同行功能，請重新整理。'));

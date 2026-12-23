@@ -58,7 +58,7 @@ function stride(c,r,t,u,rig){
   const im=local(base,t,action,d,id,rig);
   cropPose(c,im,128,6,248);return
  }
- const im=frames[Math.floor(u*frames.length)%frames.length],accent=rig?.pose?.(action,id,u,d);
+ const im=frames[Math.floor(u*frames.length+.5)%frames.length],accent=rig?.pose?.(action,id,u,d);
  const side=d===1?-1:d===3?1:0,lead=side||1;
  const w=256*im.width/im.height;
  c.save();c.translate(128,249);c.scale(.92,.92);c.translate(-128,-254);
@@ -66,13 +66,15 @@ function stride(c,r,t,u,rig){
  function slice(x,y,W,H){
   c.save();c.beginPath();c.rect(x,y,W,H);c.clip();c.drawImage(im,128-w/2,0,w,256);c.restore()
  }
- const rise=s*s*(run?7.5:4.5);
+ // The wide watercolor poses represent heel strike. The two neutral
+ // poses are passing beats. Add knee flexion near the crossing only.
+ const rise=s*s*(run?5.6:3.6);
  for(let i=0;i<2;i++){
   const foot=i?1:-1,px=128+foot*12,step=foot*co;
-  const off=step*(side?5:1.6),lift=Math.max(0,foot*s)*(run?12:7.5);
-  c.save();c.translate(px+off*lead,hip-rise*.55);c.rotate(.13*lead*step);
+  const off=step*(side?2:1.4),lift=Math.max(0,foot*s)*(run?10:6);
+  c.save();c.translate(px+off*lead,hip-rise*.55);c.rotate(.058*lead*step);
   c.translate(-px,-hip);slice(i*128,hip-6,128,36);c.restore();
-  c.save();c.translate(px+off*lead*1.75,hip+22-lift*.48);c.rotate(.1*lead*step+lift*.012);
+  c.save();c.translate(px+off*lead*1.75,hip+22-lift*.48);c.rotate(.055*lead*step+lift*.009*lead);
   c.translate(-px,-hip-22-lift*.52);slice(i*128,hip+15,128,49);c.restore()
  }
  c.save();c.translate(128+co*1.2,hip-rise);c.rotate(co*.018+side*(run?.038:.01));
@@ -651,7 +653,7 @@ function gesture(c,r,u,rig){
  const anxious=a==='sad'||ouch,listen=a==='focus',talk=a==='talk';
  const forward=hi||talk||startled;
  const roll=ouch?-.082*accent:listen?.048*pulse:.016*s;
- const rise=hi?-4*pulse:startled?-4*chirp(sweep(.06,.48,u)):anxious?3*pulse:1.35*s;
+ const rise=hi?-4*pulse:startled?-4*chirp(sweep(.06,.48,u)):anxious?3*pulse:1.35*s+.65*Math.sin(q*2-.2);
  const lean=2*s+((side?3:1)*accent);
  const sy=shoulder+rise;
  function hand(sign,primary){

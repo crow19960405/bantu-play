@@ -51,32 +51,41 @@ function metal(c,x,y,r){
 function orient(c,x,y,X,Y){
  c.translate(x,y);c.rotate(-atan2(X-x,Y-y));return max(.1,hypot(X-x,Y-y))
 }
-function foot(c,j,s,a,b,roll,far){
+function foot(c,j,s,a,b,roll,far,ax,ay,qx,qy){
  const {side,back}=j,sign=side||s;
+ // A tall boot has a soft, bending ankle. The shaft follows the shin,
+ // while the sole rocks on the heel and ball of the foot independently.
+ const toe=side?20:back?10:13,top=j.girl?-15:-9;
+ c.save();c.translate(ax,ay);c.scale(sign,1);
+ c.rotate(atan2((qx-ax)*sign,ay-qy));
+ const boot=wash(c,leather,-9,top,11,2,far);
+ c.beginPath();c.moveTo(-9,top);c.quadraticCurveTo(-2,top+2,9,top-1);
+ c.lineTo(8.4,3);c.quadraticCurveTo(0,11,-8.2,3);c.lineTo(-9,top);
+ finish(c,boot,'#39251a',1.54);
+ inkLine(c,'#3f2418',4.6,-8.9,top+1,1,top+4,8.7,top);
+ inkLine(c,'#bb8a56',1.47,-8.8,top,1,top+3,8.9,top-1);
+ if(j.girl)metal(c,sign*2.8,top+5,1.8);
+ if(back)inkLine(c,'#451f12ad',1.5,0,top+3,0,1);
+ c.restore();
  c.save();c.translate(a,b);c.scale(sign,1);c.rotate(roll);
- const toe=side?20:back?10:13,top=j.girl?-29:-23;
- const boot=wash(c,leather,-8,top,13,-11,far);
- c.beginPath();c.moveTo(-9,top);c.quadraticCurveTo(-1,top+2,9,top-1);
- c.bezierCurveTo(8,top+6,6,-15,10,-13);
+ c.beginPath();c.moveTo(-8.7,-16);c.quadraticCurveTo(-2,-20,8.1,-16);
+ c.quadraticCurveTo(8.7,-13.1,10,-13);
  c.quadraticCurveTo(toe+1,-10,toe,-4);
  c.bezierCurveTo(toe-3,-1,6,-1,-8,-2);
- c.quadraticCurveTo(-10,-6,-8,-12);c.lineTo(-9,top);finish(c,boot,'#39251a',1.6);
+ c.quadraticCurveTo(-10,-6,-8,-12);c.lineTo(-8.7,-16);
+ finish(c,wash(c,leather,-9,-19,14,-6,far),'#39251a',1.3);
  c.beginPath();c.moveTo(-9,-5);c.quadraticCurveTo(4,-3,toe,-5);c.lineTo(toe,-2);
  c.quadraticCurveTo(7,1,1,-1);c.lineTo(-2,-2);c.lineTo(-3,0);c.lineTo(-9,0);
  finish(c,'#43291e','#352018',.85);
  inkLine(c,'#cf975f',1.25,-8,-4,2,-2.2,toe-.5,-4);
- inkLine(c,'#3f2418',4.6,-8.9,top+1,1,top+4,8.7,top);
- inkLine(c,'#bb8a56',1.47,-8.8,top,1,top+3,8.9,top-1);
  if(back){
-  inkLine(c,'#451f12ad',1.5,0,top+3,0,-10);
   dart(c,-2,-11,8,-8,-3,1.4,rim);
  }else{
   const cx=side?5:1;
-  inkLine(c,shade,2.15,cx-1,top+4,cx+1,-11);
-  for(let i=0;i<3;i++)inkLine(c,'#dbaf76bf',1.15,cx-4,-18+i*2.8,cx+2,-17+i*2.8,cx+3,-19+i*2.8);
+  inkLine(c,shade,2.15,cx-1,-16,cx+1,-11);
+  for(let i=0;i<2;i++)inkLine(c,'#dbaf76bf',1.15,cx-4,-15+i*2.8,cx+2,-14+i*2.8,cx+3,-16+i*2.8);
   dart(c,1,-9,toe-2,-8,-3.4,1.65,'#ffd9a56c')
  }
- if(j.girl)metal(c,sign*2.8,top+5,1.8);
  c.restore()
 }
 // Draw the calf and upper leg as anatomical volumes. Each silhouette narrows
@@ -109,33 +118,47 @@ export function leg(c,j,s,k){
  const x=hipX+(side?s*2:s*11.4),y=hipY-2;
  const skinOnly=girl||name==='vest';
  const trouser=name==='traveler'?bark:name==='strawhat'?denim:name==='vest'?charcoal:pine;
- const toeRoll=side?k.toe*amp*.78:0;
+ const settle=k.plant?0:j.stop*.45;
+ const toeRoll=side?k.toe*amp+settle*.29:0;
  // Push off the ball of the foot. Its contact point stays at the ground
  // until the knee starts the swing. Preserve the mount's saddle registration.
- let sole=mounted?228:240-amp*(side?k.lift:.77*k.lift+4.2*(1-k.swing*(back?-1:1)));
- let heel=mounted?hipX+(side?side*16:s*27):side?side*k.x*amp+s*3:s*(13+amp*k.swing*1.4);
+ const depth=(back?-1:1)*clamp(k.x/44,-1.15,1.15);
+ const ground=side?240:240+amp*depth*(j.run?13.5:11.8);
+ let sole=mounted?228:ground-amp*(side?k.lift:k.lift*.63)-settle*10;
+ let heel=mounted?hipX+(side?side*16:s*27):side?side*k.x*amp+s*3:s*(13+amp*(depth*.82-1.61*k.weight));
  if(p){
   heel+=s*p.spread+(s>0?p.foot:0);
   sole-=p.hop+(s>0?p.lift:0);
   if(side)heel+=side*7*sit
  }
  const roll=toeRoll-(p?.hop||0)*.004;
- const footDip=max(0,20*sin(roll),-9*sin(roll));
- sole=min(sole,240-footDip);
+ const pivot=roll>0?20:-9;
+ heel+=dir*pivot*(1-cos(roll));
+ sole-=max(0,pivot*sin(roll)-(roll>0?2*cos(roll):0));
  const ax=heel+dir*15*sin(roll),ay=sole-15*cos(roll);
  const dx=ax-x,dy=ay-y,len=max(.1,hypot(dx,dy));
- const bend=sqrt(max(0,43*43-len*len*.25))*(mounted?.95:.18+.61*amp+.75*sit);
- const flex=side||s*(.14+sit*.35+.19*amp*k.weight);
+ const constrained=side&&girl&&name==='cloak'?.19:0;
+ const bend=sqrt(max(0,44*44-len*len*.25))*(mounted?.95:.18+(.71-constrained)*amp+.75*sit);
+ const flex=side||s*(.14+sit*.35+.13*amp*k.weight);
  // At rest the folded thigh comes to the chest. Keep the projected
  // knee above the foot, even when the shin is foreshortened.
  const qx=mix(x+dx*.52+flex*bend*dy/len,side?side*(s>0?29:21):x+s*6.5,sit);
- const qy=mix(y+dy*.52-flex*bend*dx/len,side?195+s*3:202+s*2,sit);
+ const raised=side?0:amp*k.lift*(back?.06:.31);
+ const qy=mix(y+dy*.52-flex*bend*dx/len-raised,side?195+s*3:202+s*2,sit);
+ if(side&&girl&&amp){
+  // Carry the projecting knee into the jacket's local space. The pleats
+  // must cover the thigh even on the high, bent pose of a running stride.
+  const dx=qx-hipX,dy=qy-hipY;
+  const kx=side*(dx*cos(j.lean)+dy*sin(j.lean));
+  const ky=hipY-j.shoulderY+dy*cos(j.lean)-dx*sin(j.lean);
+  j.kneeX=max(j.kneeX,kx-.34*max(0,ky-67))
+ }
  const low=skinOnly?skin:trouser;
  if(!mounted){
-  const weight=clamp(1-(240-sole)/13)*(.46+.54*(1-amp+amp*k.weight));
+  const weight=clamp(1-(k.lift*amp+settle*10+(p?.hop||0)+(s>0?p?.lift||0:0))/13)*(.46+.54*(1-amp+amp*k.weight));
   if(weight>.03){
    c.save();c.globalAlpha*=weight;
-   bead(c,heel+(side||0)*4,239.2,side?16:11,2.36,'#311c1578');c.restore()
+   bead(c,heel+side*(4+14*sin(roll)),ground-.8,side?16-9*abs(sin(roll)):11,2.36,'#311c1578');c.restore()
   }
  }
  const thigh=()=>{
@@ -150,7 +173,7 @@ export function leg(c,j,s,k){
  };
  const calf=()=>legPiece(c,qx,qy,ax,ay,9.5,7.52,low,far,skinOnly,false,s);
  // Hide the seam inside the bent knee, including when it crosses the chest.
- if(!back){calf();thigh()}else{thigh();calf()}
+ if(!back||name==='vest'&&!girl){calf();thigh()}else{thigh();calf()}
  if(name!=='vest'||girl){
   const r=skinOnly?7.92:8.42;
   const joint=wash(c,low,qx-r,qy-1,qx+r,qy+2,far);
@@ -161,7 +184,7 @@ export function leg(c,j,s,k){
   dart(c,qx-8,qy,qx+6,qy+2.6,4,1.58,'#57311858');
   dart(c,qx-6,qy+1,qx+5,qy+3.25,3.8,1.21,'#ffcb9245')
  }
- foot(c,j,s,heel,sole,roll,far)
+ foot(c,j,s,heel,sole,roll,far,ax,ay,qx,qy)
 }
 
 function lapel(c,j,x,y,w,open,tones){
@@ -206,23 +229,28 @@ function flare(c,j,cy,w,len,dye,drape=false){
  const seated=j.pose?.sit||0,side=j.side,turn=j.torsion;
  const start=drape?19:21,end=w+seated*3+abs(j.lattice)*.71;
  const endY=mix(len,drape?(j.girl?55:48):j.side?18:21,seated);
- const bottom=j.tail*(drape?1.7:1)-side*(seated*1.8+j.amp*(j.run?7:3));
- const spread=seated*(side?4:6),bend=side?side*j.lattice*.42:j.lattice*.27;
- const edge=i=>bottom+i*(end+spread);
- const depth=i=>endY+(1-i*i)*5+i*bend+sin(i*8.4+j.flutter)*1.4;
+ const stride=j.amp*abs(turn)*(j.run?16:8);
+ const catchKnee=side?j.amp*(j.run?12:6)*(1-.5*abs(turn)):0;
+ const bottom=j.tail*(drape?1.7:.76)-side*(seated*1.8+j.amp*(j.run?5:2)-catchKnee*.6);
+ const spread=seated*(side?4:6)+(side?stride*.68:stride*.12),bend=side?side*j.lattice*.42:j.lattice*.27;
+ const reach=side&&j.girl&&!drape?j.amp*max(0,j.kneeX-16):0;
+ const edge=i=>bottom+i*(end+spread)+side*reach*.47*max(0,i*side);
+ const depth=i=>endY+(1-i*i)*5+i*bend+sin(i*8.4+j.flutter)*1.4-
+  catchKnee*max(0,side*i+.22)-(!side&&!drape?max(0,i*turn)*(j.back?4:9):0);
  c.save();c.translate(0,cy);
  c.beginPath();c.moveTo(-start,0);c.lineTo(start,0);
- c.bezierCurveTo(start+5,10,edge(1)-5,endY*.73,edge(1),depth(1));
+ const forward=side>0?reach:0,reverse=side<0?reach:0;
+ c.bezierCurveTo(start+5+forward*1.69,13,edge(1)-5+forward*.32,endY*.66,edge(1),depth(1));
  for(let n=1;n<=5;n++){const i=1-.4*n;c.quadraticCurveTo(edge(i+.22),depth(i+.22)+.7,edge(i),depth(i))}
- c.quadraticCurveTo(edge(-1)+6,endY*.68,-start,0);
+ c.bezierCurveTo(edge(-1)+5-reverse*.32,endY*.66,-start-5-reverse*1.69,13,-start,0);
  finish(c,wash(c,dye,-end,-5,end,endY*.4),'#523224',1.68);
  c.clip();
  for(let i=-3;i<=3;i++){
   const p=i/4,drift=.018*turn*(1-p*p),a=p*start,b=edge(p+drift),y=depth(p);
-  const k=bottom*(1-abs(p))*.88-p*abs(j.tail)*.11;
+  const k=bottom*(1-abs(p))*.88-p*abs(j.tail)*.11+side*reach*1.19*max(0,p*side+.17);
   c.beginPath();c.moveTo(a-2,1);
-  c.bezierCurveTo(a-1,12,b-2+k,y*.51,b-3.76,y+1);
-  c.lineTo(b+.52,y+1);c.quadraticCurveTo(a+k,y*.3,a,1);
+  c.bezierCurveTo(a-1+k*.75,12,b-2+k*.55,y*.51,b-3.76,y+1);
+  c.lineTo(b+.52,y+1);c.quadraticCurveTo(a+1.45*k,y*.3,a,1);
   finish(c,'#4e2c1c43',null);
   dart(c,a+.55,5,b+2,y-.75,k*.26,1.57,'#ffe4b948');
   inkLine(c,'#39231730',.96,a,7,(a+b)*.5+k*.43,y*.48,b,y)
@@ -401,11 +429,14 @@ function palm(c,j,s,k,side){
  const p=j.pose,act=j.act;
  const strength=p?.emotion||0;
  const spread=act==='greet'&&s>0?strength:act==='happy'?strength*.79:act==='hurt'&&s<0?strength*.74:0;
- const grip=act==='attack'||act==='hurt'&&s>0?strength:clamp(j.amp*(j.run?.79:.35)+Number(j.mounted)*.64);
+ const grip=act==='attack'||act==='hurt'&&s>0?strength:clamp(j.amp*(j.run?.78:.27)+Number(j.mounted)*.64);
  const turn=act==='greet'&&s>0?.17*spread*sin(j.local*17.6):0;
  c.save();c.scale(side||s,1);c.rotate(turn+.062*(j.torsion*(side?1:s)+j.amp*k.swing));
  const facing=side||j.back;
  const width=5.4+.68*spread+.93*grip;
+ // Group the fingers in profile. A resting hand is narrower than an
+ // open palm; keep the thumb against the leading edge of the sleeve.
+ if(side&&!spread)c.scale(.90,1);
  c.beginPath();c.moveTo(-4.6,-1);c.lineTo(4.6,-1);c.bezierCurveTo(4.2,3,width+1,4,width,8);
  c.quadraticCurveTo(width*.6,12,-width+.47,9);c.quadraticCurveTo(-width-1,6,-4.6,-1);
  finish(c,wash(c,skin,-5,2,6,5,!!facing),'#6c3b24',1.25);
@@ -422,7 +453,7 @@ function palm(c,j,s,k,side){
   inkLine(c,facing?'#dfaa80':'#f0bf91',2.49,x,y0,jointX,jointY,tipX,tipY)
  }
  bead(c,0,7.2,width-.68,2.4,side?'#e0ac85':'#eebf96');
- const tx=-5.8-spread*3.8+grip*5.7,ty=7.75+grip*1.1;
+ const tx=-4.75-spread*4.88+grip*5.48,ty=7.75+grip*1.1;
  inkLine(c,'#804228',5.3,-4.3,3.2,-7,5.7,tx,ty);
  inkLine(c,'#ffd0a6',3.34,-4.3,3.2,-7,5.7,tx,ty);
  dart(c,-2,6.5,2.43,5.3,1.1,.98,'#b3694778');c.restore()
@@ -483,19 +514,23 @@ export function arm(c,j,s,k){
  const {side,girl,amp,run,back,pose:p,mounted}=j;
  const far=!!(side&&s<0),sign=side||s,grip=p?.fist||0;
  const torsoYaw=s*j.torsion;
- const shoulderX=side?(far?side*9:-side*5.27)+side*torsoYaw*2.32:
-  s*((girl?20.6:22)-abs(j.torsion)*1.05);
- const shoulderY=5.47+(side?0:torsoYaw*2.3)-(p?.recoil||0)*(s>0?2.77:-.74);
+ const drive=k.drive*amp,toward=(back?-1:1)*drive;
+ const shoulderX=side?(far?side*5.76:-side*4.22)+side*torsoYaw*4.1:
+  s*((girl?20.6:22)-abs(j.torsion)*1.05+amp*1.15);
+ const shoulderY=5.47+(side?-amp*k.recover*2.45:torsoYaw*3.18)-(p?.recoil||0)*(s>0?2.77:-.74);
  let arm=.259+.052*j.breath,fore=-.1+.11*j.rest;
  let upper=27.38,lower=24.36;
  if(side){
-  const swing=k.swing;
-  arm=mix(-.107,(run?-.91:-.6)*swing,amp);
-  fore=mix(.22,(run?1.19:.43)-(run?.93:.58)*swing,amp);
+  arm=mix(-.107,run?-.25:-.07,amp)+(run?.95:.70)*drive+.104*amp*k.recover;
+  fore=mix(.22,run?1.06:.32,amp)+(run?.98:.65)*drive-.12*amp*k.recover;
  }else{
-  const reach=(back?1:-1)*k.swing*amp;
-  arm+=.096*amp-.053*reach;fore+=.05*amp-(run?.51:.23)*reach;
-  upper-=abs(reach)*(run?7.1:3.96);lower-=max(0,reach)*(run?13.2:6.4)
+  // Foreshorten the incoming forearm to show the elbow leading the
+  // fist. The receding hand passes behind the hips and coat hem.
+  const coming=max(0,toward),going=max(0,-toward);
+  arm+=amp*.078-(run?.16:.096)*coming-.136*going;
+  fore-=amp*.047+(run?1.21:.67)*coming-.11*going-.105*amp*k.recover;
+  upper-=abs(toward)*(run?5.4:3.96);
+  lower-=coming*(run?7.9:7.3)+going*(run?7.24:3.8)
  }
  if(mounted){
   arm=side?.44:.27;fore=side?1.12:-.53
@@ -524,7 +559,9 @@ export function arm(c,j,s,k){
  const flex=sin(arm-fore);
  upperSleeve(c,j,shoulderX,shoulderY,ex,ey,dye,far,flex);
  wrist(c,j,ex,ey,x,y,dye,far,flex);
- c.save();c.translate(x,y);c.rotate(-fore*sign);
+ c.save();c.translate(x,y);
+ c.rotate(-sign*(fore+.12*amp*k.recover-(side?1:0)*amp*(run?.22:.093)));
+ if(!side&&amp){const gain=1+toward*.152;c.scale(gain,gain)}
  if(!side&&s>0&&grip)c.scale(1+.34*grip,1+.34*grip);
  palm(c,j,s,k,side);c.restore()
 }
@@ -577,13 +614,13 @@ export function expression(c,j){
  if(back)return;
  const q=pose?.emotion||0;
  const joy=act==='happy'?q:act==='greet'?q*.62:0,pain=act==='hurt'?q:0;
- const focus=act==='attack'?q:0,rest=act==='sleep'?q:0;
+ const focus=act==='attack'?q:j.amp*(j.run?.31:.098),rest=act==='sleep'?q:0;
  const [xl,xr,frontY,lipY,px,py,mx,my]=faces[name][+girl];
  const head=clamp(j.nod,-.2,.2)*.51+rest*.15;
  const faceSize=girl&&name==='cloak'?.69:girl&&name==='traveler'?.85:1;
  const rx=(side?7.45:girl?10.07:9.56)*faceSize;
  const ry=(girl?10.12:name==='strawhat'?10.15:8.72)*faceSize;
- const gaze=clamp(j.torsion*.13+j.rest*.081,-.17,.17);
+ const gaze=clamp(j.torsion*.061+j.rest*.081+side*.123*j.amp,-.17,.17);
  const eyeY=side?py:frontY;
  for(const sign of [-1,1]){
   if(side&&sign===side)continue;

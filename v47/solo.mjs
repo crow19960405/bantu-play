@@ -2,7 +2,7 @@
 // coordinates. Only the separate per-slot travel checkpoint uses editor tiles.
 const regions={W01:'bay-town',W33:'field-route',W34:'cave-ore',W09:'coast-route',W10:'coral-town',W08:'lantern-town',W03:'lantern-road',W07:'temple-town',W16:'forest-path',W14:'high-pass',W32:'capital',W23:'salt-isle',W11:'sea-lane',W28:'under-shelf'};
 export function mapFor(region){return Object.keys(regions).find(k=>regions[k]===region)||'W01'}
-export function singlePlay({game,app,canvas,ready,location,remember,rejoin,exit,story,signal}){
+export function singlePlay({game,app,canvas,ready,location,remember,atlas,rejoin,exit,story,signal}){
  const stage=game.ui.stage;
  const dialog=document.createElement('dialog');
  dialog.className='travel46 story47';dialog.setAttribute('aria-label','單人旅程');app.append(dialog);
@@ -16,7 +16,7 @@ export function singlePlay({game,app,canvas,ready,location,remember,rejoin,exit,
  };
  function present(title){
   dialog.replaceChildren();
-  add('small','伴途 · 單人遊玩  V48');add('h2',title);
+  add('small','伴途 · 單人遊玩  V49');add('h2',title);
   if(!dialog.open)dialog.showModal()
  }
  function intro(){
@@ -37,16 +37,16 @@ export function singlePlay({game,app,canvas,ready,location,remember,rejoin,exit,
  function launch(fn){
   if(game.overlay47||!ready())return;
   close();
-  app.hidden=true;app.style.display='none';stage.inert=false;
+  app.inert=true;app.classList.add('reading49');stage.classList.add('reading49');stage.inert=false;
   game.clearAllMovementInput();game.exploring45=false;game.lastTs=0;
   const restore=()=>{
    if(!game.overlay47)return;
    game.overlay47=null;stage.inert=true;game.exploring45=true;
-   game.clearAllMovementInput();app.hidden=false;app.style.display='';
+   game.clearAllMovementInput();app.inert=false;app.classList.remove('reading49');stage.classList.remove('reading49');
    rejoin();app.focus({preventScroll:true})
   };
-  game.overlay47={canvas,resume:restore,checkpoint:remember,end:()=>{restore();exit()}};
-  try{fn();game.draw()}catch(e){restore();console.error(e);present('暫時無法開啟');button('回到地圖',close)}
+  game.overlay47={canvas,atlas(){restore();atlas()},resume:restore,checkpoint:remember,end:()=>{restore();exit()}};
+  try{fn();game.draw();stage.querySelector('.ledger49 button[aria-current],.ledger49 header button')?.focus({preventScroll:true})}catch(e){restore();console.error(e);present('暫時無法開啟');button('回到地圖',close)}
  }
  async function localEvents(){
   const place=location(),key=regions[place]||({I02:'bay-town',I03:'bay-town',I04:'bay-town'})[place];
