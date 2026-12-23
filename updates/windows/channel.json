@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "product": "bantu-windows",
+  "latest": "52.0.5",
+  "patches": [
+    {
+      "source": "52.0.4",
+      "target": "52.0.5",
+      "size": 354794,
+      "sha256": "371329b043ae3e79cd82df9c41dfdeb9081e261784a54a156f900b87f37cf12d",
+      "before": "c81184ae02a1fb21924b3ce2c7fc19bcd8cc8e2f16ae60ff31da2b52aab64342",
+      "after": "caf87f0504b3de0caaf45a7d46bc6be0bcdd9c61510dbfa4d431bf0f794e789c"
+    }
+  ]
+}
