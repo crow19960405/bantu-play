@@ -1,3 +1,4 @@
+import {keepOriginal,originalRig,singleSprite,hasDesign,designedRig} from '../v45/creatures.mjs';
 import {refineView} from './creature-joints.mjs';
 import {sizeFor} from '../companions/sizes-v40.mjs';
 import {cast,timing,clamp,progress,ramp,glow} from './creature-effects.mjs';
@@ -13,6 +14,7 @@ export function actions(p,s=sizeFor(p.id)){
   if(rideable(p,s))a.push(['mount','騎乘']);
   return a
 }
+export const frameCount=seconds=>Math.min(200,Math.max(36,Math.ceil(seconds*48)));
 export function plan(p,act,rival){
   const pace=p.pace/1000, duration=({idle:3.5,walk:pace,run:pace/1.55,follow:pace*2,fly:pace,swim:pace*1.6,mount:pace,skill:p.skill.duration,attack:1.07+p.weight*.14,hurt:.8,happy:1.7,sleep:3.6,duel:p.skill.duration+(rival?.skill.duration||0)})[act];
   const events=[];
@@ -24,31 +26,38 @@ export function plan(p,act,rival){
   else if(['walk','run','mount','follow','fly','swim'].includes(act)){
     const n=act==='follow'?4:2;for(let i=0;i<n;i++)add((i+.15)*duration/n,act==='fly'||p.gait==='飛行'?'fly':act==='swim'||p.gait==='洄游'?'water':act==='mount'?'mount':'walk')
   }
-  return {duration:+duration.toFixed(4),frames:Math.max(8,Math.ceil(duration*12)),events}
+  return {duration:+duration.toFixed(4),frames:frameCount(duration),events}
 }
 export async function prepare(p,act,d,load,size=sizeFor(p.id),custom=false){
-  const dir=directions[d],v=refineView(p,globalThis.BantuRig.choose(p,dir)),version=act==='mount'&&custom?null:original(p.id,act);
+  const dir=directions[d],held=keepOriginal(p.id),v=refineView(p,globalThis.BantuRig.choose(p,dir)),version=held||custom&&act==='mount'?null:original(p.id,act);
+  const read=async path=>singleSprite(await load(path));
   const art={p,act,d,dir,size,version,v};
   if(version){
-    art.frames=await Promise.all([0,1,2].map(f=>load('/companions/poses-v'+version+'/'+p.id+'-'+d+'-'+f+'.webp')));
+    art.frames=await Promise.all([0,1,2].map(f=>read('/companions/poses-v'+version+'/'+p.id+'-'+d+'-'+f+'.webp')));
   }else{
-    art.rig=globalThis.BantuRig.layer(await load('/companions/'+v.file),v);
+    if(held){
+      const original=await originalRig(p,dir);
+      art.v=original.v;art.rig=original.R;art.retained=true
+    }else if(hasDesign(p.id)){
+      const revised=await designedRig(p,dir);
+      art.v=revised.v;art.rig=revised.R;art.redesigned=true
+    }else art.rig=globalThis.BantuRig.layer(await read('/companions/'+v.file),v);
     if(act==='mount'){
-      art.rider=await load(d%2?'/companions/rider.webp':'/companions/angles/rider-'+dir+'.webp');
+      art.rider=await read(d%2?'/companions/rider.webp':'/companions/angles/rider-'+dir+'.webp');
       const R=art.rig;
       // Estimate the top of the back locally. A median across the saddle width
       // ignores thin hairs, horns and isolated light speckles in the alpha channel.
-      let [sx,sy]=v.seat;
-      if(d===0&&v.eyes.length===2)sx=.38*sx+.62*(v.eyes[0][0]+v.eyes[1][0])/2;
+      let [sx,sy]=art.v.seat;
+      if(d===0&&art.v.eyes.length===2)sx=.38*sx+.62*(art.v.eyes[0][0]+art.v.eyes[1][0])/2;
       const data=R.original.getContext('2d').getImageData(0,0,R.W,R.H).data;
       const tops=[];
       for(let i=-5;i<=5;i++){let x=Math.round((sx+i*.012)*R.W);for(let y=0;y<R.H;y++)if(data[(y*R.W+x)*4+3]>165){tops.push(y/R.H);break}}
       tops.sort((a,b)=>a-b);let b=tops[Math.floor(tops.length/2)]??sy;
-      sy=d===0?Math.min(sy,b+.115):d===2?Math.min(sy,b+.17):clamp(b+.024,v.bounds[1]+.035,sy+.04);
+      sy=d===0?Math.min(sy,b+.115):d===2?Math.min(sy,b+.17):clamp(b+.024,art.v.bounds[1]+.035,sy+.04);
       art.anchor=[sx,sy]
     }
   }
-  if(act==='follow')art.leader=await Promise.all([1,4,2,5].map(i=>load('/character-studio/frames/player-'+d+'-'+i+'.webp')));
+  if(act==='follow')art.leader=await Promise.all([1,4,2,5].map(i=>read('/character-studio/frames/player-'+d+'-'+i+'.webp')));
   return art
 }
 function oval(c,x,y,w,h,color,a){
@@ -92,9 +101,12 @@ function body(c,a,mode,u,x,y,scale,opts={}){
   const soaring=mode==='fly',beat=theta+.32*sin(theta+.3),bank=soaring?sin(beat-.58):0;
   const coiling=['attack','skill'].includes(mode)?progress(u,0,start*.69,start*.83,start+.01):0;
   const release=mode==='skill'?progress(u,start-.024,start+.035,start+.054,start+.17):0;
-  const lift=soaring?.101+.044*bank:flight?.054+.017*sin(beat-.35):float?.052+.022*sin(theta):water?.012+.012*sin(theta):jumping?.11*4*(u*stride%1)*(1-u*stride%1):mode==='happy'?.055*abs(sin(theta)):move?(fast?.034:heavy?.008:.014)*sin(theta)**2:0;
+  // Smooth support and recovery phases. The body peaks after foot contact,
+  // while ears and tail follow a little later, especially for heavier builds.
+  const foot=sin(theta-.23),rise=foot*foot;
+  const lift=soaring?.101+.044*bank:flight?.054+.017*sin(beat-.35):float?.052+.022*sin(theta):water?.012+.012*sin(theta):jumping?.11*(1-cos(theta))*.5:mode==='happy'?.055*rise:move?(fast?.034:heavy?.008:.014)*rise:0;
   const lean=(move?(water?.044:fast?.025:.011)*sin(theta):0)+dx*(thrust*.073-wind*.12-coiling*.065+bank*.059)+soaring*.015*cos(beat)+(mode==='happy'?.033*sin(theta*2):0);
-  const px=x+(water||float?cos(theta)*scale*.018:0)+dx*(.026*bank-wind*.08)*scale,py=y-(lift+.035*thrust+.03*wind)*scale-dy*wind*scale*.05;
+  const px=x+(water||float?cos(theta)*scale*.018:move&&!flight?sin(theta-.35)*scale*(d%2?.003:.011):0)+dx*(.026*bank-wind*.08)*scale,py=y-(lift+.035*thrust+.03*wind)*scale-dy*wind*scale*.05;
   if(soaring&&opts.fx!==false){
     for(let i=0;i<6;i++){
       const side=i%2?1:-1,t=(u+i*.173)%1,lateral=side*(.19+.028*i),trail=(t-.46)*scale;
@@ -106,25 +118,28 @@ function body(c,a,mode,u,x,y,scale,opts={}){
   if(!opts.transparent)oval(c,x,y,scale*(.20-lift*.28),scale*.037,'#283722',.28-lift*.8);
   c.save();c.translate(px,py);c.rotate(lean);
   c.scale(1+.036*coiling-.016*release,1-.075*coiling+.029*release);
-  if(frames){let index=[0,1,2,1][Math.floor((u*stride%1)*4)];c.drawImage(frames[index],-scale/2,-scale*.891,scale,scale);c.restore();return}
+  if(frames){const index=[0,1,2,1][Math.floor(((u*stride+.125)%1)*4)];c.drawImage(frames[index],-scale/2,-scale*.891,scale,scale);c.restore();return}
   const breath=1+(mode==='sleep'?.024:move?.004:.01)*sin(theta);
   c.scale(scale/R.W*(v.flip?-1:1),scale/R.H*breath);c.translate(-R.W/2,-R.H*v.bounds[3]);
   const limb=(part,index)=>{
     let {kind,px,py,l,t,img,phase}=part,side=px<R.W*.5?-1:1,angle=0,translate=0;
     const a=theta+phase+(p.anatomy.arthropod?index*.37:0);
     if(kind==='leg'&&move&&!hover){
-      const reach=fast?.38:heavy?.17:.25,off=jumping?.45*sin(theta):sin(a);
+      const bend=max(0,cos(a)),swing=bend*bend*(3-2*bend);
+      const reach=fast?.34:heavy?.16:.21,off=jumping?.45*sin(theta):sin(a+.11*sin(a*2));
       angle=off*reach*(d%2?1:.43)*(v.flip?-1:1);
-      translate=-max(0,cos(a))*(fast?.044:.029)*R.H;
+      translate=-swing*(fast?.043:.028)*R.H;
+      // Keep a load-bearing foot close to the floor instead of lifting both.
+      if(!jumping)translate+=(1-swing)*lift*R.H*.58;
     }else if(kind==='leg'&&soaring){
       angle=(d%2?.27:side*.14)+.07*bank;translate=-R.H*(.031+.013*bank)
     }else if(kind==='wing'){
       angle=side*(soaring?.31*sin(beat-.15)+.049*sin(beat*2):flight?.078*sin(beat-.13):(.043+.04*thrust)*sin(theta));
       angle+=side*(release*.13-coiling*.06);
     }else if(kind==='fin')angle=side*sin(theta-.54)*(water?.24:.1);
-    else if(kind==='ear')angle=(mode==='sleep'?.11:.046*sin(theta*2+side*.4)+.08*thrust)*side;
+    else if(kind==='ear')angle=(mode==='sleep'?.11:.037*sin(theta*2+side*.24-.55)+.026*sin(theta-.4)+.08*thrust)*side;
     else if(kind==='tail')angle=sin(theta-.78)*(mode==='happy'?.31:water?.24:fast?.19:.13);
-    c.save();c.translate(px,py+translate);c.rotate(angle);c.drawImage(img,l-px,t-py);c.restore()
+    c.save();c.translate(px,py+translate*(part.lift??1));c.rotate(angle*(part.gain??1));c.drawImage(img,l-px,t-py);c.restore()
   };
   if(a.rider)renderRider(c,a,{theta,lean},opts.offset||[0,0],false,false);
   R.parts.forEach((part,i)=>{if(['tail','wing','fin'].includes(part.kind))limb(part,i)});
@@ -177,7 +192,7 @@ export function render(c,art,u,opts={}){
   else if(act==='follow'){
     const back=dy<0, leader=art.leader[Math.floor(u*8)%4];
     const size=clamp(art.size.height/1.70*155,53,166),distance=clamp(86+art.size.followDistance*5,92,126);
-    const human=()=>{const x=256+dx*distance,y=281+dy*84,h=158,w=h*leader.width/leader.height;if(!opts.transparent)oval(c,x,y,24,6,'#263929',.26);c.drawImage(leader,x-w*.5,y-h,w,h)};
+    const human=()=>{const x=256+dx*distance+dy*sin(u*TAU*2)*1.5,y=281+dy*84-3.2*sin(u*TAU*2-.16)**2,h=158,w=h*leader.width/leader.height;if(!opts.transparent)oval(c,x,y,24,6,'#263929',.26);c.drawImage(leader,x-w*.5,y-h,w,h)};
     const friend=()=>body(c,art,act,u,256-dx*distance,281-dy*84,size,opts);
     if(back){human();friend()}else{friend();human()}
   }else{

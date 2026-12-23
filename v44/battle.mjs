@@ -1,3 +1,4 @@
+import * as C45 from '../v45/creatures.mjs';
 import './assets.mjs';
 // Trial combat presentation. All inputs are read from the existing game.
 // No new animation loop, timers, save access, network actions or battle rules.
@@ -7,6 +8,7 @@ const mix = (a,b,t)=>a+(b-a)*t;
 const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
 const font='Cubic11, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif';
 const drawings=new Map(),stageFrames=new WeakMap();
+C45.onArtChange(ids=>{for(const key of drawings.keys())if(ids.has(key.slice(0,3)))drawings.delete(key)});
 let moduleSet;
 function motions(){
  return moduleSet??=Promise.all([import('../world-studio/creature-motion.mjs'),import('../world-studio/creature-effects.mjs'),import('../companions/advanced-profiles.js'),import('../companions/rig.js')]).then(([motion,fx])=>({motion,fx,profiles:new Map(globalThis.BantuAdvanced.map(a=>[a.id,a]))}))

@@ -1,0 +1,60 @@
+/* The collection and the player's encounter log share the original handbook. */
+#stage [data-bantu-face]{object-fit:contain}
+#stage .dexstatus[hidden]{display:none!important}
+#stage .dextools{grid-template-columns:minmax(0,1fr) minmax(90px,30%);gap:6px}
+#stage .dextools :is(input,select){min-width:0;max-width:100%;width:100%;box-sizing:border-box}
+#stage .tabs45{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#stage .tabs45 button{width:auto;min-width:0;min-height:34px;padding:4px 12px;font-size:14px;text-align:center}
+#stage .tabs45 button[aria-pressed="true"]{background:linear-gradient(#42765d,#295341);color:#fff9dc;border-color:#244635;text-shadow:0 1px #173022}
+#stage .tabs45 small{font-size:12px;color:#624623;font-weight:400}
+#stage .dexgrid{grid-template-columns:repeat(3,minmax(0,1fr));padding:3px;box-sizing:border-box;scroll-padding:4px}
+#stage .dexgrid .dexcell{min-width:0;gap:2px;border:1px solid #c9ac72}
+#stage .dexgrid .dexcell.on{outline:2px solid #42745b;outline-offset:-2px;background:linear-gradient(#fff9e5,#e6edd0)}
+#stage .dexgrid .dexcell .dexart{height:clamp(44px,9vh,78px);width:100%;max-width:84px;min-height:40px}
+#stage .dexgrid .dexcell span{font-size:13px;line-height:1.2;white-space:normal}
+#stage .dexgrid .dexcell small{font-size:11px;color:#706043}
+#stage .plate45{box-sizing:border-box;text-align:center;color:#4d3820;padding:10px 12px 14px;
+  background:linear-gradient(#fffaeb,#f7eac7);border:1px solid #bf9f63;box-shadow:inset 0 0 0 3px #fff7df}
+#stage .plate45 header{display:flex;align-items:center;justify-content:space-between;color:#735229;font-size:12px}
+#stage .plate45 header span:first-child{font-weight:bold;letter-spacing:.04em}
+#stage .portrait45{isolation:isolate;position:relative;margin:2px auto;width:100%;height:clamp(112px,29vh,322px);
+  background:radial-gradient(ellipse at 50% 80%,#dddda8a8 5%,#ecdfaf4d 40%,transparent 65%)}
+#stage .portrait45:before{content:"";position:absolute;inset:auto 15% 1%;height:12%;border-radius:50%;
+  background:radial-gradient(ellipse,#795d3860,transparent 65%);z-index:-1}
+#stage .portrait45 img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 3px #5536162e)}
+#stage .plate45 h3{font-size:19px;margin:4px auto}
+#stage .chips45{display:flex;justify-content:center;gap:4px;flex-wrap:wrap}
+#stage .chips45 span{background:#ede3c4;border-radius:20px;color:#5b421e;font-size:12px;padding:2px 9px}
+#stage .chips45 span:first-child{background:#375e4d;color:#fff8e4}
+#stage .plate45 .path45{font-size:13px;margin:10px auto 4px;line-height:1.6}
+#stage .path45 b{color:#26583d}
+#stage .path45 i{font-size:16px;color:#aa7a3d;font-style:normal}
+#stage .plate45 .desc45{font-size:13px;line-height:1.65;text-align:left;margin:8px 0;border-top:1px solid #dfca9f;padding-top:8px}
+#stage .plate45 a{display:inline-block;color:#2f533e;font-size:14px;text-decoration:underline;text-underline-offset:4px;padding:9px 12px}
+#stage .plate45 a:focus-visible{outline:2px solid #315641}
+#stage .dexlayout.dexnarrow.detail{grid-template-rows:auto minmax(0,1fr)}
+@media(max-width:580px),(max-height:510px){
+  #stage .tabs45{gap:4px}
+  #stage .tabs45 button{min-height:30px;font-size:13px;padding:4px 7px}
+  #stage .tabs45 small{font-size:11px}
+  #stage .dextools{gap:4px}
+  #stage .dextools :is(input,select){min-height:32px;font-size:13px}
+  #stage .dextools .dexstatus{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+  #stage .dextools .dexstatus button{font-size:12px;min-height:30px}
+  #stage .dexgrid .dexcell span{font-size:12px}
+  #stage .portrait45{height:clamp(84px,31vh,260px)}
+}
+@media(max-height:450px){
+  #stage .dextools{grid-template-columns:minmax(0,1fr) minmax(110px,31%) minmax(90px,20%)}
+  #stage .dextools .tabs45{grid-column:auto}
+  #stage .tabs45 small{display:none}
+  #stage .dextools .dexstatus{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+#stage .portrait45 canvas{width:100%;height:100%;object-fit:contain}
+#stage .portrait45 [hidden],#stage .preview45[hidden]{display:none!important}
+#stage .preview45{display:grid;grid-template-columns:minmax(0,1fr) 52px 56px;gap:4px;align-items:stretch}
+#stage .preview45 :is(select,button){color:#453119;background:#fffbee;width:100%;min-width:0;min-height:33px;padding:3px;font:inherit;border-radius:7px;border:1px solid #b29462}
+#stage .preview45 button{cursor:pointer;color:#fffbee;background:#355d49;text-align:center}
+#stage .preview45 button:disabled{opacity:.5}
+#stage .angle45{display:block;color:#735029;margin-top:4px}
+#stage .angle45:empty{display:none}

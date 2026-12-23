@@ -1,0 +1,74 @@
+/* Keep the portrait over the world and the choices on a separate text panel. */
+dialog.v45-resident[open]{
+ position:fixed;inset:0;box-sizing:border-box;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;
+ margin:0;padding:0;border:0;background:transparent;color:#fff8e5;
+ line-height:1.65;font:inherit;overflow:hidden;box-shadow:none;text-align:left;
+ display:flex;align-items:flex-end;justify-content:center;
+}
+dialog.v45-resident::backdrop{background:linear-gradient(to bottom,#1a312318 10%,#20271540 82%,#21201790)}
+.v45-resident .res45-frame{
+ --art:min(34vw,51dvh,395px);position:relative;width:min(98%,1100px);
+ margin:0 max(12px,env(safe-area-inset-right)) max(15px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+}
+.v45-resident .res45-frame [hidden]{display:none!important}
+.v45-resident .res45-frame figure{
+ position:absolute;z-index:0;right:1%;bottom:0;pointer-events:none;
+ margin:0;height:var(--art);width:var(--art);filter:drop-shadow(2px 5px 5px #21140960);
+}
+.v45-resident .res45-frame :is(img,canvas){
+ display:block;width:100%;height:100%;object-position:bottom center;object-fit:contain;
+ pointer-events:none;image-rendering:auto;
+}
+.v45-resident .res45-frame article{
+ position:relative;isolation:isolate;max-height:87vh;max-height:87dvh;overflow:auto;
+ box-sizing:border-box;width:100%;border:2px solid #f6d990;border-radius:17px;
+ padding:17px calc(var(--art)*.9) 18px clamp(14px,3vw,34px);
+ background:linear-gradient(90deg,#2b261bee 30%,#2a271ce6 65%,#31261b80);
+ box-shadow:0 4px 23px #1c120c57,inset 0 0 0 3px #412e216e;
+ color:#fff7dc;line-height:1.56;
+}
+.v45-resident .res45-frame header{
+ display:flex;position:static;width:auto;height:auto;align-items:center;justify-content:flex-start;
+ padding:0;gap:12px;flex-flow:row wrap;background:none;box-shadow:none;border:0;
+}
+.v45-resident .res45-frame strong{
+ border:1px solid #efcb72;background:linear-gradient(#fff9e4,#ead7ad);
+ box-shadow:0 1px 3px #20150999,inset 0 0 0 2px #fffaeb;
+ padding:.15em .92em;border-radius:1em;color:#4b3620;font-size:clamp(15px,1.6vw,18px);
+}
+.v45-resident .res45-frame small{font-size:13px;letter-spacing:.04em;color:#e3cfa7}
+.v45-resident .res45-frame p{
+ font-size:clamp(16px,1.7vw,19px);font-weight:500;
+ margin:.65em 0 .8em;min-height:3.1em;letter-spacing:.03em;white-space:normal;
+ color:#fff8e8;text-shadow:1px 1px 2px #241509;
+}
+.v45-resident .res45-frame nav{
+ margin:0;position:static;display:flex;flex-flow:row wrap;gap:8px;width:100%;
+ background:none;height:auto;border:none;padding:0;box-shadow:none;
+}
+.v45-resident .res45-frame :is(a,button){
+ display:grid;place-items:center;flex:1 1 auto;padding:6px 11px;
+ color:#433422;border-radius:9px;background:linear-gradient(#fff9e5,#f4deb7);
+ border:1px solid #cda269;box-shadow:0 2px 0 #634225,inset 0 0 0 2px #fff4d5a0;
+ font:inherit;font-size:clamp(14px,1.5vw,16px);min-height:44px;
+ cursor:pointer;touch-action:manipulation;min-width:min-content;
+ text-decoration:none;white-space:nowrap;line-height:1.25;
+}
+.v45-resident .res45-frame button.res45-primary{
+ background:linear-gradient(#49775e,#275446);color:#fff5d9;box-shadow:0 2px 0 #141f18,inset 0 0 0 2px #fff4d532;
+}
+.v45-resident .res45-frame :is(a,button):hover{filter:brightness(1.09)}
+.v45-resident .res45-frame :is(a,button):focus-visible{outline:3px solid #e8ba4c;outline-offset:2px}
+@media (max-width:720px) and (orientation:portrait){
+ .v45-resident .res45-frame{--art:min(67vw,42dvh,310px)}
+ .v45-resident .res45-frame figure{bottom:calc(100% - 16px);right:-1%}
+ .v45-resident .res45-frame article{max-height:64dvh;padding:14px;background:#28251af2}
+ .v45-resident .res45-frame nav{display:grid;grid-template-columns:1fr 1fr}
+ .v45-resident .res45-frame nav>*:last-child:nth-child(odd),.v45-resident .res45-frame nav>.res45-primary{grid-column:1/-1}
+}
+@media (max-height:475px) and (orientation:landscape){
+ .v45-resident .res45-frame{--art:min(27vw,67dvh);margin-bottom:max(6px,env(safe-area-inset-bottom))}
+ .v45-resident .res45-frame article{max-height:93dvh;padding:9px calc(var(--art)*.94) 9px 12px}
+ .v45-resident .res45-frame p{font-size:15px;min-height:0;margin:.35em 0}
+ .v45-resident .res45-frame :is(a,button){padding:6px 8px;min-height:38px}
+}

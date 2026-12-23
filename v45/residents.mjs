@@ -1,0 +1,530 @@
+// NPC data, props and four-way art adapted directly from the management centre.
+import {routineFrame,routineProp,routineDuration} from './routines.mjs';
+import {media} from './data.mjs';
+import {cleanSprite} from './edge.mjs';
+import {heightStep,altitude,HEIGHT_DIRS as DIRS} from './runtime.mjs';
+import {portraitURL,cast,npcPose,timeLabel} from '../v44/npc.mjs';
+const key=(p,w)=>p.y*w+p.x;
+// Source of NPC routine decisions for map logic and the action inspector.
+// Existing authored routes remain authoritative. Geometry is never edited here.
+export const npcActions=[
+ ['idle','待機與呼吸'],['walk','行走'],['run','奔跑'],['work','職業動作'],['greet','招呼'],['talk','交談'],['focus','專注'],['happy','開心'],['surprise','驚訝'],['sad','失落'],['hurt','受擊'],['eat','用餐'],['rest','喝茶小憩'],['sleep','睡眠']
+];
+const cycles={idle:4,walk:1,run:2/3,work:2,greet:2,talk:2,focus:2,happy:1.5,surprise:1.5,sad:3,hurt:1,eat:3,rest:4,sleep:4};
+export const npcDuration=action=>cycles[action]??2;
+export const directions=['南','西','北','東'];
+// Ids belong to the map catalog. A profession's activity, anchored prop and lines
+// belong together. In particular, the furnace and the repoussé artist differ.
+const rows=[
+ [96,'曦原村民','晾曬織品','沿著花樣繡線','摺好待洗的布巾','繡繃與衣料','這塊布繡的是晨露鎮第一朵春花。','穿針時別急，針腳齊了，花瓣才圓。','沿溪走到木橋，就看得到一排曬布架。'],
+ [97,'曦原鐵匠','生火暖爐','鍛打鐵胚','淬火收錘','砧座與鐵胚','叮、叮！你也聽得出來哪塊鐵胚最紮實嗎？','要等鐵胚燒得像朝霞，再落錘。','礦洞裡潮氣重，出發前記得檢查燈芯。'],
+ [98,'雜貨商','陳列生鮮','挑揀蔬果','清點餘貨','蔬果籃','這籃蘋果是今早從青丘坡送來的。','果皮碰傷的先挑起來，晚上熬成果醬。','廣場旁有長椅，找個蔭涼處歇腳吧。'],
+ [99,'育幼師','換上潔淨被單','輕搖育幼籃','安撫幼伴','育幼籃','小聲點，牠剛剛才睡著呢。','牠的耳朵動了，聽見熟悉的聲音了。','帶著萌伴走走，牠也會漸漸認得回家的路。'],
+ [100,'蒼瀾船員','檢查纜索','挽繩繫纜','收帆入港','繫纜樁','海風轉了，今晚港裡一定很熱鬧。','繩圈繞好，還要留一段活頭，潮水才拉不斷。','碼頭邊的石階溼滑，別跑太快。'],
+ [101,'凜峰牧人','打開牧欄','照料小羊','清點羊群','牧場小羊','這隻小羊認得我的腳步，聽見就搖鈴。','梳毛要順著長勢，遇見結就慢慢理。','高原午後有霧，先記好沿路的旗子。'],
+ [102,'燼岩爐工','整理爐灰','添炭控火','封爐保溫','銅製炭爐','看這團火，最亮的地方就在風口旁。','火星飛得太高，就得把風門關小些。','從爐邊往外走，先等眼睛適應暮色。'],
+ [103,'王都學士','翻查藏書','研讀古籍','歸還卷冊','古籍與書架','同一條河，在三幅古地圖上有三個名字。','先比對山峰和河口，才能知道古人畫的是哪裡。','想找更細的路線，可以到冒險者公會問問。'],
+ [124,'曦原農夫','巡視水渠','分揀穀粒','束麥入倉','麥穗與穀盤','稻穗愈沉，頭就垂得愈低。','風一吹，輕的穀殼就從盤邊飛走了。','田埂比水渠窄，一次讓一位旅人走。'],
+ [125,'曦原照護員','準備早膳','調拌穀粥','清洗餐具','穀粥與木匙','這碗粥要再放一會兒，不能燙著小傢伙。','把粥搗細，餵一小口，等牠慢慢嚥下。','幼伴怕生，讓牠先聞聞你的手。'],
+ [126,'蒼瀾漁夫','查看潮線','修補漁網','晾網分筐','補網架','有時撈起的全是海藻，還得慢慢解開。','先用細線繞住破口，再補一個方結。','潮水退時，淺灘邊最容易看到小生物。'],
+ [127,'蒼瀾花商','剪去枯葉','照料花苗','收攏花束','海岸花箱','春天的風把海藍色花粉都送到這兒來了。','要澆在根旁，花瓣才不會被水壓傷。','早上經過花市，能聞到一點檸檬香。'],
+ [128,'凜峰嚮導','檢查登山繩','校正石堆路標','記錄風向','石堆與風旗','石堆上的小旗子指著避風的山口。','旗子受潮就會纏住，我得重新綁好。','遇見濃霧，回到剛才看得清楚的岔路口。'],
+ [129,'凜峰藥草師','揀選葉片','研磨藥草','分裝香草','石臼與藥草','閉上眼睛，你聞得出哪一片是薄荷嗎？','先把葉脈挑出來，再慢慢磨成細末。','山坡上的植物長得慢，要留幾株給明年。'],
+ [130,'燼岩細工師','整理銅片','敲花鑲嵌','擦亮銅環','金工桌','這枚小銅環上的花紋，來自熔岩冷卻的裂線。','每一下只敲一點點，才不會讓銅片變形。','集市鐘響之後，常有旅人拿著舊飾品來修。'],
+ [131,'燼岩石匠','選看石紋','雕刻石花','清掃石屑','雕花石座','石頭裡本來就有花，我只是把多餘的地方削掉。','順著紋路一層一層來，花瓣就不會缺角。','石門上的刻痕，記著每年雨水漲到哪裡。'],
+ [132,'東瀾商旅','核對貨單','秤量貨品','封箱結帳','商用天平','船一入港，地上全是搬貨的腳印。','指針回到正中間，兩邊的分量才一樣。','出遠門前，先看看港口的公告。'],
+ [133,'霧環探險者','查看羅盤','繪製島嶼地圖','標記營地','島圖與羅盤','霧裡的海岸線，每次看都像是新的地方。','先畫看得見的礁岩，退潮後再補上小徑。','繫在石頭上的布條能幫你找到回程的路。'],
+ [134,'王畿學士','整理訪錄','謄寫卷軸','收筆封卷','筆墨與卷軸','昨天記下的名字，今天都成了旅途故事。','紙墨還沒乾，先把下一張紙壓平。','廣場的告示每天都有新消息。'],
+ [135,'王畿守衛','早班巡查','檢視崗哨','點燈交班','守望燈','日安，沿著大路走就能到達廣場。','我在檢查燈油，天黑後行人才看得清台階。','夜裡若是迷了路，往亮著燈的哨所走。'],
+ [183,'冒險者公會接待員','更新委託板','接待與登記','整理委託簿','櫃檯與登記簿','歡迎回來，今天的旅程順利嗎？','把委託記在簿子上，才能和歸來的旅人一一核對。','準備出發時，先去情報室看看新的地圖吧。']
+];
+export const professions=rows.map(([id,name,dawn,work,dusk,prop,welcome,method,tip])=>Object.freeze({id,name,dawn,work,dusk,prop,welcome,method,tip}));
+const byID=new Map(professions.map(p=>[p.id,p]));
+export function profileFor(id){return byID.get(+id)??professions[0]}
+export const hours={dawn:6,day:10,dusk:18,night:22};
+const closedFor=action=>['lock','bed','sleep','wake'].includes(action);
+const normalize=h=>typeof h==='string'&&Object.hasOwn(hours,h)?hours[h]:Number.isFinite(+h)?((+h%24)+24)%24:10;
+export function scheduleFor(id){
+ const p=profileFor(id);
+ if(p.id===135)return [[0,5,'work','夜班巡查'],[5,7+40/60,'greet',p.dawn],[7+40/60,7+50/60,'lock','關門上閂'],[7+50/60,8,'bed','上床就寢'],[8,9+50/60,'sleep','交班補眠'],[9+50/60,10,'wake','起床開門'],[10,12,'work',p.work],[12,13,'eat','輪班午餐'],[13,17,'rest','值勤間休息'],[17,20,'work',p.dusk],[20,24,'work','夜班巡查']];
+ return [[0,4+50/60,'sleep','夜間休息'],[4+50/60,5,'wake','起床開門'],[5,8,'work',p.dawn],[8,12,'work',p.work],[12,13,'eat','享用午餐'],[13,16,'work',p.work],[16,17,'rest','午後茶歇'],[17,19,'work',p.dusk],[19,20+40/60,'eat','晚餐與閒談'],[20+40/60,20+50/60,'lock','關門上閂'],[20+50/60,21,'bed','上床就寢'],[21,24,'sleep','夜間休息']];
+}
+export function lifeFor(id,hour='day'){
+ const p=profileFor(id),h=(normalize(hour)+1e-9)%24,[start,end,action,activity]=scheduleFor(p.id).find(([a,b])=>a<=h&&h<b);
+ const phase=h<5||h>=21?'night':h<8?'dawn':h>=17?'dusk':'day';
+ const text=closedFor(action)?'正在休息，等醒來再打招呼吧。': action==='rest'?'忙了一陣子，坐下喝杯茶吧。': action==='eat'?'剛好是用餐時間，你也吃點東西吧！':p.id===135&&phase==='night'?'夜深了。跟著燈火走，前面就是崗哨。':phase==='dawn'?'早安！'+p.welcome:phase==='dusk'?'傍晚好，我正要'+p.dusk+'。':p.welcome;
+ return {id:p.id,phase,hour:h,start,end,action,activity,closed:closedFor(action),opens:p.id===135?10:5,progress:(h-start)/(end-start),dialogue:text,emotion:action==='work'?'focus':action==='eat'?'happy':'calm',active:action==='work'||action==='greet',prop:action==='work'?p.prop:action==='eat'?'野餐提籃':action==='sleep'?'毛毯與睡墊':'茶杯'};
+}
+
+/* NPC life renderer. Regions are authored in a 256px orthographic registration
+ * space. Dedicated walks stay with the original art. Props use isolated WebP
+ * silhouettes and load only for the current occupation. No game-state writes. */
+const paintRig=(()=>{
+'use strict';
+const ids=[96,97,98,99,100,101,102,103,124,125,126,127,128,129,130,131,132,133,134,135,183],dedicated=new Set([97,99,183]);
+const cycles={idle:4,walk:1,run:2/3,work:2,greet:2,talk:2,focus:2,happy:1.5,surprise:1.5,sad:3,hurt:1,eat:3,rest:4,sleep:4};
+const face={96:[122,141,47],97:[125,139,30],98:[118,137,42],99:[123,143,50],100:[122,138,45],101:[121,137,31],102:[117,134,45],103:[125,138,34],124:[115,134,46],125:[126,144,39],126:[125,140,28],127:[120,138,46],128:[126,143,32],129:[123,141,38],130:[117,136,49],131:[123,137,29],132:[122,139,44],133:[125,142,38],134:[127,143,34],135:[131,149,45],183:[113,141,56]};
+const TAU=2*Math.PI, cache=new WeakMap(),props=new Map(),waits=new Map(),duration=a=>cycles[a]||2;
+const propFor=(action,id)=>action==='work'?id:action==='eat'?'meal':action==='rest'?'tea':action==='sleep'?'bed':null;
+const propURL=id=>'npc/props/'+id+'.webp';
+function ensureProp(key){
+ if(!key||props.has(key)||typeof Image==='undefined')return Promise.resolve(props.get(key));
+ if(!waits.has(key))waits.set(key,fetchArt(propURL(key)).then(im=>{if(im)props.set(key,im);else waits.delete(key);return im}));
+ return waits.get(key);
+}
+function canvas(){const c=document.createElement('canvas');c.width=c.height=256;return c}
+function layer(im){
+ if(cache.has(im))return cache.get(im);
+ const base=canvas(),w=256*im.width/im.height,ctx=base.getContext('2d');
+ ctx.drawImage(im,(256-w)*.5,0,w,256);
+ const bytes=ctx.getImageData(0,0,256,256).data;
+ let l=256,r=0,t=256,b=0;
+ for(let y=0;y<256;y++)for(let p=0;p<256;p++)if(bytes[4*(256*y+p)+3]>115){l=Math.min(l,p);r=Math.max(r,p);t=Math.min(t,y);b=Math.max(b,y)}
+ if(b<t)return null;
+ const a={base,l,r,t,b,hip:Math.round(b-(b-t)*.205),mid:128,frames:new Map()};
+ cache.set(im,a);return a;
+}
+function dot(c,x,y,r,color){c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=color;c.fill()}
+function stroke(c,x,y,u,v,w,color){c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.lineWidth=w;c.lineCap='round';c.strokeStyle=color;c.stroke()}
+function star(c,x,y,r,col){c.beginPath();c.moveTo(x,y-r);c.lineTo(x+r*.24,y-r*.22);c.lineTo(x+r,y);c.lineTo(x+r*.24,y+r*.2);c.lineTo(x,y+r);c.lineTo(x-r*.25,y+r*.22);c.lineTo(x-r,y);c.lineTo(x-r*.25,y-r*.21);c.closePath();c.fillStyle=col;c.fill()}
+const clamp=v=>Math.min(1,Math.max(0,v));
+const smooth=v=>{const a=clamp(v);return a*a*(3-2*a)};
+function pose(action,id,u,d){
+ const q=u*TAU,w=Math.sin(q),cos=Math.cos(q),side=d===1?-1:d===3?1:0;
+ const strike=[97,130,131].includes(id),care=[99,101,125].includes(id),gather=[96,98,124,126,127].includes(id),read=[103,132,133,134,183].includes(id);
+ const impact=smooth((u-.32)/.17)*(1-smooth((u-.51)/.42)),pulse=Math.sin(Math.PI*u)**2;
+ let bend=0,nod=.009*w,bob=.65*(1-cos),tilt=0,squash=0,expression='neutral',motion=false;
+ switch(action){
+ case 'walk':case 'run':motion=true;bob=(action==='run'?5:3)*w*w;tilt=side*(action==='run'?.06:.023)+w*.014;nod=-.018*w;break;
+ case 'work':{
+  if(strike){bend=impact;tilt=(side||1)*(.13*bend-.018*pulse);nod=.06*bend;bob=1.8*(1-cos);squash=.043*bend}
+  else if(care){tilt=.033*w;nod=.045*Math.sin(q-.4);squash=.018*pulse}
+  else if(gather){bend=Math.sin(q)**2;tilt=(side||-1)*.054*bend;nod=-.048*bend;squash=.027*bend}
+  else if(read){tilt=(side||1)*.021*pulse;nod=.053*w;squash=.013*pulse}
+  else {tilt=(side||1)*.038*w;nod=.031*cos;squash=.016*pulse}
+  break}
+ case 'greet':tilt=(side||1)*.065*pulse;nod=.095*pulse;squash=.053*pulse;expression='smile';break;
+ case 'talk':nod=.033*Math.sin(2*q);tilt=.012*w;bob=1.1*(1-Math.cos(2*q));expression='speak';break;
+ case 'focus':nod=(side||1)*.08*pulse;squash=.024*pulse;tilt=(side||1)*.029*pulse;break;
+ case 'happy':tilt=.028*w;bob=6*Math.pow(Math.sin(q),4);nod=-.03*w;expression='smile';break;
+ case 'surprise':bob=6*Math.exp(-(((u-.28)*8)**2));tilt=-(side||1)*.063*pulse;nod=-.08*pulse;expression='gasp';break;
+ case 'hurt':case 'attack':case 'skill':tilt=-(side||1)*.078*Math.sin(q)*pulse;squash=.05*pulse;bob=2*pulse;expression='squint';break;
+ case 'sad':nod=.065+.036*w;squash=.035+.018*pulse;expression='quiet';break;
+ case 'sleep':tilt=.04+.012*w;squash=.14+.019*pulse;nod=.14+.02*w;expression='closed';break;
+ case 'eat':nod=-.05*Math.sin(2*q);squash=.026*Math.sin(q)**2;expression='speak';break;
+ case 'rest':nod=.065*pulse;squash=.045+.018*pulse;expression='quiet';break;
+ }
+ return {bend,nod,bob,tilt,squash,expression,motion,side,impact,pulse,q,w,cos};
+}
+function faceMotion(c,id,d,action,u,p){
+ if(d!==0)return;
+ const [l,r,y]=face[id]||face[96],mid=(l+r)/2,wide=(r-l)/2;
+ const closed=p.expression==='closed'||p.expression==='squint'&&p.pulse>.45||p.expression==='quiet'&&u>.3&&u<.7||action==='idle'&&u>.46&&u<.52;
+ if(closed&&![98,103,134].includes(id)){
+  const rw=Math.max(3.2,wide*.46),skin=[97,101,102,126,130,131].includes(id)?'#e7a66f':'#f7c89f';
+  for(const x of [l,r]){c.fillStyle=skin;c.beginPath();c.ellipse(x,y,rw,rw*1.14,0,0,TAU);c.fill();c.beginPath();c.moveTo(x-rw*.8,y);c.quadraticCurveTo(x,y+rw*.67,x+rw*.8,y-.12);c.lineWidth=1.4;c.strokeStyle='#653e30';c.stroke()}
+ }
+ if(['speak','gasp'].includes(p.expression)&&![97,126,131].includes(id)){
+  const open=p.expression==='gasp'?p.pulse:Math.sin(p.q*3)**2;
+  if(open>.15){const z=wide*(id===183?1.05:1.17);c.beginPath();c.ellipse(mid,y+z,Math.max(2,wide*.33),.7+open*2,0,0,TAU);c.fillStyle='#934834';c.fill()}
+ }
+}
+function drawBody(c,a,id,d,action,u,p){
+ const hip=a.hip,mid=a.mid,neck=(face[id]?.[2]||44)+24;
+ c.save();
+ if(p.motion){
+  for(let leg=0;leg<2;leg++){
+   const l=leg?mid:0,r=leg?256:mid,px=mid+(leg?13:-13);
+   const phase=leg?-p.w:p.w,lift=Math.max(0,(leg?-1:1)*p.cos)*(action==='run'?8:4);
+   const dx=p.side?phase*(action==='run'?7:4):phase*1.7;
+   c.save();c.translate(px+dx,hip-p.bob);c.rotate(-phase*(p.side||.3)*(action==='run'?.23:.13));c.scale(1,1-lift/Math.max(20,a.b-hip));c.drawImage(a.base,l,hip-3,r-l,259-hip,l-px,-3,r-l,259-hip);c.restore();
+  }
+ }else c.drawImage(a.base,0,hip-3,256,259-hip,0,hip-3,256,259-hip);
+ c.translate(mid,hip-p.bob);c.rotate(p.tilt);c.scale(1,1-p.squash);c.translate(-mid,-hip);
+ c.drawImage(a.base,0,neck-3,256,hip-neck+7,0,neck-3,256,hip-neck+7);
+ c.save();c.translate(mid,neck);c.rotate(p.nod);c.translate(-mid,-neck);c.drawImage(a.base,0,0,256,neck+2,0,0,256,neck+2);faceMotion(c,id,d,action,u,p);c.restore();c.restore();
+}
+function cues(c,act,dir,p,u){
+ const x=dir===1?58:192,y=44-6*p.pulse,r=6+3*p.pulse;c.save();c.globalAlpha=Math.min(1,p.pulse*3);
+ if(act==='happy'||act==='greet'){star(c,x,y,r,'#b77828');star(c,x,y,r*.77,'#fff4b2');star(c,x-10,y-10,r*.45,'#fff6cf')}
+ if(act==='surprise'){stroke(c,x,y-9,x,y+4,6,'#6e4529');stroke(c,x,y-9,x,y+4,3,'#ffcb55');dot(c,x,y+11,3,'#734126')}
+ if(act==='sad'||act==='hurt')for(let i=-1;i<2;i++)stroke(c,x+i*5,y+i*3,x+i*5-2,y+i*3+10,2.4,'#597692');
+ if(act==='talk'){for(let i=-1;i<2;i++)dot(c,x+i*8,y-Math.sin(p.q*2+i)*2,2.8,'#f8ebac')}
+ if(act==='sleep'){const z=1+u*.2;c.translate(x,y);c.rotate(-.22);c.scale(z,z);for(let i=0;i<2;i++){c.beginPath();c.moveTo(0,0);c.lineTo(9,0);c.lineTo(0,9);c.lineTo(9,9);c.lineJoin='round';c.strokeStyle='#495d66';c.lineWidth=2.6;c.stroke();c.translate(12,-9);c.scale(.72,.72)}}
+ c.restore();
+}
+function steam(c,x,y,u,ink){for(let i=0;i<3;i++){let t=(u+i/3)%1;c.save();c.globalAlpha=Math.sin(t*Math.PI)*.66;c.beginPath();c.moveTo(x+3*i,y-t*28);c.bezierCurveTo(x+12,y-t*30-5,x-8,y-t*32-8,x+4*i,y-t*32-14);c.lineWidth=2.7;c.strokeStyle=ink;c.stroke();c.restore()}}
+function prop(c,im,id,d,act,u,p){
+ if(!im)return;
+ const side=d===1?-1:1,front=d!==2;
+ const w=act==='sleep'?142:act==='rest'?40:act==='eat'?78:({97:96,99:112,102:90,103:98,126:104,127:103,130:106,131:108,135:119,183:138}[id]||87);
+ const pt=act==='sleep'?126:act==='rest'?128+side*36:act==='eat'?128+side*50:128+side*(d===2?55:d===0?(id===183?2:37):Math.min(67,118-w*.5));
+ const x=Math.max(w*.5+7,Math.min(249-w*.5,pt));
+ const y=act==='rest'?169-p.pulse*23:act==='sleep'?254:front?250:222;
+ let angle=act==='work'?(id===99?.055*p.w:id===132?.02*p.w:0):act==='rest'?-.1*p.pulse:0;
+ c.save();c.translate(x,y);c.rotate(angle);c.drawImage(im,-w/2,-w,w,w);
+ if(act==='rest'||act==='eat'||act==='work'&&id===125)steam(c,-3,-w*.7,u,'#fff7dc');
+ if(act==='work'){
+  const top=-w*.8,offset=d===1?1:-1;
+  if(id===97||id===131||id===130){
+   const px=offset*14,ty=top+6,targetX=px-offset*7;
+   // The hammer's head travels around its handle, landing at the anvil surface.
+   c.save();c.translate(px,ty-14);c.scale(offset,1);c.rotate(-.5+1.7*(1-p.impact));
+   stroke(c,-1,0,-17,7,5,'#67462d');stroke(c,-1,-1,-17,6,2,'#cd9855');stroke(c,-20,0,-14,14,10,'#473c38');stroke(c,-21,-1,-16,12,6,'#a8a49a');stroke(c,-23,-2,-19,7,2,'#f6e2b6');c.restore();
+   const t=(u-.45)/.39;if(t>=0&&t<1){for(let i=0;i<8;i++){const angle=TAU*(i/16+.5);c.globalAlpha=1-t;const xx=targetX+Math.cos(angle)*t*41,yy=ty+Math.sin(angle)*t*41+t*t*16;dot(c,xx,yy,2*(1-t)+.5,id===131?'#e7d8bc':'#ffcf60')}}}
+  else if(id===102||id===135){let g=c.createRadialGradient(-5,-w*.56,1,-5,-w*.56,42);g.addColorStop(0,'#ffc664a0');g.addColorStop(1,'#ffae3000');c.globalAlpha=.64+.18*Math.cos(3*p.q);c.fillStyle=g;c.fillRect(-50,-w*.56-45,90,90);if(id===102)for(let i=0;i<5;i++){let f=(u+i/5)%1;dot(c,Math.sin(f*10+i)*16,-w*.65-46*f,1.7-f,'#ffdb75')}}
+  else if(id===127||id===124||id===98){for(let i=0;i<6;i++){const t=(u+i/6)%1;c.globalAlpha=Math.sin(t*Math.PI);dot(c,Math.sin(6*t+i)*17+2,top+32*t*t-15,1.8,id===127?'#c7eaff':'#f6d578')}}
+  else if(id===96||id===100||id===126){c.beginPath();c.moveTo(-22,top+24);c.quadraticCurveTo(3,top-14*p.w,15+9*p.w,top-9*p.pulse);c.strokeStyle=id===96?'#aa4c2e':'#f2ce8b';c.lineWidth=id===96?1.5:2.8;c.stroke()}
+  else if(id===125||id===129){stroke(c,p.w*10,top+14,-15*p.w,top-13,6,'#714933');stroke(c,p.w*10,top+13,-15*p.w,top-15,3,'#e4bc87')}
+  else if([103,133,134,183].includes(id)){let tx=(id===183?-6:-15)+12*p.w,ty=id===183?-w*.57:top+24;stroke(c,tx,ty,tx+8,ty-20,2.2,'#67452f');stroke(c,tx+6,ty-13,tx+11,ty-23,4,'#fff1c8')}
+  else if(id===99||id===101){c.globalAlpha=p.pulse;star(c,-10,top-3*p.pulse,5,'#fff8b3');star(c,9,top-12*p.pulse,4,'#ffd786')}
+  else {c.globalAlpha=p.pulse;star(c,9*p.w,top+4,7,'#fff0a8')}
+ }
+ c.restore();
+}
+function draw(im,time,action='walk',dir=0,id=0){
+ if(!im?.width||!im?.height||typeof document==='undefined')return im;
+ const role=+id||+(im.src?.match(/(?:npc[-/])(\d+)-[0-3]-\d+\.webp/)?.[1])||96;
+ const a=layer(im);if(!a)return im;
+ const d=+dir||0,cycle=duration(action),steps=Math.round(48*cycle),f=((Math.floor(time*48+.00001)%steps)+steps)%steps,u=f/steps,key=propFor(action,role),item=props.get(key);
+ if(key&&!item)ensureProp(key);
+ const code=[role,d,action,f,item?1:0].join('-');
+ if(a.frames.has(code))return a.frames.get(code);
+ const oldest=a.frames.size>=2?a.frames.keys().next().value:null;
+ const out=oldest?a.frames.get(oldest):canvas(),ctx=out.getContext('2d'),p=pose(action,role,u,d);
+ if(oldest){a.frames.delete(oldest);ctx.clearRect(0,0,256,256)}
+ if(d===2&&action==='work')prop(ctx,item,role,d,action,u,p);
+ drawBody(ctx,a,role,d,action,u,p);
+ if(d!==2||action!=='work')prop(ctx,item,role,d,action,u,p);
+ cues(ctx,action,d,p,u);
+
+ a.frames.set(code,out);return out;
+}
+return {ids,dedicated,draw,duration,propFor,propURL,ensureProp,registerProp:(key,im)=>props.set(key,im)};
+})();
+
+export function buildPatrols(map,blocked){
+ const w=map.w,h=map.h,reserved=new Set();
+ for(const p of [...(map.portals||[]),...(map.world?.exits||[]),...(map.world?.secrets||[]),...(map.world?.spawn?[map.world.spawn]:[]),...(map.interior?.spawn?[map.interior.spawn]:[]),...(map.interior?.exit?[map.interior.exit]:[])])reserved.add(key(p,w));
+ for(const n of map.npcs||[])reserved.add(key(n,w));
+ const safe=p=>p.x>=0&&p.y>=0&&p.x<w&&p.y<h&&!blocked[key(p,w)]&&!reserved.has(key(p,w));
+ const result=[];
+ for(const n of map.npcs||[]){
+  if(!paintRig.ids.includes(n.assetId))continue;
+  const origin={x:n.x,y:n.y},path=[origin],local=new Set([key(origin,w)]);
+  // Keep a short, collision-checked, mutually exclusive preview route near the NPC anchor.
+  for(let step=0;step<(n.id==="mishu"?0:3);step++){
+   const at=path.at(-1),options=DIRS.map(([dx,dy])=>({x:at.x+dx,y:at.y+dy})).filter(p=>safe(p)&&heightStep(map,at.x,at.y,p.x,p.y)&&!local.has(key(p,w)));
+   if(!options.length)break;
+   const preferred=options.find(p=>step>0&&p.x-at.x===at.x-path[path.length-2].x&&p.y-at.y===at.y-path[path.length-2].y)||options[0];
+   path.push(preferred);local.add(key(preferred,w));
+  }
+  path.slice(1).forEach(p=>reserved.add(key(p,w)));
+  result.push({id:n.id,assetId:n.assetId,anchor:origin,path,initialDirection:(map.objects||[]).find(o=>o.id===n.assetId&&o.x===n.x&&o.y===n.y)?.d??0});
+ }
+ return result;
+}
+function facing(a,b,prior){let dx=b.x-a.x,dy=b.y-a.y;return dx<0?1:dx>0?3:dy<0?2:dy>0?0:prior}
+
+const paintings=new Map(),cached=new Map();
+function fetchArt(path) {
+ if(cached.has(path))return cached.get(path);
+ if(typeof Image==='undefined')return Promise.resolve(null);
+ const result=Promise.resolve().then(()=>media(path)).then(async src=>{
+   if(!src)return null;
+   const im=new Image();
+   im.decoding='async';im.src=src;await im.decode();
+   if(!im.width||!im.height)throw Error('empty resident art');
+   let sprite=im;try{sprite=cleanSprite(im)||im}catch{/* use original when pixel reads are blocked */}
+   paintings.set(path,sprite);return sprite;
+ }).catch(()=>null);
+ cached.set(path,result);return result;
+}
+const actorFile=(id,d,f=0)=>'npc/'+id+'-'+d+'-'+f+'.webp';
+function imageOf(id,d,f=0){
+ const file=actorFile(id,d,f);
+ if(!paintings.has(file))fetchArt(file);
+ return paintings.get(file);
+}
+function poseImage(id,d,action,t){
+ const im=imageOf(id,d);
+ if(!im)return imageOf(id,0);
+ const frames=paintRig.dedicated.has(id)&&action==='walk'?(id===183?[1,0,2,0]:[2,1,3,1]).map(f=>imageOf(id,d,f)??im):null;
+ const key=routineProp(action,id),path=key?'npc/props/'+key+'.webp':null;
+ if(key&&!paintings.has(path))paintRig.ensureProp(key);
+ return routineFrame({base:im,frames,role:id,dir:d,action,tool:paintings.get(path)},t,paintRig)
+}
+const storyDir={down:0,left:1,up:2,right:3};
+const heroSize={97:1.38,99:1.29,183:1.25,124:1.23,135:1.42,103:1.31,128:1.22};
+function paintBody(ctx,img,x,y,h){
+ if(!img)return;
+ const w=h*img.width/img.height;
+ ctx.drawImage(img,x-w*.5,y-h,w,h);
+}
+// The original game controls quest and business state. Night scenes retain
+// the original V44 lock times and associated story triggers.
+export function storyActor(c,id,x,y,size,dir,ms,minute,talking){
+ const asset=cast[id]?.[4];if(!asset||!size)return;
+ const pose=npcPose(id,minute??540);
+ if(pose.closed)return;
+ const d=storyDir[dir]??0;
+ const action=talking?'talk':pose.action;
+ const im=poseImage(asset,d,action,ms/1000);
+ if(!im)return;
+ const h=size*(heroSize[asset]??1.31);
+ const bottom=y+size*.95;
+ c.save();c.imageSmoothingEnabled=true;paintBody(c,im,x+size*.5,bottom,h);c.restore();
+ return bottom-h;
+}
+
+const townRole={97:'smith',98:'shopkeep',99:'nanny',124:'g1n',135:'g9n',183:'mishu'};
+const service={97:'前往鑄造台',98:'前往雜貨店',99:'拜訪育幼師'};
+const dirTo=(a,b,dir)=>Math.abs(b.x-a.x)>Math.abs(b.y-a.y)?b.x<a.x?1:3:b.y===a.y?dir:b.y<a.y?2:0;
+const distance=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
+const atPoint=(a,b)=>!!a&&!!b&&a.x===b.x&&a.y===b.y;
+const profileName=n=>n.id==='mishu'?'新手嚮導・米穗':n.name&&!['居民','地方居民','市集商人'].includes(n.name)?n.name:n.role&&!['居民','地方居民','市集商人'].includes(n.role)?n.role:profileFor(n.assetId).name;
+const guideFor=(m,blocked)=>{
+ if(m.world?.id!=='W01'||!m.world.spawn||m.npcs?.some(n=>n.assetId===183))return null;
+ const p=m.world.spawn;
+ for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+  const x=p.x+dx,y=p.y+dy;
+  if(heightStep(m,p.x,p.y,x,y)&&!blocked[y*m.w+x]&&!(m.portals||[]).some(n=>n.x===x&&n.y===y))return {id:'mishu',assetId:183,x,y,role:'新手嚮導・米穗'};
+ }
+ return null;
+};
+function initResidents(map,blocked) {
+ const guide=guideFor(map,blocked);
+ const npcs=guide?[...map.npcs,guide]:map.npcs||[];
+ const plans=buildPatrols({...map,npcs},blocked);
+ return plans.map((plan,i)=>{
+  const n=npcs[i];
+  return {...plan,x:n.x,y:n.y,role:profileName(n),story:townRole[n.assetId],index:0,sign:1,wait:1.55+(i*2.7)%4,step:null,d:plan.initialDirection,rx:n.x,ry:n.y,t:i*.427,action:'idle',activity:'休息',status:lifeFor(n.assetId,9)};
+ })
+}
+function simulate(n,dt,hour,player,engaged){
+ const life=n.status=lifeFor(n.assetId,hour);
+ n.t+=dt;
+ if(engaged){n.action='talk';n.d=dirTo(n,player,n.d);return}
+ // Reservations keep NPCs from crossing the traveller, including while an
+ // interrupted stride is returning to its anchor at the end of a shift.
+ if(!n.step&&n.path.length>1){
+  n.wait=Math.max(0,n.wait-dt);
+  const patrol=life.active&&!(n.assetId===135&&life.action==='greet'&&life.end-hour<.1);
+  if((patrol&&n.wait<=0)||(!patrol&&n.index>0)){
+   if(!patrol||n.index===n.path.length-1)n.sign=-1;
+   else if(n.index===0)n.sign=1;
+   const next=n.path[n.index+n.sign];
+   if(next&&!atPoint(next,player)){
+    n.step={x:next.x,y:next.y,u:0};
+    n.d=facing(n,next,n.d)
+   }else n.wait=.3
+  }
+ }
+ if(n.step){
+  const next=n.step;
+  if(atPoint(next,player)){n.step=null;n.rx=n.x;n.ry=n.y;n.wait=.75;return}
+  next.u=Math.min(1,next.u+dt*1.38);
+  n.rx=n.x+(next.x-n.x)*next.u;
+  n.ry=n.y+(next.y-n.y)*next.u;
+  n.action='walk';n.activity='巡視';
+  if(next.u>=1){
+   n.index+=n.sign;n.x=next.x;n.y=next.y;n.step=null;
+   if(n.index===0||n.index===n.path.length-1){n.wait=2.8+(n.t%1.35);n.d=n.initialDirection}
+  }
+ }else{
+  n.action=life.action;n.activity=life.activity;
+  n.d=distance(n,player)<=1&&life.active?dirTo(n,player,n.d):n.initialDirection;
+ }
+}
+function oval(ctx,x,y,rx,ry,fill){
+ ctx.fillStyle=fill;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill();
+}
+function doorSign(ctx,x,b,size,t){
+ const a=.83+.05*Math.sin(t*3);
+ ctx.save();ctx.translate(x,b);ctx.scale(size,size);
+ ctx.fillStyle='#503823';ctx.fillRect(-.038,-.68,.076,.68);
+ ctx.fillStyle='#89613d';ctx.fillRect(-.33,-.65,.66,.35);
+ ctx.fillStyle='#3c4939';ctx.fillRect(-.29,-.61,.58,.27);
+ ctx.fillStyle='rgba(255,220,137,'+a+')';ctx.beginPath();ctx.arc(0,-.475,.095,.67,5.31);ctx.arc(.044,-.49,.074,4.6,1.4,true);ctx.fill();ctx.restore()
+}
+function label(ctx,text,x,y,size,w,h,hi){
+ const font=Math.max(12,Math.min(15,Math.round(size*.34)));
+ ctx.font='600 '+font+'px system-ui,sans-serif';ctx.textBaseline='middle';ctx.textAlign='center';
+ const ww=ctx.measureText(text).width+16,hh=font+9;
+ const l=Math.max(5,Math.min(w-ww-5,x-ww/2)),t=Math.max(5,Math.min(h-hh-5,y-hh));
+ ctx.fillStyle=hi?'#27463df7':'#2d3229d9';ctx.strokeStyle=hi?'#ffe6a1':'#e6c996';ctx.lineWidth=1;
+ ctx.beginPath();if(ctx.roundRect)ctx.roundRect(l,t,ww,hh,hh*.35);else ctx.rect(l,t,ww,hh);
+ ctx.fill();ctx.stroke();ctx.fillStyle='#fff8dc';ctx.fillText(text,l+ww/2,t+hh/2);
+}
+// Some compact overview WebPs include a stationary NPC painting. This code
+// applies only to that fallback, never to the live terrain renderer.
+function baseCovers(map,blocked){
+ const covers=[];
+ for(const n of map.npcs||[]){
+  const same=(x,y)=>x>0&&x<map.w-1&&y>0&&y<map.h&&map.tiles[y*map.w+x]===map.tiles[n.y*map.w+n.x]&&!blocked[y*map.w+x]&&!blocked[(y-1)*map.w+x];
+  let src;
+  outer:for(let k=1;k<=7;k++)for(const[dx,dy]of[[k,0],[-k,0],[0,k+1],[0,-k-1],[k,k],[-k,k],[k,-k],[-k,-k]]){
+   const x=n.x+dx,y=n.y+dy;if(same(x,y)){src={x,y};break outer}
+  }
+  if(src)covers.push({x:n.x,y:n.y,u:src.x,v:src.y});
+ }
+ return covers
+}
+function chatView(n,onDone,onService,host){
+ const dialog=document.createElement('dialog');
+ dialog.className='v45-resident';
+ dialog.setAttribute('aria-labelledby','resident45-name');
+ dialog.innerHTML='<div class="res45-frame"><figure><canvas width="340" height="340" aria-hidden="true"></canvas><img hidden alt=""></figure><article><header><strong id="resident45-name"></strong><small></small></header><p aria-live="polite"></p><nav></nav></article></div>';
+ const q=k=>dialog.querySelector(k),ink=q('canvas'),ctx=ink.getContext('2d'),big=q('img');
+ const p=profileFor(n.assetId),job=n.status,night=job.closed,guide=n.id==='mishu';
+ const first=guide&&job.active?'嗨，我是米穗。你身後就是晨露鎮的廣場，來登記一趟新的旅程嗎？':job.dialogue;
+ let mood='greet',frame=0,disposed=false,started=performance.now(),last=-Infinity;
+ q('strong').textContent=n.role;
+ q('small').textContent=timeLabel(job.hour*60)+'　'+job.activity;
+ const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ const face=()=>{
+  if(disposed)return;
+  const now=performance.now(),t=(now-started)/1000;
+  if(!big.hidden||now-last<(reduced?300:1000/48)){frame=requestAnimationFrame(face);return}
+  last=now;ctx.clearRect(0,0,340,340);
+  // Use the resident's own front art with the same expression rig as the field.
+  const img=night?poseImage(n.assetId,n.d,job.action,job.action==='sleep'?t:Math.min(t,routineDuration(job.action)-.03)):poseImage(n.assetId,0,t>2?'idle':mood,t);
+  if(img)paintBody(ctx,img,170,night?336:420,night?330:405);
+  frame=requestAnimationFrame(face);
+ };
+ function say(line,expression){
+  started=performance.now();mood=expression;last=-Infinity;
+  q('p').textContent=line;
+  if(!n.story||night)return;
+  const state=['focus','sad','sleep'].includes(expression)?'serious':'smile';
+  const url=portraitURL(n.story,state);
+  if(!url)return;
+  big.onload=()=>{big.hidden=false;ink.hidden=true};
+  big.onerror=()=>{big.hidden=true;ink.hidden=false};
+  big.src=url;big.alt=n.role+(state==='smile'?'微笑':'認真');
+ }
+ function cleanup(report=true){
+  if(disposed)return;disposed=true;cancelAnimationFrame(frame);
+  if(dialog.open)dialog.close();
+  dialog.remove();
+  if(report)onDone()
+ }
+ function button(label,go,primary=false){
+  const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=go;
+  if(primary)b.className='res45-primary';q('nav').append(b);return b;
+ }
+ if(night){
+  const wake=job.opens;
+  say('門已上閂。'+n.role+'正在休息，'+timeLabel(wake*60)+' 以後再來吧。','sleep')
+ }else{
+  say(first,job.action==='eat'?'happy':'greet');
+  if(onService&&service[n.assetId])button(service[n.assetId]+' ↗',()=>{cleanup();onService(n.story)},true).title='返回旅人模式，使用原本的店鋪和服務';
+  button(guide?'怎麼探索？':'在忙什麼？',()=>say(guide?'靠近村民按互動，或直接點選身旁的人。想歇歇腳，就走到屋門前進去看看。':job.action==='eat'?'先把這頓飯吃完。等等還得'+p.work+'呢！':p.method,'focus'));
+  button(guide?'打聽路線':'旅行建議',()=>say(guide?'在廣場往北走就能找到育幼院。穿過西邊的木橋，田邊還有一條小路。':p.tip,'talk'));
+  button('道謝',()=>say(guide?'不客氣。下次來公會，記得跟我說說你遇見了哪些萌伴！':'路上小心，等你下次回來，再來找我聊聊吧！','happy'));
+ }
+ if(n.story&&night){
+  const link=document.createElement('a');link.href=new URL('../v44/day.html?npc='+n.story+'&scene=sleep',import.meta.url).href;
+  link.target='_blank';link.rel='noopener noreferrer';link.textContent='查看小屋 ↗';q('nav').append(link);
+ }
+ button(night?'輕聲離開':'告別',()=>cleanup());
+ dialog.addEventListener('click',e=>{e.stopPropagation();if(e.target===dialog)cleanup()});
+ dialog.addEventListener('cancel',e=>{e.preventDefault();cleanup()});
+ dialog.addEventListener('keydown',e=>e.stopPropagation());
+ (host||document.body).append(dialog);dialog.showModal();
+ frame=requestAnimationFrame(face);
+ return ()=>cleanup(false)
+}
+export async function residents({map,blocked,returnToTown,host}){
+ const people=initResidents(map,blocked),guide=people.find(n=>n.id==='mishu')??null;
+ let now=null,chat=null,closeDialog=null,disposed=false;
+ // Load the first usable direction for each profession. Other directions are
+ // fetched lazily, so small villages and wilderness maps stay lightweight.
+ for(const id of new Set(people.map(n=>n.assetId))){
+  fetchArt(actorFile(id,0));paintRig.ensureProp(id);
+ }
+ const covers=baseCovers(map,blocked);
+ const at=(x,y)=>people.find(n=>atPoint(n,{x,y})||atPoint(n.step,{x,y}))??null;
+ const near=(x,y)=>{
+  if(disposed)return null;
+  const target={x,y};let found=null,best=2.01;
+  for(const n of people){
+   if(altitude(map,n.x,n.y)!==altitude(map,x,y))continue;
+   const d=distance(n,target);if(d>=best)continue;
+   if(d===2){
+    const clear=DIRS.some(([dx,dy])=>{
+     const u=x+dx,v=y+dy;
+     return distance(n,{x:u,y:v})===1&&heightStep(map,x,y,u,v)&&!blocked[v*map.w+u]&&heightStep(map,u,v,n.x,n.y)
+    });
+    if(!clear)continue;
+   }
+   best=d;found=n;
+  }
+  return found
+ };
+ function draw(c,view){
+  if(disposed||!people.length)return;
+  const {x,y,size,w,h,ms,player,minute,phase}=view;
+  const hour=Number.isFinite(minute)?minute/60:(hours[phase]??10);
+  const dt=now==null?0:Math.max(0,Math.min(.13,(ms-now)/1000));now=ms;
+  if(!chat)for(const n of people)simulate(n,dt,hour,player,false);
+  const nearest=chat??near(player.x,player.y);
+  c.save();c.imageSmoothingEnabled=true;
+  const labels=[];
+  for(const n of [...people].sort((a,b)=>a.ry-b.ry)){
+   const px=x+(n.rx+.5)*size,py=y+(n.ry+.97)*size;
+   if(px<-size||px>w+size||py<0||py>h+2*size)continue;
+   const focused=n===nearest;
+   const sleeping=closedFor(n.action),transition=sleeping&&n.action!=='sleep';
+   const time=transition?Math.min(.999,n.status.progress)*routineDuration(n.action):n.t;
+   const extent=(sleeping&&!map.interior ? .83 : (heroSize[n.assetId]??1.29))*size;
+   const onStreet=sleeping&&!map.interior;
+   if(onStreet){
+    doorSign(c,px,py,size,n.t);
+    // Indoors can show a bed on the floor. Outside the clock transition is
+    // visible in a framed cottage cutaway above the closed sign instead.
+    if(transition&&(focused||distance(n,player)<=5)){
+     const cut=poseImage(n.assetId,n.d,n.action,time),r=Math.min(75,size*1.13);
+     if(cut){
+      const center=py-size*.78-r;
+      oval(c,px,center,r,r,'#f0ce88');oval(c,px,center,r-2,r-2,'#3e3025f8');
+      paintBody(c,cut,px,center+r*.8,r*1.6);
+     }
+    }
+   }
+   else{
+    const looking=n===chat||focused&&distance(n,player)<=1&&!n.step&&n.status.active;
+    const action=n===chat&&!sleeping?'talk':looking?'greet':n.action;
+    const d=looking?dirTo(n,player,n.d):n.d;
+    const face=poseImage(n.assetId,d,action,time);
+    if(face){
+     oval(c,px,py-.04*size,.32*size,.105*size,'#34281550');
+     paintBody(c,face,px,py,extent)
+    }
+   }
+   if(!chat&&(focused||n===guide&&distance(n,player)<6))labels.push([n.role+(sleeping?'・'+n.status.activity:''),px,py-(onStreet?.75*size+(transition?Math.min(150,2.26*size):0):extent)-4,focused]);
+  }
+  for(const [text,l,t,hi] of labels)label(c,text,l,t,size,w,h,hi);
+  c.restore();
+ }
+ return {
+  guide,draw,near,at,list:people,
+  occupied:(x,y)=>!!at(x,y),
+  clearBaked(c,{x,y,size,w,h,background}){
+   if(disposed||!background||!covers.length)return;
+   const a=background.width/map.w,b=background.height/map.h;
+   for(const p of covers){
+    const l=x+p.x*size,t=y+p.y*size;
+    if(l< -size||l>w||t< -size||t>h+size)continue;
+    c.save();c.beginPath();c.ellipse(l+.5*size,t+.22*size,size*.49,size*.85,0,0,Math.PI*2);c.clip();
+    c.drawImage(background,p.u*a,(p.v-.68)*b,a,1.8*b,l,t-.68*size,size,1.8*size);c.restore()
+   }
+  },
+  talk(n,done){
+   if(disposed||chat||!people.includes(n)){done?.();return}
+   chat=n;
+   closeDialog=chatView(n,()=>{chat=null;closeDialog=null;done?.()},returnToTown,host)
+  },
+  dispose(){disposed=true;closeDialog?.();closeDialog=null;chat=null}
+ }
+}

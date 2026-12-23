@@ -5,7 +5,7 @@ export function travelBar(markup){
  return markup+'<button type="button" class="v44-phone" data-act="phone" aria-label="旅人手機"><img src="./v44/icons/mail.webp" alt="">手機</button>'
 }
 // The phone forwards existing game actions. It has no independent inventory.
-const apps=[['v44-address','通訊錄','mail'],['party','隊伍','social'],['bag','背包','bag'],['v44-gallery','動態圖鑑','dex'],['map','地圖','map'],['quests','委託','quest'],['v44-atlas','各地會館','guild'],['v44-live','線上同行','teleport'],['v44-music','旅途原聲','notifications'],['menu','手帖','journal'],['save','存檔管理','shop'],['settings','設定','settings']];
+const apps=[['v44-address','通訊錄','mail'],['party','隊伍','social'],['bag','背包','bag'],['v44-gallery','動態圖鑑','dex'],['field-v45','世界探索','map'],['quests','委託','quest'],['v44-atlas','各地會館','guild'],['v44-live','線上同行','teleport'],['v44-music','旅途原聲','notifications'],['menu','手帖','journal'],['save','存檔管理','shop'],['settings','設定','settings']];
 function menu(name,act,pic){return '<button type="button" data-act="'+act+'"><img alt="" src="./v44/icons/'+pic+'.webp"><span>'+name+'</span></button>'}
 export function phoneGrid(game){
  return '<section class="travel-phone"><div class="v44-banner"><b>旅人手訊</b><small>伴途　·　'+String(game.placeName()).replace(/[<>&]/g,'')+'</small><button class="v44-day" type="button" data-act="v44-day">村民作息 ↗</button></div><div class="v44-apps">'+apps.map(([act,n,p])=>menu(n,act,p)).join('')+'</div></section>'
