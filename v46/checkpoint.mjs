@@ -16,7 +16,7 @@ function parse(raw,mode){
 }
 export function checkpoint(slot,mode,storage){
  if(!modeKeys.includes(mode))throw Error('unknown travel mode');
- const key='bantu:travel:46:'+mode+':'+JSON.stringify(String(slot)),bak=key+':previous';
+ const key='bantu:v52:travel:'+mode+':'+JSON.stringify(String(slot)),bak=key+':previous';
  let db,raw,previous,value;
  const open=()=>{
    db=storage??globalThis.localStorage;

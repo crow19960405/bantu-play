@@ -1,7 +1,7 @@
-// V44 keeps the legacy reader, version and localStorage keys. This file only
+// The new trial retains the snapshot format with isolated keys. This file only
 // reads the selected travel slot. No cookies, account or online room keys.
 export function snapshot(slot,storage=localStorage){
-  const key='mengshou:v1:'+slot;
+  const key='bantu:v52:story:'+encodeURIComponent(String(slot));
   const rows=['',':bak',':premigrate',':seq'].map(s=>[s||'main',storage.getItem(key+s)]).filter(([,v])=>v!==null);
   return rows.some(([k])=>k!==':seq')?{format:'bantu-slot-snapshot-1',slot:String(slot),time:Date.now(),values:Object.fromEntries(rows)}:null
 }
@@ -18,7 +18,7 @@ export function rememberSlot(slot){
  if(!s)return;
  copy=s;
  try{
-  const request=indexedDB.open('bantu-safety-v44',1);
+  const request=indexedDB.open('bantu-safety-v52',1);
   request.onupgradeneeded=()=>request.result.createObjectStore('original');
   request.onsuccess=()=>{
    const db=request.result,tx=db.transaction('original','readwrite'),os=tx.objectStore('original'),r=os.get(s.slot);
@@ -32,7 +32,7 @@ export function downloadSlot(slot,original){
  try{s=original?copy:snapshot(slot)}catch{}
  if(!s)return false;
  const a=document.createElement('a');
- a.download='Bantu-'+(original?'before-V44':'current')+'-'+new Date(s.time).toISOString().slice(0,10)+'.json';
+ a.download='Bantu-'+(original?'before-V52':'current')+'-'+new Date(s.time).toISOString().slice(0,10)+'.json';
  a.href=URL.createObjectURL(new Blob([JSON.stringify(s,null,2)],{type:'application/json'}));
  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);return true
 }

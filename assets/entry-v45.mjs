@@ -3,6 +3,7 @@ import * as studio50 from '../v50/atelier.mjs';
 import {journal49} from '../v49/journal.mjs';
 import {storyActor as npcActor45} from '../v45/residents.mjs';
 import * as C45 from '../v45/creatures.mjs';
+import {retireTrial} from '../v52/reset.mjs';
 import {rememberSlot,readBeforeBoot} from '../v44/archive.mjs';
 import {installV44,travelBar,handleV44,phoneGrid,saveActions,liveCard} from '../v44/core.mjs';
 import * as N44 from '../v44/npc.mjs';
@@ -5000,7 +5001,7 @@ function Va(e) {
     return [ t.hint, `可走導航前往` + t.name + `。` ];
 }
 
-var Ha = `bantu:track-fold`, Ua = `bantu:track-seen`;
+var Ha = `bantu:track-fold`, Ua = `bantu:v52:track-seen`;
 
 function Wa(e, t, n) {
     let r = e.replace(/[。．.]$/, ``);
@@ -5585,7 +5586,7 @@ function vs(e) {
     return !!e && (e.category === `key` || !!e.tags?.some(e => e === `ore` || e === `ingot` || e === `token`) || e.id === `binder` || e.id.startsWith(`ore_`) || e.id.startsWith(`ingot_`) || e.id.startsWith(`token_`));
 }
 
-var ys = [ `全部`, `收服`, `補給`, `材料`, `關鍵` ], bs = `bantu:bag-pins`;
+var ys = [ `全部`, `收服`, `補給`, `材料`, `關鍵` ], bs = `bantu:v52:bag-pins`;
 
 function xs(e) {
     return e ? e.category === `capture` || e.category === `transform` ? `收服` : e.category === `healing` || e.category === `status` || e.effect.healHp || e.effect.healPercent || e.effect.cureStatus ? `補給` : e.id.startsWith(`token_`) ? `關鍵` : vs(e) ? `材料` : e.category === `key` ? `關鍵` : `補給` : `關鍵`;
@@ -12176,7 +12177,7 @@ function w_(e) {
 }
 
 function T_(e) {
-    return `mengshou:v1:` + e;
+    return `bantu:v52:story:` + encodeURIComponent(String(e));
 }
 
 function E_(e) {
@@ -17235,6 +17236,7 @@ if (!w1) throw Error(`missing app`);
 
 w1.innerHTML = `\n  <div class="stage" id="stage" data-mode="title">\n    <canvas id="view" width="1280" height="720"></canvas>\n    <div class="hud">\n      <header><strong id="title"></strong><span id="place"></span></header>\n      <div class="toptools">\n        <button type="button" class="dexlink" id="dexopen" hidden>圖鑑</button>\n        <button type="button" class="phoneopen" id="phoneopen" hidden>\n          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="18.2" r="0.9" fill="currentColor"/><path d="M10 5.2h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>\n          <span>手機</span>\n        </button>\n        <div id="toolfold">\n          <button type="button" id="toolopen" aria-expanded="false">工具</button>\n          <div id="toolbody" hidden>\n            <button type="button" id="steps">腳步聲：開</button>\n            <button type="button" data-act="solo-chat">聊天</button>\n          </div>\n          <button type="button" id="sound">一鍵靜音</button>\n        </div>\n      </div>\n      <div id="log"></div>\n      <div id="itemgain" hidden></div>\n      <div id="speeddock" hidden></div>\n      <div id="panel"></div>\n      <div id="party"></div>\n      <div id="hotbar" hidden></div>\n      <div id="dpad" aria-label="方向鍵">\n        <button type="button" data-dir="up">上</button>\n        <button type="button" data-dir="left">左</button>\n        <button type="button" data-dir="right">右</button>\n        <button type="button" data-dir="down">下</button>\n      </div>\n      <button type="button" id="act">互動</button>\n      <div id="worldacts">\n        <button type="button" id="skillbtn" hidden>夥伴技</button>\n        <button type="button" id="ridebtn" hidden>騎乘</button>\n        <button type="button" id="runbtn" hidden>步行</button>\n      </div>\n      <button type="button" id="phonefab" hidden>\n        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="18.2" r="0.9" fill="currentColor"/><path d="M10 5.2h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>\n        <span>手機</span>\n      </button>\n      <div id="prompt"></div>\n      <div id="chatdock" hidden></div>\n    </div>\n    <div id="loadgate" hidden>\n      <div class="loadcard">\n        <strong>《伴途》</strong>\n        <div class="loadbar"><i id="loadfill"></i></div>\n        <p id="loadpct">0%</p>\n        <p id="loadstatus">正在更新遊戲資源…</p>\n        <p class="loadhint">地圖與夥伴準備好後，就會自動出發。</p>\n        <p id="loadfail" hidden>連線不穩，部分圖檔未下載完成</p>\n        <button type="button" id="loadretry" hidden>重新下載資源</button>\n      </div>\n    </div>\n  </div>`;
 
+retireTrial();
 var T1 = new URLSearchParams(location.search).get(`slot`) || `1`, $ = e => {
     let t = document.querySelector(e);
     if (!t) throw Error(e);
