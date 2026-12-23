@@ -1,6 +1,7 @@
 // Editor world, with a separate, disposable location. Story progress is never
 // mutated here. Only an explicit return to a service re-enters the story UI.
 import {getIndex,getMap,media,portrait} from './data.mjs';
+import {faceSource} from './creatures.mjs';
 import {compileMap,footprint} from './runtime.mjs';
 import {hero,buddy} from '../v44/world.mjs';
 import {residents} from './residents.mjs';
@@ -233,11 +234,16 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc}){
   tab='';panel.hidden=true;hud.inert=false;body.innerHTML='';
   if(lastFocus?.isConnected)lastFocus.focus({preventScroll:true});else app.focus({preventScroll:true})
  }
- function setBusy(flag,txt=''){
-  loaded=!flag;load.hidden=!flag;load.textContent=txt;hud.inert=flag;
-  if(flag&&txt){
-   const cancel=document.createElement('button');cancel.dataset.f='quit';cancel.textContent='回旅程';load.append(cancel)
+ function setBusy(flag,txt='',step=0,title='世界探索'){
+  loaded=!flag;load.hidden=!flag;hud.inert=flag;
+  if(!flag||!txt)return;
+  if(!load.dataset.active){
+   load.innerHTML='<section class="floading45"><h2></h2><p></p><progress aria-label="地圖載入進度" max="4"></progress><button data-f="quit">回旅程</button></section>';
+   load.dataset.active='1'
   }
+  load.querySelector('h2').textContent=title;
+  load.querySelector('p').textContent=txt;
+  load.querySelector('progress').value=step
  }
  function active(){return !ended&&loaded&&S&&!tab&&!inTalk}
  function configureGate(map){
@@ -246,29 +252,53 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc}){
  }
  async function enter(id,config={}){
   const meta=index.maps.find(v=>v.id===id);if(!meta||ended)return;
-  const version=++request;stop();hideBook();setBusy(true,'前往'+meta.name+'…');msg.hidden=true;
+  const version=++request,title='前往'+meta.name;
+  stop();hideBook();setBusy(true,'讀取地區資料',1,title);msg.hidden=true;
+  let incoming;
   try{
-   const [map,bg]=await Promise.all([getMap(id),media('maps/'+id+'.webp').then(image)]);
+   const map=await getMap(id);
    if(version!==request)return;
+   setBusy(true,'確認道路、出入口與居民位置',2,title);
    const compiled=configureGate(map);
-   const people=await residents({map,blocked:compiled.blocked,returnToTown:onTownNpc?id=>quit(id):undefined});
+   const people=incoming=await residents({map,blocked:compiled.blocked,returnToTown:onTownNpc?id=>quit(id):undefined});
    if(version!==request){people.dispose?.();return}
+   setBusy(true,map.interior?'繪製室內場景與陳設':'繪製地形、建築與植被',3,title);
+   // The live editor terrain is the main view. The smaller, baked image is
+   // needed only if this device cannot finish the higher resolution rendering.
+   const ready=import('./terrain.mjs').then(mod=>mod.prepareTerrain(map,id)).then(canvas=>
+    canvas?.width&&canvas?.height?canvas:null
+   ).catch(()=>null);
+   let timeout,hd,bg;
+   try{
+    hd=await Promise.race([ready,new Promise(resolve=>{timeout=setTimeout(()=>resolve(null),18000)})])
+   }finally{clearTimeout(timeout)}
+   if(version!==request){people.dispose?.();return}
+   if(!hd){
+    setBusy(true,'載入輕量地圖',3,title);
+    bg=await media('maps/'+id+'.webp').then(image);
+    if(version!==request){people.dispose?.();return}
+   }
+   setBusy(true,'準備出發',4,title);
    const near=(map.world?.exits||[]).find(q=>q.to===config.from);
    const at=config.position||near||(map.world??map.interior).spawn;
    const spawn=compiled.canWalk(at.x,at.y)&&!people.occupied(at.x,at.y)?at:(map.world??map.interior).spawn;
    S?.people.dispose?.();
-   S={meta,map,bg,hd:null,p:newPlayer(spawn,compiled,people),compiled,people,back:config.back||null,points:pointList(map,people),
+   S={meta,map,bg,hd,p:newPlayer(spawn,compiled,people),compiled,people,back:config.back||null,points:pointList(map,people),
     gate:getGate(map),open:gates.get(id)??true,sparks:map.objects.filter(o=>[1,12,25,27,28,54,84,90,94,152].includes(o.id))};
+   incoming=null;
+   if(!hd)ready.then(canvas=>{
+    if(version!==request||!canvas)return;
+    S.hd=canvas;S.bg=null;
+    if(tab==='route')drawGuide()
+   });
    if(near)S.p.dir=({S:'up',W:'right',N:'down',E:'left'})[near.side]||'down';
    oldButton='';oldMinute='';activeRegion=meta.region;
    el('.floc45 b').textContent=meta.name;
    el('.floc45 small').textContent=map.world?[meta.country,meta.region].join(' · '):(S.back?.name||'室內')+' · '+id;
-   viewport=null;setBusy(false);app.focus({preventScroll:true});
+   viewport=null;draw(elapsed);setBusy(false);app.focus({preventScroll:true});
    tell(config.hint||(map.interior?'走到門口可回到原處':meta.movement==='water'?'水道探索 · 乘舟前行':meta.movement==='dive'?'海底探索 · 避開斷崖':'點地面行走，點居民交談。按導覽可尋路。'),3600);
-   import('./terrain.mjs').then(x=>x.prepareTerrain(map,id)).then(canvas=>{
-    if(version===request&&canvas?.width&&canvas?.height)S.hd=canvas
-   }).catch(()=>{/* Same map preview stays available if HD assets fail. */})
   }catch(err){
+   incoming?.dispose?.();
    if(version!==request)return;
    console.warn('Map unavailable',id,err);
    if(S){setBusy(false);tell('暫時無法載入'+meta.name+'，請稍後再試。')}
@@ -276,7 +306,8 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc}){
   }
  }
  function failure(id){
-  setBusy(true,'');load.innerHTML='<p>地圖暫時無法開啟</p><div><button data-f="retry">重新載入</button> <button data-f="quit">回旅程</button></div>';load.dataset.retry=id
+  setBusy(true,'');delete load.dataset.active;
+  load.innerHTML='<section class="floading45"><h2>地圖暫時無法開啟</h2><div><button data-f="retry">重新載入</button> <button data-f="quit">回旅程</button></div></section>';load.dataset.retry=id
  }
  function gateChange(){
   const g=S.gate;
@@ -414,6 +445,31 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc}){
  function row(code,title,subtitle,tail=''){
   return '<button data-f="'+esc(code)+'" class="frow45"><span><b>'+esc(title)+'</b>'+(subtitle?'<small>'+esc(subtitle)+'</small>':'')+'</span>'+tail+icon('go',17)+'</button>'
  }
+ function drawGuide(){
+  const frame=el('.fmap45');if(!frame)return;
+  const background=S.hd||S.bg,chart=document.createElement('canvas');
+  const size=Math.min(960/S.map.w,760/S.map.h,background.width/S.map.w);
+  chart.width=Math.round(size*S.map.w);chart.height=Math.round(size*S.map.h);
+  if(chart.style)chart.style.cssText='display:block;width:100%;height:auto;cursor:crosshair;position:static';
+  chart.setAttribute?.('role','img');chart.setAttribute?.('aria-label',S.meta.name+'導覽地圖');
+  const ctx=chart.getContext('2d'),w=chart.width,h=chart.height;
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  ctx.drawImage(background,0,0,w,h);
+  if(!S.hd)S.people.clearBaked?.(ctx,{x:0,y:0,w,h,size,background});
+  // Mills, gates and glow sit above the static tile layer in the game.
+  // Freeze them at the current instant rather than hiding them on the guide.
+  effects(ctx,S,{x:0,y:0,w,h,size,ms:pref?0:elapsed,phase:'day'},S.open);
+  frame.querySelector(':scope > canvas')?.remove();frame.append(chart)
+ }
+ function refreshFaces(refreshFollower=true){
+  if(follower&&refreshFollower){
+   const id=String(follower).padStart(3,'0');
+   faceSource(id).then(image).catch(()=>portrait(id).then(image)).then(img=>{if(!ended)illustration=img}).catch(()=>{})
+  }
+  if(tab==='habitat')for(const img of body.querySelectorAll('img[data-species]')){
+   faceSource(img.dataset.species).then(src=>{if(img.isConnected){img.hidden=false;img.src=src}}).catch(()=>img.hidden=true)
+  }
+ }
  function book(kind){
   stop();
   if(!tab)lastFocus=document.activeElement;
@@ -427,17 +483,17 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc}){
   }else if(kind==='route'){
    const labels={door:'建築',exit:'跨區通道',back:'返回',secret:'棲地',npc:'居民'};
    body.innerHTML='<h2>'+esc(S.meta.name)+' · 散步導覽</h2><p>點選地點自動步行，途中按方向鍵可接手。也能直接點擊下方地圖。</p>'+
-    '<div class="ftour45"><div><div class="fmap45"><img alt="本區導覽地圖"><i style="left:'+((S.p.x+.5)/S.map.w*100)+'%;top:'+((S.p.y+.5)/S.map.h*100)+'%"></i></div>'+
+    '<div class="ftour45"><div><div class="fmap45"><i style="left:'+((S.p.x+.5)/S.map.w*100)+'%;top:'+((S.p.y+.5)/S.map.h*100)+'%"></i></div>'+
     '<div class="fzoom45"><button data-f="scale:-1" aria-label="縮小視野" '+(zoomIndex===0?'disabled':'')+'>−</button><span>畫面 '+Math.round(zoom[zoomIndex]*100)+'%</span><button data-f="scale:1" aria-label="放大視野" '+(zoomIndex===2?'disabled':'')+'>＋</button></div></div>'+
     '<div class="fstops45">'+S.points.map((p,i)=>row('walk:'+i,p.label,labels[p.kind]+'　'+two(p.x)+' , '+two(p.y))).join('')+'</div></div>';
-   el('.fmap45 img').src=S.bg.src;
+   drawGuide();
   }else if(kind==='choices'){
    body.innerHTML='<h2>選擇互動</h2>'+manual.map((p,i)=>row('choose:'+i,p.label)).join('');
   }else if(kind==='habitat'){
    const list=S.map.world?.habitats||[];
    body.innerHTML='<h2>'+esc(S.meta.name)+' · 萌伴棲地</h2><p>'+(list.length?'點選萌伴開啟動態圖鑑。棲地記錄包含初始與進化型，不代表全部皆可野外收服。':'這間房內沒有野生萌伴。可從地區頁前往野外探索。')+'</p><div class="fhab45">'+
     list.map(m=>'<a href="./pokedex250/?id='+encodeURIComponent(m.id)+'" target="_blank" rel="noopener noreferrer"><img alt="" data-species="'+esc(m.id)+'"><small>'+esc(m.id)+' · '+esc(m.attrs.join(' / '))+'</small><b>'+esc(m.name)+'</b></a>').join('')+'</div>';
-   for(const img of body.querySelectorAll('img[data-species]'))portrait(img.dataset.species).then(src=>{if(img.isConnected)img.src=src}).catch(()=>img.hidden=true)
+   refreshFaces(false)
   }
   body.scrollTop=0;
   (kind==='choices'?body.querySelector('button'):button('dismiss'))?.focus({preventScroll:true})
@@ -505,12 +561,13 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc}){
  });
  listen(window,'keydown',key,{capture:true});listen(window,'keyup',key,{capture:true});
  listen(window,'blur',stop);listen(document,'visibilitychange',stop);
+ listen(window,'bantu:art-changed',refreshFaces);
  async function startField(id){
   setBusy(true,'展開旅人地圖…');
   try{
    [index,frames]=await Promise.all([getIndex(),heroFrames(look,frameForDir)]);
    if(ended)return;
-   if(follower)portrait(String(follower).padStart(3,'0')).then(image).then(img=>illustration=img).catch(()=>{});
+   refreshFaces();
    const chosen=index.maps.some(m=>m.id===id)?id:'W01';
    await enter(chosen,!initialMap&&chosen===previous?.id?previous:{});
    if(!ended&&!frameId)frameId=requestAnimationFrame(tick)

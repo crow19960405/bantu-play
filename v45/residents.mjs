@@ -110,6 +110,7 @@ function pose(action,id,u,d){
  case 'surprise':bob=6*Math.exp(-(((u-.28)*8)**2));tilt=-(side||1)*.063*pulse;nod=-.08*pulse;expression='gasp';break;
  case 'hurt':case 'attack':case 'skill':tilt=-(side||1)*.078*Math.sin(q)*pulse;squash=.05*pulse;bob=2*pulse;expression='squint';break;
  case 'sad':nod=.065+.036*w;squash=.035+.018*pulse;expression='quiet';break;
+ case 'doze':nod=.012*w;expression='closed';break;
  case 'sleep':tilt=.04+.012*w;squash=.14+.019*pulse;nod=.14+.02*w;expression='closed';break;
  case 'eat':nod=-.05*Math.sin(2*q);squash=.026*Math.sin(q)**2;expression='speak';break;
  case 'rest':nod=.065*pulse;squash=.045+.018*pulse;expression='quiet';break;
@@ -246,7 +247,18 @@ function imageOf(id,d,f=0){
  if(!paintings.has(file))fetchArt(file);
  return paintings.get(file);
 }
-function poseImage(id,d,action,t){
+// Used by the village room preview. It runs on its own clock and never mutates
+// a save. Prefetching all four headings avoids a flash at a doorway turn.
+export async function prepareResident(id){
+ const art=[];
+ for(let d=0;d<4;d++){
+  const count=paintRig.dedicated.has(id)?(id===183?3:4):1;
+  for(let f=0;f<count;f++)art.push(fetchArt(actorFile(id,d,f)));
+ }
+ const result=await Promise.all([...art,paintRig.ensureProp(id),paintRig.ensureProp('meal')]);
+ return result.every(Boolean)
+}
+export function poseImage(id,d,action,t){
  const im=imageOf(id,d);
  if(!im)return imageOf(id,0);
  const frames=paintRig.dedicated.has(id)&&action==='walk'?(id===183?[1,0,2,0]:[2,1,3,1]).map(f=>imageOf(id,d,f)??im):null;

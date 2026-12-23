@@ -1,5 +1,8 @@
 import { cast,npcPose,drawNpc,portraitURL,timeLabel } from './npc.mjs';
 
+import {prepareResident,poseImage} from '../v45/residents.mjs';
+import {cleanSprite} from '../v45/edge.mjs';
+const fps=48,warmed=new Map();
 const $=q=>document.querySelector(q);
 const person=$('#person'),play=$('#play'),slider=$('input'),buttons=Array.from(document.querySelectorAll('nav button'));
 const query=new URLSearchParams(location.search);
@@ -9,10 +12,10 @@ const sheets={smith:'zhujiang',mishu:'misui',nanny:'yuyou',shopkeep:'zahuo',g1n:
 const voices={
   smith:'再敲幾下就好。這把鎚子，可跟著我走過好多個冬天了。',
   mishu:'把小徑旁那棵開花的樹也畫進手帖，旅人就不會迷路了。',
-  nanny:'再澆一點水。明早就有新鮮的嫩葉給小傢伙們了。',
+  nanny:'輕輕搖一搖。小傢伙們玩了一整天，該好好休息了。',
   shopkeep:'把最香的蘋果擺在前面，路過就聞得到了。',
   g1n:'把麥穗攤開，翻個面，讓它們曬曬太陽。',
-  poach:'這根竹條鬆了，還得仔細補一補。',
+  poach:'秤好這一批貨，還得再核對一次清單。',
   g9n:'看見這條金色的細紋了嗎？換個角度照，會更清楚。'
 };
 const lines={
@@ -34,7 +37,11 @@ function picture(src){
   const im=images.get(src);
   return im.complete&&im.naturalWidth?im:null;
 }
-const art=id=>picture('./npc-art/'+id+'.webp');
+function art(id){
+  const im=picture('./npc-art/'+id+'.webp');
+  if(!im||id==='room')return im;
+  try{return cleanSprite(im)}catch{return im}
+}
 const walk=id=>picture('../assets/walk-cycles/'+sheets[id]+'.webp');
 const clip=v=>Math.max(0,Math.min(1,v)),ease=x=>(1-Math.cos(Math.PI*clip(x)))/2;
 const ctx=$('canvas').getContext('2d');
@@ -47,8 +54,14 @@ function cue(index){
 }
 function choose(){
   const id=person.value;
-  walk(id);art('room');art('empty');art('door-sleep');
-  ['sleep','work','action','dine'].forEach(posture=>art(id+'-'+posture));
+  art('room');art('empty');art('door-sleep');
+  if(!warmed.has(id)){
+    warmed.set(id,'loading');
+    prepareResident(cast[id][4]).then(ok=>{
+      warmed.set(id,ok?'ready':'fallback');
+      if(!ok){walk(id);art(id+'-sleep')}
+    }).catch(()=>{warmed.set(id,'fallback');walk(id);art(id+'-sleep')});
+  }
   picture(portraitURL(id,'smile'));picture(portraitURL(id,'serious'));
 }
 function setPlay(on){
@@ -95,17 +108,40 @@ export function nightPath(u){
   if(u<1.87)return [340+653*ease((u-1.24)/.63),597,'right'];
   return [993,597,'down'];
 }
-function inhabitant(id,u,reverse,t){
-  const im=walk(id),[x,y,facing]=nightPath(u);
-  if(!im)return;
+function body(im,x,feet,h){
+  const w=h*im.width/im.height;
+  ctx.drawImage(im,x-w*.5,feet-h,w,h)
+}
+function inhabitant(id,u,reverse,t,empty){
+  const [x,y,facing]=nightPath(u),asset=cast[id][4];
   const dir=reverse?{left:'right',up:'down',right:'left',down:'up'}[facing]:facing;
-  const moving=(u<.61||u>1&&u<1.84);
-  const phase=moving?t*7:0;
-  const col=[0,1,0,2][Math.floor(phase)%4];
-  const row={down:0,left:1,right:2,up:3}[dir];
-  const h=259+Math.sin(t*2)*1.5;
-  shade(x,y,65);
-  ctx.drawImage(im,col*256,row*256,256,256,x-h*.5,y-h*.948-5*Math.abs(Math.sin(phase*Math.PI*.5)),h,h);
+  const walking=u<.61||u>1&&u<1.84;
+  const tuck=empty?ease((u-1.78)/.19):0;
+  const heading=tuck>.22?0:{down:0,left:1,up:2,right:3}[dir];
+  const action=tuck>.67?'doze':walking?'walk':u>.79&&u<1?'focus':'idle';
+  const im=poseImage(asset,heading,action,t);
+  if(!im)return;
+  // Only the body passes behind the quilt. The carved bed, pillow, room and
+  // hinged door retain their original art and their own room coordinates.
+  const height=248+({97:77,99:39,98:42,124:41,132:44,135:43,183:22}[asset]||37)*tuck;
+  const breathing=tuck*Math.sin(t*Math.PI*.5)*1.55;
+  const top=(y-248)*(1-tuck)+(365+breathing)*tuck;
+  if(tuck<.92)shade(x,y,65*(1-tuck));
+  ctx.save();
+  if(tuck>0){
+    const side=142-78*tuck,bottom=618-6*tuck;
+    ctx.beginPath();ctx.rect(x-side,329,side*2,bottom-329);ctx.clip();
+    ctx.translate(x,top+53);ctx.rotate(-.045*tuck);ctx.translate(-x,-top-53)
+  }
+  body(im,x,top+height,height);
+  ctx.restore();
+  if(tuck>0){
+    const edge=607-149*tuck+breathing;
+    ctx.save();ctx.beginPath();ctx.moveTo(912,edge+19);
+    ctx.quadraticCurveTo(994,edge-15,1074,edge+19);
+    ctx.lineTo(1074,620);ctx.lineTo(912,620);ctx.closePath();ctx.clip();
+    ctx.drawImage(empty,912,332+breathing,162,286);ctx.restore()
+  }
 }
 function door(u,night){
   const panel=art('door-sleep');
@@ -122,28 +158,27 @@ function door(u,night){
 }
 function draw(id,p){
   const room=art('room');if(!room)return;
-  const t=Math.floor(elapsed*.03)/30;
+  const t=Math.floor(elapsed*fps/1000+1e-6)/fps;
   const night=p.closed;
   const reverse=p.action==='wake';
   const u=reverse?2-p.progress*2:p.action==='lock'?p.progress:p.action==='bed'?1+p.progress:night?2:0;
   ctx.drawImage(room,0,0,1200,750);
   door(u,night);
-  const empty=art('empty'),bed=art(id+'-sleep');
+  const empty=art('empty'),fallback=warmed.get(id)==='fallback';
   const tucked=u>1.89;
-  const bedArt=tucked&&bed?bed:empty;
+  const bedArt=tucked&&fallback?art(id+'-sleep')||empty:empty;
   shade(992,616,94);
   if(bedArt)ctx.drawImage(bedArt,912,332,162,286);
-  if(night&&!tucked){
-    inhabitant(id,u,reverse,t);
-    if(u>1.74&&empty){
-      // The player goes behind the folded duvet, then rests on the pillow.
-      const fold=135+49*(1-ease((u-1.74)/.15));
-      ctx.save();ctx.beginPath();ctx.rect(909,332+fold,169,286-fold);ctx.clip();
-      ctx.drawImage(empty,912,332,162,286);ctx.restore();
-    }
-  }else if(!night){
+  if(night){
+    if(fallback&&!tucked){
+      const [x,y,dir]=nightPath(u),sheet=walk(id);
+      if(sheet)drawNpc(ctx,id,sheet,x-100,y-188,200,dir,t*1000,cast[id][1]+60,true);
+    }else if(!fallback)inhabitant(id,u,reverse,t,empty);
+  }else{
+    const im=poseImage(cast[id][4],0,p.action,t);
     shade(587,590,85);
-    drawNpc(ctx,id,walk(id),487,402,200,'down',t*1000,minute,false);
+    if(im)body(im,587,590,p.action==='eat'?288:258);
+    else if(fallback)drawNpc(ctx,id,walk(id),487,402,200,'down',t*1000,minute,false);
   }
   const dark=.08+.48*ease(u/2)+.06*Math.sin(minute/1440*2*Math.PI+2);
   ctx.fillStyle='rgba(16,26,64,'+dark+')';ctx.fillRect(0,0,1200,750);
@@ -174,7 +209,8 @@ function loop(now){
   const p=npcPose(id,minute);
   panels(id,p);
   // Poll while paused only to resolve newly selected image files.
-  if(now-drawn>=1000/30-1||drawn<0){draw(id,p);drawn=now}
+  const frame=Math.floor(now*fps/1000);
+  if(frame!==drawn){draw(id,p);drawn=frame}
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);

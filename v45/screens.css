@@ -1,0 +1,65 @@
+/* The four approved studio plates sit behind the native menus and progress controls. */
+#stage[data-mode=title]{
+ width:100vw;height:100dvh;max-height:none;aspect-ratio:auto;box-shadow:none;
+ background:linear-gradient(90deg,#102925e0 0%,#19372b96 34%,#102b1700 77%),url(./art/cover.webp) center 48%/cover no-repeat,#223b34
+}
+#stage[data-mode=title] #view{visibility:hidden}
+#stage[data-mode=title] #panel{
+ position:absolute;display:flex!important;flex-direction:column;justify-content:center;align-items:stretch;
+ top:50%!important;left:max(7.5vw,env(safe-area-inset-left))!important;bottom:auto!important;right:auto!important;
+ width:clamp(282px,31vw,394px)!important;transform:translateY(-50%)!important;padding:5px 5px 12px!important;
+ background:none!important;border:0!important;box-shadow:none!important;max-height:95dvh;overflow:auto;gap:9px;
+ color:#fff2d6;font:500 17px/1.5 system-ui,"Microsoft JhengHei",sans-serif;text-align:left;text-shadow:0 2px 9px #0f241f
+}
+#stage .brand45{display:grid;justify-items:start;gap:10px;margin-block:4px 12px}
+#stage .brand45 i{width:45px;aspect-ratio:1;display:grid;place-items:center;border:1px solid #e1c78e;border-radius:50%;font:26px 'Noto Serif TC','PMingLiU',serif;color:#ffdf94}
+#stage .brand45 h1{margin:0;color:#fff1ce;font:700 clamp(64px,min(8.5vw,13vh),118px)/1.1 'Noto Serif TC','Songti TC',PMingLiU,serif;letter-spacing:.12em;text-shadow:0 5px 22px #15291d}
+#stage .brand45 b{font:600 15px Georgia,serif;letter-spacing:.46em;color:#ffe098}
+#stage .brand45 small{font-size:clamp(14px,1.2vw,17px);font-weight:500;letter-spacing:.02em}
+#stage[data-mode=title] #panel button{
+ width:min(100%,300px);min-width:0;max-width:none;min-height:46px;height:auto;color:#423926;
+ border:1px solid #cfb478;background:linear-gradient(#fff9e9,#f2dfba);padding:8px 14px;letter-spacing:.12em;
+ text-shadow:none;font:650 17px/1.35 system-ui,sans-serif;border-radius:10px;box-shadow:inset 0 0 0 2px #fff4d45e,0 4px 10px #141c2338
+}
+#stage[data-mode=title] #panel .primary{background:linear-gradient(#527658,#2a4a3b);color:#fff4d7;border-color:#d4b97a}
+#stage[data-mode=title] #panel button:hover,#stage[data-mode=title] #panel button:focus-visible{outline:2px solid #f3cf83;outline-offset:2px;filter:brightness(1.09)}
+#stage[data-mode=title] #panel [data-act=online-plan]{color:#fff2d5;background:#19372e9c}
+#stage:is([data-mode=single],[data-mode=online-plan]) #view{visibility:hidden}
+#stage:is([data-mode=single],[data-mode=online-plan]){background:linear-gradient(#192c2320,#14292298),url(./art/cover.webp) 65% center/cover}
+#stage:is([data-mode=single],[data-mode=online-plan]) #panel{padding:1rem;background:#fff6dff0;border:1px solid #b6975b;border-radius:15px;box-shadow:0 8px 30px #141e1838}
+#stage #loadgate,#bt-field45 .fload45,.boot45{
+ background:linear-gradient(transparent 26%,#142c2459 56%,#0c231df2 100%),url(./art/loading.webp) 50% center/cover no-repeat,#203a2b;
+ color:#fff2cb;font:500 16px/1.5 system-ui,"Microsoft JhengHei",sans-serif;
+ place-items:end start;text-align:left;align-content:end;padding:0 8% max(6%,env(safe-area-inset-bottom));text-shadow:0 2px 8px #0f2722;
+ box-sizing:border-box
+}
+.boot45{position:fixed;inset:0;display:grid;gap:10px}
+.boot45 b{font:600 36px 'Noto Serif TC',serif;letter-spacing:.18em}
+#stage #loadgate .loadcard,#bt-field45 .floading45{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;color:inherit;text-align:left;width:min(640px,100%);border:none;background:transparent;box-shadow:none;padding:0}
+#stage #loadgate .loadcard strong,#bt-field45 .floading45 h2{margin:0;grid-column:1/-1;font:650 clamp(22px,4vw,34px)/1.4 'Noto Serif TC','PMingLiU',serif;letter-spacing:.07em}
+#stage #loadgate .loadcard p,#bt-field45 .floading45 p{margin:0;font-size:clamp(14px,1.3vw,18px);color:inherit}
+#stage #loadgate .loadcard .loadhint{grid-column:1/-1;font-size:13px;opacity:.94}
+#stage #loadgate .loadbar,#bt-field45 .floading45 progress,.boot45 progress{border:1px solid #d3b06b;background:#223832c4;border-radius:12px;overflow:hidden;height:11px;width:100%;accent-color:#efd792;appearance:none}
+#stage #loadgate .loadbar i,progress::-webkit-progress-value{background:linear-gradient(90deg,#bf9a47,#ffe5a3)}
+#bt-field45 .floading45 progress::-webkit-progress-bar,.boot45 progress::-webkit-progress-bar{background:#233a2f}
+#bt-field45 .floading45 progress{grid-row:3;grid-column:1}
+#bt-field45 .floading45 button{grid-column:2;grid-row:2/4}
+#stage #loadgate .loadcard #loadstatus{grid-column:1/-1}
+#stage #loadgate .loadcard #loadpct{font-variant-numeric:tabular-nums}
+#stage #loadgate .loadcard #loadfail{color:#ffdcab}
+#stage .travel-phone .v44-banner{background-image:linear-gradient(90deg,#162f2df8,#20382d7d 64%,#20382d20),url(./art/cover.webp)}
+@media (max-width:630px) and (orientation:portrait){
+ #stage[data-mode=title]{background-image:linear-gradient(transparent 12%,#132e257d 43%,#152e26fa 97%),url(./art/cover.webp);background-position:77% 50%}
+ #stage[data-mode=title] #panel{top:auto!important;bottom:max(6dvh,env(safe-area-inset-bottom))!important;left:50%!important;transform:translateX(-50%)!important;align-items:center;width:min(93vw,358px)!important;text-align:center}
+ #stage .brand45{justify-items:center}
+ #stage .brand45 i{display:none}
+}
+@media (max-height:565px){
+ #stage .brand45{gap:5px;margin:0 0 4px}
+ #stage .brand45 i,#stage .brand45 small{display:none}
+ #stage .brand45 h1{font-size:clamp(38px,12vh,60px)}
+ #stage .brand45 b{font-size:12px}
+ #stage[data-mode=title] #panel{gap:6px;justify-content:flex-start}
+ #stage[data-mode=title] #panel button{min-height:37px;padding-block:5px;font-size:15px}
+ #stage #loadgate,#bt-field45 .fload45,.boot45{padding-bottom:4%}
+}

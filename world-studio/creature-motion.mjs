@@ -193,7 +193,10 @@ export function render(c,art,u,opts={}){
     const back=dy<0, leader=art.leader[Math.floor(u*8)%4];
     const size=clamp(art.size.height/1.70*155,53,166),distance=clamp(86+art.size.followDistance*5,92,126);
     const human=()=>{const x=256+dx*distance+dy*sin(u*TAU*2)*1.5,y=281+dy*84-3.2*sin(u*TAU*2-.16)**2,h=158,w=h*leader.width/leader.height;if(!opts.transparent)oval(c,x,y,24,6,'#263929',.26);c.drawImage(leader,x-w*.5,y-h,w,h)};
-    const friend=()=>body(c,art,act,u,256-dx*distance,281-dy*84,size,opts);
+    // Pace varies gently over the full pursuit cycle: the companion trails
+    // during the first stride, then catches up during the return stride.
+    const lag=4.6*sin(u*TAU-.48),drift=1.85*cos(u*TAU+.32);
+    const friend=()=>body(c,art,act,u,256-dx*(distance+lag)+dy*drift,281-dy*(84+lag)-dx*drift,size,opts);
     if(back){human();friend()}else{friend();human()}
   }else{
     let scale=act==='mount'?(art.frames?337:208):act==='fly'||p.gait==='飛行'?301:333;

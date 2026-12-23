@@ -24,7 +24,7 @@ function seat(id,d){
 function backdrop(){
  const val=scene?land.value:'paper';stage.dataset.land=val;
  const battle=val==='battle'||val==='cave-battle';
- const path=studio?'/interface-studio/art/'+val+'.webp':'../assets/scenes/battle_bg_'+(val==='battle'?'valley':'cave')+'.webp';
+ const path=studio?'/interface-studio/art/'+val+'.webp':'../v45/art/'+val+'.webp';
  stage.style.backgroundImage=battle?'url("'+path+'")':''
 }
 for(const [selector,key] of [[rate,'speed'],[land,'land']])if([...selector.options].some(o=>o.value===params.get(key)))selector.value=params.get(key);
