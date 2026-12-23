@@ -1,0 +1,43 @@
+.stage.npc44-active #panel{
+ position:absolute!important;inset:0!important;width:auto!important;height:auto!important;
+ max-height:none!important;overflow:visible!important;pointer-events:none;background:none;padding:0;z-index:35
+}
+.stage.npc44-active #log,.stage.npc44-active #prompt{display:none!important}
+.stage.npc44-active .npc44{
+ --port:34%;--inset:clamp(10px,2vw,30px);
+ background:linear-gradient(0deg,#211716b3,transparent 75%);overflow:hidden
+}
+.stage.npc44-active .npc44 .talkportrait{
+ z-index:21;right:3%;width:var(--port);height:86%;max-width:none;
+ bottom:8%;filter:drop-shadow(0 6px 10px #29160866);
+ object-position:bottom center;transform-origin:50% 100%;animation:npc44-enter .23s ease-out both
+}
+.stage.npc44-active .npc44 .talkbox{
+ z-index:22;left:var(--inset);right:var(--inset);bottom:var(--inset);min-height:0!important;
+ padding:clamp(23px,4vh,38px) clamp(14px,2vw,30px) 14px;
+ background:linear-gradient(99deg,#2d211af7 18%,#372519ed 64%,#352118bf);
+ border:2px solid #e9c280;box-shadow:inset 0 0 0 4px #302018ba,inset 0 0 0 5px #efcd8666,0 5px 22px #1109003d
+}
+.stage.npc44-active .npc44 .talkbody{
+ display:flex;max-height:51dvh;overflow-y:auto;overscroll-behavior:contain;
+ padding-right:var(--port);font-size:clamp(16px,1.45vw,23px);line-height:1.6;
+}
+.npc44 .talkbody .card{color:#fff4da;background:none;box-shadow:none;border:none}
+.npc44 .talkname{font-size:clamp(16px,1.42vw,22px);top:-1.25em;letter-spacing:.08em;padding:6px 26px;border-radius:12px}
+.npc44 .npc44-line{min-height:3.25em}
+.npc44 .talkactions{flex-wrap:wrap}
+.stage.npc44-active .npc44 .talkactions button{min-height:42px;flex:1 0 115px;width:auto;text-align:center;pointer-events:auto}
+@keyframes npc44-enter{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:translateX(0)}}
+@media(max-aspect-ratio:1/1){
+ .stage.npc44-active .npc44 .talkportrait{width:74%;height:54%;right:6%;bottom:39%}
+ .stage.npc44-active .npc44 .talkbody{max-height:38dvh;padding-right:0}
+ .stage.npc44-active .npc44 .talkbox{background:#322015ed;bottom:max(12px,env(safe-area-inset-bottom))}
+}
+@media(max-height:510px) and (orientation:landscape){
+ .stage.npc44-active .npc44 .talkbox{padding:18px 14px 6px;right:34%}
+ .stage.npc44-active .npc44 .talkportrait{right:0;bottom:0;height:97%}
+ .stage.npc44-active .npc44 .talkbody{max-height:65dvh;padding-right:0;font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){.stage.npc44-active .npc44 .talkportrait{animation:none}}
+.npc44 .npc44-room{display:flex;align-items:center;justify-content:center;min-height:42px;flex:1 0 115px;color:#ffefc0;border:1px solid #deb071;border-radius:10px;padding:5px 10px;text-decoration:none;pointer-events:auto;font-size:.91em}
+.npc44 .npc44-room:is(:focus-visible,:hover){background:#ffecb830;color:white}

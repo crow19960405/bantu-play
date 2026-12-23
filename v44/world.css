@@ -1,0 +1,6 @@
+/* Painted layers need smooth downsampling even at fractional device scales. */
+.stage:is([data-mode="world"],[data-mode="networld"]) > canvas {
+  image-rendering: auto;
+  touch-action: none;
+  overscroll-behavior: contain;
+}

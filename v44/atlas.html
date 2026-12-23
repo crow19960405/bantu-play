@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#193f36"><title>伴途｜七境會館手帖</title>
+<link rel="icon" href="../favicon.svg"><link rel="stylesheet" href="./atlas.css">
+</head>
+<body>
+<header><nav><a href="../">‹ 伴途試玩版</a><a href="#missions">委託簿</a><a href="#badges">稱號與徽章</a></nav></header>
+<main>
+<div class="intro"><div><p class="kicker">伴 途　／　世 界 設 定 預 覽</p><h1>七境會館手帖</h1></div>
+<div class="journey"><strong id="visited" aria-live="polite">印記　0 / 7</strong><div id="stamps" aria-hidden="true"></div></div></div>
+<div id="regions" class="places" role="group" aria-label="選擇地區"></div>
+<section class="book">
+<div class="guilds" id="guilds" role="group" aria-label="會館與公共建築"></div>
+<article class="plate">
+<div class="caption"><div><p id="loc"></p><h2 id="name"></h2></div><span id="folio"></span></div>
+<button type="button" id="expand" class="drawing" title="放大建築圖稿"><img id="hall" alt=""><span aria-hidden="true">＋</span></button>
+<div id="directions" role="group" aria-label="建築朝向"></div>
+<p id="status" role="status"></p>
+</article>
+<aside class="region">
+<div class="regional-title"><img id="seal" alt=""><div><p id="place"></p><h2 id="theme"></h2></div></div>
+<p id="culture"></p><p id="materials"></p>
+<div id="collection"></div>
+<p id="seal-hint">沿途蒐集七地印記。印記只保留到本頁關閉或重整。</p>
+<button type="button" id="stamp">蓋上旅行印記</button>
+</aside>
+</section>
+<section class="notes" aria-label="會館筆記">
+<article><h2 id="brief"></h2><p id="purpose"></p><dl id="rooms"></dl></article>
+<article id="missions"><div class="line"><h2>委託簿</h2><label>範圍 <select id="scope"><option value="current">所選會館</option><option value="all">全部 15 件</option></select></label></div>
+<p id="rules"></p><div id="jobs"></div>
+<p class="fine">任務為同行試玩規則預覽。本頁無法接取委託或領取獎勵。</p></article>
+</section>
+<section id="badges"><p class="kicker">旅 人 識 別</p><h2>稱號與特殊徽記</h2><div id="ranks"></div></section>
+<footer>圖稿與資格條件仍可調整。閱覽手帖不會改動試玩版角色、物品或存檔。</footer>
+</main>
+<dialog id="lightbox" aria-labelledby="caption"><form method="dialog"><button aria-label="關閉大圖">×</button></form><img id="closeup" alt=""><p id="caption"></p></dialog>
+<script type="module" src="./atlas.mjs"></script>
+</body></html>

@@ -1,0 +1,14 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>伴途｜旅途原聲</title><link rel="stylesheet" href="music.css"></head><body>
+<main class="soundstage"><header class="top"><a href="../">伴途・旅人試玩</a><nav><a href="./atlas.html">會館手帖</a><a href="./day.html">村民日常</a><button data-audio-toggle>靜音</button></nav></header>
+<section class="paper sounds"><h2>旅途原聲</h2><p>試聽探索與切磋的配樂、環境音和動作音效。音量只套用於此處，切換音檔會停止上一段。</p><article id="rows"></article><div id="levels"></div><p role="status" id="info">選擇一段原聲開始試聽</p><button id="stop">停止試聽</button></section></main>
+<script type="module">
+import {names,ambience,audition,settings,configure,stopPreview} from './audio.mjs';
+ambience('off');const $=id=>document.getElementById(id);const data=await fetch('./sound/manifest.json').then(r=>r.json());
+for(const [k,v] of Object.entries(names)){
+ const row=document.createElement('div');row.className='line';row.innerHTML='<div><b>'+v+'</b><small>'+data[k].seconds+' 秒</small></div><button data-play="'+k+'">試聽</button><a href="./sound/'+k+'.mp3" download>MP3</a>';row.querySelector('button').onclick=()=>{document.querySelectorAll('.active').forEach(b=>b.classList.remove('active'));row.classList.add('active');audition(k);$('info').textContent='已選取「'+v+'」'};$('rows').append(row)
+}
+for(const [k,label] of Object.entries({music:'配樂',ambient:'環境',sfx:'動作'})){
+ const row=document.createElement('label');row.textContent=label;const input=document.createElement('input');input.type='range';input.max=100;input.value=settings()[k];input.oninput=()=>configure({[k]:+input.value});row.append(input);$('levels').append(row)
+}
+$('stop').onclick=()=>{stopPreview();document.querySelectorAll('.active').forEach(b=>b.classList.remove('active'));$('info').textContent='已停止'};document.addEventListener('bantu-audio-error',()=>{$('info').textContent='音檔未能播放，請確認網路及瀏覽器聲音設定。'})
+</script></body></html>

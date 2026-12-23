@@ -1,0 +1,179 @@
+/* The stage and console are separate tracks. No menu, dialogue, party or
+   playback control is positioned on the painted battlefield. */
+#stage[data-bantu-battle]{
+  --scene:min(68dvh,100dvh - 230px,56vw);
+  --edge:clamp(10px,1.8vw,26px);
+  box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr);
+  grid-template-rows:minmax(0,var(--scene)) minmax(0,1fr);
+  width:min(100vw,1560px,178dvh);height:100dvh;max-height:100dvh;
+  aspect-ratio:auto;isolation:isolate;touch-action:pan-y;
+  margin:0;background:#17362c;overflow:hidden;padding-top:env(safe-area-inset-top);
+}
+#stage[data-bantu-battle] #view{
+  grid-area:1/1;display:block;position:static;inset:auto;transform:none;
+  width:100%;height:100%;min-width:0;min-height:0;max-height:none;
+  object-fit:fill;background:#304936;outline-offset:-4px
+}
+#stage[data-bantu-battle] .hud{
+  grid-area:2/1;position:relative;inset:auto;
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(355px,37%);
+  grid-template-areas:"log speed" "panel panel" "party party";grid-auto-rows:max-content;
+  align-content:start;align-items:center;gap:8px 14px;
+  min-height:0;min-width:0;width:100%;height:100%;pointer-events:auto;
+  padding:10px max(var(--edge),env(safe-area-inset-right)) max(9px,env(safe-area-inset-bottom)) max(var(--edge),env(safe-area-inset-left));
+  overflow:auto;overscroll-behavior:contain;touch-action:pan-y;
+  background:radial-gradient(ellipse at 28% 0,#315543 0%,#203f33 48%,#18342a 92%);
+  border-top:3px solid #d6af67;box-shadow:inset 0 3px 0 #112c25,inset 0 5px 0 #aa834a;
+  scrollbar-width:thin;scrollbar-color:#b0915f #182d23;
+}
+#stage[data-bantu-battle] .hud>:is(#panel,#party,#log,#speeddock){
+  position:static;inset:auto;transform:none;min-width:0;width:100%;max-width:none;
+  min-height:0!important;max-height:none!important;height:auto!important;
+  margin:0;pointer-events:auto;touch-action:pan-y;flex:none;overflow:visible
+}
+#stage[data-bantu-battle] .hud>:is(#panel,#party,#log,#speeddock):empty,
+#stage[data-bantu-battle] .hud>[hidden],
+#stage[data-bantu-battle] .hud>:is(#chatdock,#dpad,#act,#prompt,#itemgain,#hotbar,#worldacts,.toptools,#phonefab){display:none!important}
+#stage[data-bantu-battle] #log:not(:empty){
+  grid-area:log;display:block;text-align:left;background:none;box-shadow:none;
+  border:0;color:#fff4d8;padding:5px 2px;font-size:clamp(16px,1.56vw,21px);line-height:1.48;
+  text-shadow:0 1px 1px #0c211a;overflow-wrap:anywhere
+}
+#stage[data-bantu-battle] #log::after{content:none}
+#stage[data-bantu-battle] #log .talktools{float:right;margin:0 0 0 8px}
+#stage[data-bantu-battle] #log .talkbody{display:block;padding:0;margin:0}
+#stage[data-bantu-battle] #speeddock{
+  grid-area:speed;display:flex;align-items:center;justify-content:space-around;
+  min-width:0;gap:2px;background:#112e2599;box-shadow:inset 0 0 0 1px #688168;
+  border-radius:11px;padding:2px 3px
+}
+#stage[data-bantu-battle] #speeddock span{display:none}
+#stage[data-bantu-battle] #speeddock button{
+  color:#faf1d9;background:transparent;box-shadow:none;border:0;outline:none;border-radius:8px;
+  padding:3px 6px;min-width:0;height:40px;min-height:40px;font-size:14px;line-height:1.25;flex:1 1 auto
+}
+#stage[data-bantu-battle] #speeddock button.on{background:#f4e5c3;color:#2d4739}
+#stage[data-bantu-battle] .hud #panel{
+  grid-area:panel;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));
+  grid-template-rows:none;grid-auto-rows:auto;gap:8px;align-content:start;align-items:stretch;
+  border:0;border-radius:0;padding:1px 0;background:none;box-shadow:none;overflow:visible
+}
+#stage[data-bantu-battle] #panel>:is(.card,.battlebag,.catchmenu,.battleshell,.cmdgrid,.v44-notes,.talkstage,.talkbox){
+  grid-column:1/-1;width:100%;min-width:0;max-width:none;
+  flex:none;height:auto;min-height:0;max-height:none;overflow:visible
+}
+#stage[data-bantu-battle] #panel .talkstage,#stage[data-bantu-battle] #panel .talkbox{
+  inset:auto;position:relative;padding:10px 4px;min-height:0!important
+}
+#stage[data-bantu-battle] #panel .talkportrait{display:none}
+#stage[data-bantu-battle] #panel .card{
+  color:#402f21;background:#fff4db;border:1px solid #c79f56;border-radius:10px;
+  box-shadow:none;text-shadow:none;padding:9px 13px;overflow-wrap:anywhere
+}
+#stage[data-bantu-battle] #panel button{
+  font-size:16px;line-height:1.36;min-height:45px;min-width:0;max-width:none;height:auto;
+  padding:7px 10px;background:linear-gradient(#fff6df,#eddbb5);color:#3b3020;
+  border:1px solid #c49b53;border-radius:11px;box-shadow:inset 0 0 0 2px #fff3,0 2px 0 #10241c;
+  touch-action:manipulation;white-space:normal;overflow-wrap:anywhere
+}
+#stage[data-bantu-battle] #panel button.primary{color:#fff7df;background:#316d51;border-color:#e4c387}
+#stage[data-bantu-battle] #panel button:disabled{opacity:.71;filter:saturate(.46)}
+#stage[data-bantu-battle] #panel button.focus:not(:disabled),#stage[data-bantu-battle] .hud :is(button,summary):focus-visible{
+  outline:2px solid #fff3bc;outline-offset:2px;filter:brightness(1.07)
+}
+#stage[data-bantu-battle] #panel button:not(:disabled):hover{filter:brightness(1.08)}
+#stage[data-bantu-battle] #panel .battleshell{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;align-items:start
+}
+#stage[data-bantu-battle] #panel .cmdgrid{
+  grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+  grid-template-rows:auto;gap:clamp(5px,1vw,14px);min-height:0;height:auto
+}
+#stage[data-bantu-battle] #panel button.cmd{
+  min-height:66px;padding:9px 5px;color:#fff7df;font-size:clamp(18px,1.45vw,24px);
+  display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;
+  border:1.5px solid #d7b778;border-radius:13px;
+  text-shadow:0 1px 1px #1c271e99;background:linear-gradient(170deg,#ffffff22,#0001),var(--paint);
+  box-shadow:inset 0 0 0 3px #00000020,inset 0 0 0 4px #fff2c32e,0 3px 0 #11271d
+}
+#stage[data-bantu-battle] #panel .cmd svg{flex:none;stroke:#ffeab8}
+#stage[data-bantu-battle] #panel .cmd.fight{--paint:#a9482f}
+#stage[data-bantu-battle] #panel .cmd.bag{--paint:#28666c}
+#stage[data-bantu-battle] #panel .cmd.party{--paint:#407952}
+#stage[data-bantu-battle] #panel .cmd.catch{--paint:#96602e}
+#stage[data-bantu-battle] #panel .cmd.run{--paint:#5c557b}
+#stage[data-bantu-battle] #panel .cmd small{color:#fff5dc;line-height:1.2;font-size:13px}
+#stage[data-bantu-battle] #panel .battleshell .battlefocus{
+  grid-column:1;display:flex;flex-wrap:wrap;align-items:center;gap:5px;
+  background:none;color:#ffefce;border:0;padding:0;min-width:0
+}
+#stage[data-bantu-battle] #panel .battlefocus p{display:block;margin:0;line-height:1.5}
+#stage[data-bantu-battle] #panel .battlepassive{display:block}
+#stage[data-bantu-battle] #panel .battlefocus p:has(.statuschip){display:flex;flex-wrap:wrap;gap:4px}
+#stage[data-bantu-battle] #panel :is(.starbtn,.statuschip,[data-act="battle-log"]){
+  font-size:14px;min-height:42px;border:1px solid #c5ad7691;border-radius:9px;background:#12342899;
+  box-shadow:none;color:#f6e5c6;padding:6px 10px;margin:0
+}
+#stage[data-bantu-battle] #panel .v44-notes{color:#f6e5c6;min-width:0}
+#stage[data-bantu-battle] #panel .card:not(.battlefocus) .v44-notes{color:#4b3828}
+#stage[data-bantu-battle] #panel .v44-notes summary{padding:8px 6px;cursor:pointer;font-size:14px}
+#stage[data-bantu-battle] #panel .v44-notes[open]{width:100%;flex:1 0 100%}
+#stage[data-bantu-battle] #panel .v44-notes .battleline{font-size:14px}
+#stage[data-bantu-battle] #panel:has(.movecard){
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))
+}
+#stage[data-bantu-battle] #panel button.movecard{padding:8px 12px;align-items:flex-start;text-align:left;gap:2px}
+#stage[data-bantu-battle] #panel .movecard .movename{font-size:17px}
+#stage[data-bantu-battle] #panel .movecard small{font-size:14px}
+#stage[data-bantu-battle] #panel .movecard .key{margin-right:5px}
+#stage[data-bantu-battle] #panel .movecard .pill{box-shadow:inset 0 0 0 30px #25180540}
+#stage[data-bantu-battle] #panel .catchmenu{display:flex;flex-direction:column;gap:7px}
+#stage[data-bantu-battle] #panel :is(.catchnote,.catchpreview,.catchmain,.catchfood){height:auto;max-height:none;overflow:visible;font-size:15px;line-height:1.45}
+#stage[data-bantu-battle] #panel .v44-tools,#stage[data-bantu-battle] #panel .battlebaglist{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,162px),1fr));gap:8px;min-width:0;overflow:visible
+}
+#stage[data-bantu-battle] #panel .battlebaglist .card{grid-column:1/-1}
+#stage[data-bantu-battle] #panel .battlebagback{padding-top:6px;position:static}
+#stage[data-bantu-battle] #panel .battlebagback button{width:100%}
+#stage[data-bantu-battle] #panel:has(.switchrow){grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr))}
+#stage[data-bantu-battle] #panel button.switchrow{display:grid;grid-template-columns:1fr auto;gap:4px;text-align:left;padding:9px 12px}
+#stage[data-bantu-battle] #panel .switchmeta{grid-column:1/-1;flex-wrap:wrap;gap:3px 10px;font-size:13px}
+#stage[data-bantu-battle] #panel :is(.switchname,.switchhp){white-space:normal}
+#stage[data-bantu-battle] .hud #party{
+ grid-area:party;flex-flow:row nowrap;gap:6px;overflow-x:auto;padding:1px 0;width:100%;max-width:100%;
+ touch-action:pan-x pan-y;scrollbar-width:thin
+}
+#stage[data-bantu-battle] #party button{margin:0;min-height:42px;min-width:max-content;padding:4px 9px;font-size:14px}
+#stage[data-bantu-battle] .hud:not(:has(.cmdgrid)) #party{display:none}
+@media(max-width:850px),(orientation:portrait){
+ #stage[data-bantu-battle]{width:100vw;--scene:min(58dvh,100dvh - 256px,108vw)}
+ #stage[data-bantu-battle] .hud{grid-template-columns:minmax(0,1fr);grid-template-areas:"log" "panel" "speed" "party";gap:6px}
+ #stage[data-bantu-battle] #log:not(:empty){font-size:17px;padding:3px 0}
+ #stage[data-bantu-battle] #panel:has(.movecard){grid-template-columns:repeat(2,minmax(0,1fr))}
+ #stage[data-bantu-battle] #panel button.cmd{flex-direction:column;flex-wrap:nowrap;gap:3px;font-size:16px;padding:7px 1px;min-height:66px}
+ #stage[data-bantu-battle] #panel button.cmd small{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #stage[data-bantu-battle] #panel .battleshell{gap:6px}
+ #stage[data-bantu-battle] #panel .battleshell .battlefocus{gap:4px}
+ #stage[data-bantu-battle] #panel .battleshell :is(.statuschip,.starbtn,[data-act="battle-log"]){padding:4px 6px;min-height:44px;font-size:13px}
+ #stage[data-bantu-battle] #panel .v44-tools{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #stage[data-bantu-battle] #panel button.movecard{padding:6px 8px}
+ #stage[data-bantu-battle] #panel button.movecard .movename{font-size:15px}
+ #stage[data-bantu-battle] #panel .movestat{font-size:13px}
+ #stage[data-bantu-battle] #speeddock button{min-height:44px;font-size:13px}
+}
+@media(orientation:landscape) and (max-height:540px){
+ #stage[data-bantu-battle]{width:min(100vw,248dvh);--scene:55dvh}
+ #stage[data-bantu-battle] .hud{grid-template-columns:minmax(0,1fr) minmax(320px,41%);grid-template-areas:"panel panel" "log speed" "party party";gap:6px;padding-top:8px}
+ #stage[data-bantu-battle] #panel button.cmd{flex-direction:row;flex-wrap:nowrap;gap:5px;font-size:16px;padding:4px;min-height:46px}
+ #stage[data-bantu-battle] #panel button.cmd small{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #stage[data-bantu-battle] #panel:has(.movecard){grid-template-columns:repeat(auto-fit,minmax(min(100%,156px),1fr))}
+ #stage[data-bantu-battle] #panel button.movecard{padding:5px 7px;gap:1px}
+ #stage[data-bantu-battle] #panel button.movecard .movename{font-size:15px}
+ #stage[data-bantu-battle] #panel .movestat{font-size:12px}
+ #stage[data-bantu-battle] #log:not(:empty){font-size:15px}
+}
+@media(max-width:590px) and (orientation:landscape){
+ #stage[data-bantu-battle] .hud{grid-template-columns:minmax(0,1fr);grid-template-areas:"panel" "log" "speed" "party"}
+}
+@media(max-height:440px) and (orientation:portrait){#stage[data-bantu-battle]{--scene:48dvh}}
+@media(prefers-reduced-motion:reduce){#stage[data-bantu-battle] *{animation:none!important;transition:none!important}}

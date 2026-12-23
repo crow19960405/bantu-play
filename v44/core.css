@@ -1,0 +1,76 @@
+/* One reserved row of six travel entries. Four world actions share a separate grid. */
+#stage:is([data-mode=world],[data-mode=networld]){
+ --pad:144px;--pad-y:12px;--action:196px;--mx:max(14px,env(safe-area-inset-left));--rx:max(14px,env(safe-area-inset-right));--base:max(var(--pad-y),env(safe-area-inset-bottom));
+ --amber:#c39852;--cream:#fff7df;--brown:#54371b
+}
+#stage:is([data-mode=world],[data-mode=networld]) #hotbar:not([hidden]){
+ position:absolute!important;left:calc(var(--mx) + var(--pad) + 12px)!important;right:calc(var(--rx) + var(--action) + 12px)!important;top:auto!important;bottom:var(--base)!important;
+ margin:0 auto!important;padding:5px!important;transform:none!important;width:auto!important;max-width:590px!important;min-width:0!important;display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px!important;max-height:none!important;height:auto!important;
+ background:#fff2cded;border:1px solid #a77b42;box-shadow:0 3px 9px #32170452,inset 0 0 0 2px #fffaf0aa;border-radius:14px
+}
+#stage:is([data-mode=world],[data-mode=networld]) #hotbar button,#stage:is([data-mode=world],[data-mode=networld]) #worldacts button:not([hidden]){
+ position:static!important;display:flex!important;justify-content:center;align-items:center;gap:4px;padding:4px!important;margin:0!important;text-align:center;white-space:nowrap;min-width:0!important;max-width:100%!important;width:100%!important;height:44px!important;min-height:44px!important;border:1px solid #a37d4e;border-radius:9px;font-size:15px;line-height:1.2;pointer-events:auto
+}
+#stage #hotbar .v44-phone img{height:27px;width:27px;object-fit:contain}
+#stage:is([data-mode=world],[data-mode=networld]) #worldacts{
+ display:grid!important;position:absolute;inset:auto var(--rx) var(--base) auto!important;width:var(--action);grid-template:repeat(2,44px)/repeat(2,minmax(0,1fr));gap:6px;z-index:5
+}
+#stage #worldacts #act{grid-area:1/1}
+#stage #worldacts #skillbtn{grid-area:1/2}
+#stage #worldacts #ridebtn{grid-area:2/1}
+#stage #worldacts #runbtn{grid-area:2/2}
+#stage:is([data-mode=world],[data-mode=networld]) #worldacts button[hidden]{display:none!important}
+#stage:is([data-mode=world],[data-mode=networld]) #dpad{
+ display:grid!important;inset:auto auto var(--base) var(--mx)!important;width:var(--pad)!important;height:var(--pad)!important;gap:3px!important;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:0!important;background:transparent;z-index:6
+}
+#stage #dpad button{min-width:0!important;min-height:0!important;width:100%;height:100%;padding:0;font-size:15px;pointer-events:auto;border-radius:11px}
+#stage:is([data-mode=world],[data-mode=networld]) #chatdock{bottom:calc(var(--base) + 111px);right:var(--rx)}
+#stage:is([data-mode=world],[data-mode=networld])[data-dialog=open] :is(#worldacts,#dpad,#hotbar),#stage:has(#panel :is(.settlecard,.challengeask,.catchresult)) :is(#worldacts,#dpad,#hotbar){visibility:hidden;pointer-events:none}
+#v44-trail{display:none}
+#stage .v44-banner{background:linear-gradient(90deg,#1c3c33f5,#365e4a9c 52%,transparent),url(./banner.webp) 50% 46%/cover;border-radius:14px;padding:1rem;color:#fffbe4;text-align:left;display:grid;gap:3px}
+.v44-banner b{font-size:22px;letter-spacing:.1em}
+#stage .travel-phone{max-width:680px;margin:0 auto;padding:6px;height:100%;overflow:auto;touch-action:pan-y;overscroll-behavior:contain}
+#stage .v44-apps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:9px 0}
+#stage #panel .v44-apps button{display:grid;justify-content:center;justify-items:center;gap:4px;border:1px solid transparent;color:#3d341d;background:transparent;padding:6px 2px;box-shadow:none;min-width:0;margin:0;font-size:15px}
+#stage #panel .v44-apps button:is(:hover,:focus-visible,.sel){background:#fff8e6;border-color:#b7925c}
+.v44-apps img{width:clamp(42px,7.5dvh,74px);height:auto;filter:drop-shadow(0 2px 2px #3c231437)}
+#stage[data-mode=phone] .bookbody{overflow:auto;touch-action:pan-y}
+@media(max-width:1050px),(max-height:565px){
+ #stage:is([data-mode=world],[data-mode=networld]){--mx:max(8px,env(safe-area-inset-left));--rx:max(8px,env(safe-area-inset-right));--action:148px;--pad:138px;--pad-y:8px}
+ #stage:is([data-mode=world],[data-mode=networld]) #hotbar .key,#stage #hotbar .v44-phone img,#stage #worldacts .keypill{display:none}
+ #stage:is([data-mode=world],[data-mode=networld]) #hotbar:not([hidden]){gap:3px!important;max-width:474px!important}
+ #stage:is([data-mode=world],[data-mode=networld]) #hotbar button,#stage:is([data-mode=world],[data-mode=networld]) #worldacts button:not([hidden]){font-size:14px}
+ #stage:is([data-mode=world],[data-mode=networld]) #party{display:none;left:8px;top:50px;max-height:calc(100% - 205px);overflow:auto;touch-action:pan-y;max-width:47%;z-index:7}
+ #stage:is([data-mode=world],[data-mode=networld]).tray-open #party{display:flex}
+ #v44-trail:not([hidden]){pointer-events:auto;background:#fcedc7;color:#402919;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;border:1px solid #95643d;min-height:32px}
+ #stage:is([data-mode=world],[data-mode=networld]) #prompt.tracking{top:53px;bottom:auto;left:auto;right:var(--rx);max-width:33%;max-height:calc(100% - 180px);overflow:auto;padding:6px;touch-action:pan-y;font-size:13px}
+}
+@media(max-width:710px) and (orientation:landscape){
+ #stage:is([data-mode=world],[data-mode=networld]) #hotbar:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr));max-width:268px!important;left:calc(var(--mx) + var(--pad) + 5px)!important;right:calc(var(--rx) + var(--action) + 5px)!important}
+}
+@media(orientation:portrait){
+ #stage:is([data-mode=world],[data-mode=networld]){aspect-ratio:auto!important;width:100vw;height:100dvh!important;max-height:100dvh;--pad:138px;--action:min(45vw,204px);--map-h:calc(100dvh - var(--base) - 259px);background:linear-gradient(#153d30,#243b30 62%,#193328);--pad-y:10px}
+ #stage:is([data-mode=world],[data-mode=networld])::after{display:none}
+ #stage:is([data-mode=world],[data-mode=networld]) #view{position:absolute;left:0;top:0;width:100%;height:var(--map-h);object-fit:contain;object-position:center center}
+ #stage:is([data-mode=world],[data-mode=networld]) #hotbar:not([hidden]){bottom:calc(var(--base) + 148px)!important;grid-template-columns:repeat(3,minmax(0,1fr));left:var(--mx)!important;right:var(--rx)!important;max-width:620px!important}
+ #stage:is([data-mode=world],[data-mode=networld]) #hotbar .v44-phone img{display:block}
+ #stage:is([data-mode=world],[data-mode=networld]) #worldacts{bottom:calc(var(--base) + 22px)!important}
+ #stage:is([data-mode=world],[data-mode=networld]) #party{top:58px;max-width:calc(100% - 16px);max-height:calc(var(--map-h) - 66px)}
+ #stage:is([data-mode=world],[data-mode=networld]) #prompt.tracking{left:8px;right:8px;top:auto;bottom:calc(var(--base) + 263px);max-width:none;max-height:82px;margin:auto;overflow:auto}
+ #stage:is([data-mode=world],[data-mode=networld]) #prompt.tracking strong{display:inline;margin:0 2px}
+ #stage:is([data-mode=world],[data-mode=networld]) #chatdock{bottom:calc(var(--base) + 268px)}
+ #stage:is([data-mode=world],[data-mode=networld]) .toptools{top:max(4px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);max-width:96%}
+ #stage[data-mode=phone] .v44-apps{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #stage:is([data-mode=title],[data-mode=single],[data-mode=online-plan],[data-mode=name],[data-mode=pick],[data-mode=quiz]){width:100vw;height:100dvh;aspect-ratio:auto}
+ #stage:is([data-mode=title],[data-mode=single],[data-mode=online-plan],[data-mode=name],[data-mode=pick],[data-mode=quiz]) #view{object-fit:cover}
+ #stage:is([data-mode=title],[data-mode=single],[data-mode=online-plan],[data-mode=name],[data-mode=pick],[data-mode=quiz]) #panel{width:calc(100% - 36px);max-height:65dvh;max-width:440px;overflow:auto;touch-action:pan-y;inset:auto 0 max(24px,env(safe-area-inset-bottom));transform:none;margin:auto}
+}
+@media(max-height:490px){#stage .v44-banner{display:none}#stage .v44-apps{gap:3px}#stage #panel .v44-apps button{display:flex;gap:4px;align-items:center;font-size:13px}#stage .v44-apps img{width:25px}}
+#stage[data-mode=world] :is(#phonefab,#phoneopen){display:none!important}
+#stage #hotbar[hidden]{display:none!important}
+/* Reserve the action button for the verb. Keyboard hints stay in the handbook. */
+#stage #worldacts button .keypill{display:none!important}
+#stage #worldacts button{overflow:hidden;text-overflow:ellipsis}
+#stage .v44-banner{position:relative;padding-right:124px}
+#stage #panel .v44-day{position:absolute;right:9px;bottom:10px;min-height:44px;width:auto;color:#f8f3dd;background:#203d31eb;border:1px solid #d6ba78;border-radius:10px;padding:6px 10px;font-size:14px}
+@media(max-width:430px){#stage .v44-banner b{font-size:18px}#stage .v44-banner small{font-size:12px}#stage .v44-banner{padding:12px 108px 12px 8px;min-height:72px}#stage #panel .v44-day{padding:6px}}

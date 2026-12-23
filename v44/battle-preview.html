@@ -1,0 +1,60 @@
+<!doctype html><html lang="zh-Hant"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>伴途｜戰鬥版面試看</title>
+<link rel="stylesheet" href="../assets/index-59RKJl5y.css"><link rel="stylesheet" href="./battle.css">
+<style>
+@font-face{font-family:Cubic11;src:url(../fonts/Cubic_11.ttf)format("truetype");font-weight:400 800;font-display:swap}
+#stage .preview-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;grid-area:party;font-size:14px;line-height:1.5}
+.preview-controls select{border:1px solid #dbbc81;background:#ecdfba;color:#2a3825;border-radius:8px;min-height:42px;font:inherit;padding:2px 8px}.preview-controls a{color:#ffe8aa}
+</style>
+</head>
+<body><main id="stage" class="stage" data-mode="battle" data-bantu-battle>
+<canvas width="1280" height="540" id="view"></canvas>
+<div class="hud">
+<div id="log">墨金總裁要怎麼做？</div>
+<div id="speeddock"><button data-act="pace" class="on">正常</button><button data-act="fast">兩倍速</button><button data-act="pause">暫停動作</button></div>
+<div id="panel" aria-label="戰鬥操作"></div>
+<div class="preview-controls"><label>地區 <select id="scene"><option value="valley">晨露山谷</option><option value="track">礦洞棧道</option><option value="cave">晶石洞窟</option><option value="farm">田埂</option><option value="lake">湖畔</option></select></label>
+<span>版面試看・不讀寫存檔</span><a href="../">返回試玩版</a></div>
+</div></main>
+<script type="module">
+import './assets.mjs';
+import {drawBattle,fitCanvas,prepareControls} from './battle.mjs';
+const el=id=>document.getElementById(id),stage=el('stage'),panel=el('panel'),canvas=el('view'),scene=el('scene'),ctx=canvas.getContext('2d');
+const params=new URLSearchParams(location.search),art=new Image();
+const left={speciesId:3,name:'墨金總裁',level:24,hp:117,max:138,typeName:'金、風',stars:3,shownExp:38,expNext:62},right={speciesId:9,name:'灰水靈貓',level:19,hp:76,max:114,typeName:'水',stars:2,wild:true};
+const engine={image:()=>art.naturalWidth?art:null,effects:()=>true,moves(){},fallback(){}};
+let rate=1,last=0,elapsed=0;
+function frame(now){
+ if(!document.hidden){
+ fitCanvas(canvas);
+ if(last)elapsed+=Math.min(48,now-last)*rate;
+ let q=elapsed%5100,side=+(q>2550),t=q%2550/1030;
+ drawBattle(ctx,{timeMs:elapsed,scene:scene.value,you:left,foe:right,hpLabel:'生命',
+   moveFx:t<1?{side,t,style:'pounce',kind:'metal'}:null,
+   hitFlash:t>.68&&t<.96?{side:1-side,t:(t-.68)/.28}:null},engine)
+ }
+ last=now;requestAnimationFrame(frame)
+}
+function background(){art.src='../assets/scenes/battle_bg_'+scene.value+'.webp'}
+if([...scene.options].some(o=>o.value===params.get('scene')))scene.value=params.get('scene');
+background();scene.onchange=background;
+const cmd=(k,name,cls='')=>'<button class="'+cls+'" data-act="'+k+'">'+name+'</button>';
+const back=cmd('main','返回');
+const main='<div class="battleshell"><div class="card battlefocus"><p class="battleline">先手依速度估計</p><p>'+cmd('notes','我方正常','statuschip')+cmd('notes','對方正常','statuschip')+'</p>'+cmd('notes','行動星說明','starbtn')+'</div><div class="cmdgrid">'+cmd('moves','技能','cmd fight')+cmd('items','背包','cmd bag')+cmd('party','換人','cmd party')+cmd('catch','收服','cmd catch')+cmd('run','逃跑','cmd run')+'</div>'+cmd('notes','回合摘要')+'</div>';
+const menus={
+ main,
+ moves:['墨羽鎏金陣','飛羽連擊','鋼羽守護','墨金裁決'].map((s,i)=>'<button class="movecard" data-act="main"><span class="movename"><span class="key">'+(i+1)+'</span>'+s+'</span><span class="movestat">金・特殊　威力 '+(40+i*8)+'　命中 95</span><small>一般效果</small></button>').join('')+back,
+ party:['墨墨','阿柴','灰灰'].map(s=>cmd('main','<span class="switchname">'+s+'</span><span class="switchhp">生命 28／32</span><span class="switchmeta">等級 6　可換上</span>','switchrow')).join('')+back,
+ items:'<div class="battlebag"><div class="battlebaglist">'+cmd('main','回復藥 × 3')+cmd('main','捕獲籠 × 2')+'</div><div class="battlebagback">'+back+'</div></div>',
+ catch:'<div class="catchmenu"><p class="catchnote">先削弱再放籠，也可以用食物或音樂溝通。</p><div class="catchmain">捕獲籠 48% ・ 溝通 37%</div><div class="catchpreview">依體力、狀態與工具估算。</div>'+cmd('cage','放置捕獲籠')+cmd('bond','嘗試溝通')+back+'</div>',
+ cage:'<div class="card catchnote">選擇捕獲籠</div>'+cmd('main','捕獲籠 × 2')+back,
+ bond:'<div class="card catchnote">牠正觀察著你。</div>'+cmd('main','食物')+cmd('main','音樂')+back,
+ run:'<div class="card">結束試看？</div>'+back,
+ notes:'<div class="card">此頁僅預覽對戰版面，試玩版會依遊戲進度顯示回合紀錄。</div>'+back
+};
+function show(k){panel.dataset.menu=k;panel.innerHTML=Object.hasOwn(menus,k)?menus[k]:main;el('log').textContent=k==='main'?'墨金總裁要怎麼做？':'';prepareControls({panel,stage,canvas},'battle')}
+panel.onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.act)};
+el('speeddock').onclick=e=>{const b=e.target.closest('button');if(!b)return;rate=b.dataset.act==='fast'?2:b.dataset.act==='pause'?0:1;for(const u of el('speeddock').children)u.classList.toggle('on',u===b)};
+show(params.get('menu')||'main');requestAnimationFrame(frame)
+</script></body></html>

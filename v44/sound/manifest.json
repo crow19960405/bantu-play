@@ -1,0 +1,68 @@
+{
+  "theme": {
+    "seconds": 24.0,
+    "sourcePeak": 10515,
+    "sourceRms": 2153.21,
+    "file": "theme.mp3"
+  },
+  "brook": {
+    "seconds": 15.0,
+    "sourcePeak": 206,
+    "sourceRms": 26.1,
+    "file": "brook.mp3"
+  },
+  "mount": {
+    "seconds": 1.1,
+    "sourcePeak": 2029,
+    "sourceRms": 101.2,
+    "file": "mount.mp3"
+  },
+  "battle": {
+    "seconds": 32.0,
+    "sourcePeak": 13661,
+    "sourceRms": 2173.65,
+    "file": "battle.mp3"
+  },
+  "fly": {
+    "seconds": 1.1,
+    "sourcePeak": 9060,
+    "sourceRms": 922.76,
+    "file": "fly.mp3"
+  },
+  "skill": {
+    "seconds": 1.5,
+    "sourcePeak": 442,
+    "sourceRms": 62.55,
+    "file": "skill.mp3"
+  },
+  "walk": {
+    "seconds": 0.6,
+    "sourcePeak": 7967,
+    "sourceRms": 292.66,
+    "file": "walk.mp3"
+  },
+  "hit": {
+    "seconds": 0.8,
+    "sourcePeak": 22907,
+    "sourceRms": 1619.81,
+    "file": "hit.mp3"
+  },
+  "water": {
+    "seconds": 1.3,
+    "sourcePeak": 9136,
+    "sourceRms": 1216.6,
+    "file": "water.mp3"
+  },
+  "win": {
+    "seconds": 3.2,
+    "sourcePeak": 11865,
+    "sourceRms": 2879.55,
+    "file": "win.mp3"
+  },
+  "open": {
+    "seconds": 0.6,
+    "sourcePeak": 10550,
+    "sourceRms": 619.76,
+    "file": "open.mp3"
+  }
+}
