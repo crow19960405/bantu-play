@@ -1,6 +1,7 @@
+import {drawCel51} from '../v51/cels.mjs';
 // NPC data, props and four-way art adapted directly from the management centre.
 import {routineFrame,routineProp,routineDuration} from './routines.mjs';
-import {HEIGHT,FOOT,stature} from '../v49/measure.mjs';
+import {HEIGHT,FOOT,stature,peopleCm} from '../v49/measure.mjs';
 import {media} from './data.mjs';
 import {cleanSprite} from './edge.mjs';
 import {heightStep,altitude,HEIGHT_DIRS as DIRS} from './runtime.mjs';
@@ -228,12 +229,15 @@ function tailoring(c,id,d,action,u,p){
 function profileStride(c,a,id,p,run){
  const long=[96,98,103,125,127,129,133,134,135].includes(id);
  const cuff=({96:25,98:13,99:18,100:35,101:33,102:34,103:27,124:36,125:23,126:36,127:24,128:33,129:26,130:36,131:35,132:35,133:34,134:23,135:28})[id]||31;
- const top=a.b-cuff,knee=a.b-45,sign=p.side,reach=Math.min(run?43:33,cuff+7);
+ const top=a.b-cuff,knee=a.b-45,sign=p.side,reach=run?48:long?35:41;
  if(id===135){const edge=sign<0?84:163;c.drawImage(a.base,edge,a.hip-7,12,256-a.hip,edge,a.hip-7,12,256-a.hip)}
  const center=a.ankle,left=center-(sign===1?20:id===135?30:36),width=id===135?49:56;
  for(const leg of [-1,1]){
-  const phase=leg*p.w;
-  const swing=Math.max(0,leg*p.cos);
+  // While weight is on this foot its world position advances only with
+  // the ground. The free foot clears the floor, passes, and decelerates.
+  const q=((p.q/TAU+(leg===1?.75:.25))%1)*2;
+  const phase=q<1?1-2*q:-1+2*smooth(q-1);
+  const swing=q<1?0:Math.sin(Math.PI*(q-1));
   const lift=swing*(run?16:10),roll=swing*(.19-.18*phase);
   const ankle=128+sign*phase*reach,ay=a.b-12-lift;
   const joint=128+sign*(phase*reach*.58+swing*(run?15:9)),jy=knee-lift*.38;
@@ -412,7 +416,17 @@ export function poseImage(id,d,action,t){
 const storyDir={down:0,left:1,up:2,right:3};
 // Measured crown-to-sole heights. The adult traveller stands 1.44 tiles
 // high; stature and costume, rather than the art's transparent padding, set scale.
-export const residentCentimetres=Object.freeze({96:168,97:181,98:161,99:168,100:170,101:174,102:171,103:169,124:169,125:165,126:172,127:166,128:174,129:162,130:166,131:177,132:170,133:170,134:171,135:177,183:166});
+export const residentCentimetres=Object.freeze(Object.fromEntries(professions.map(({id})=>[id,peopleCm[id]])));
+export function residentCm(n){
+ const base=residentCentimetres[n.assetId]??170;
+ // A repeat resident keeps one stature on every patrol and in every pose.
+ return base+(n.peer?[0,-3,4,-5,2,1,-2,5,-4,3][n.peer%10]:0)
+}
+function drawResidentCel(c,id,d,action,time,x,feet,height){
+ const cycle=routineDuration(action)??npcDuration(action);
+ const u=((time%cycle)+cycle)%cycle/cycle;
+ return drawCel51(c,'npc',id,action,d,u,x,feet,height)
+}
 export const residentHeight=Object.freeze(Object.fromEntries(Object.entries(residentCentimetres).map(([id,cm])=>[id,stature(cm)])));
 const neckLine={96:65,97:55,98:63,99:67,100:65,101:52,102:63,103:56,124:64,125:62,126:52,127:65,128:57,129:63,130:67,131:52,132:68,133:57,134:56,135:68,183:79};
 const registration=new WeakMap();
@@ -481,10 +495,11 @@ export function storyActor(c,id,x,y,size,dir,ms,minute,talking){
  if(pose.closed)return;
  const d=storyDir[dir]??0;
  const action=talking?'talk':streetPose(asset,pose.action,ms/1000,0);
- const im=poseImage(asset,d,action,ms/1000);
- if(!im)return;
  const h=size*(residentHeight[asset]??HEIGHT);
  const bottom=y+size*FOOT;
+ if(drawResidentCel(c,asset,d,action,ms/1000,x+size*.5,bottom,h))return bottom-h;
+ const im=poseImage(asset,d,action,ms/1000);
+ if(!im)return;
  c.save();c.imageSmoothingEnabled=true;paintResident(c,im,asset,d,action,x+size*.5,bottom,h);c.restore();
  return bottom-h;
 }
@@ -571,7 +586,7 @@ function initResidents(map,blocked,location,minute){
  })
 }
 function resetPosition(n,point){
- n.x=n.rx=point.x;n.y=n.ry=point.y;n.index=0;n.step=null;n.sign=1
+ n.x=n.rx=point.x;n.y=n.ry=point.y;n.index=0;n.step=null;n.turn=0;n.sign=1
 }
 function simulate(n,dt,hour,player){
  const life=n.status=lifeFor(n.assetId,hour),nearby=distance(n,player)<=1;
@@ -600,6 +615,10 @@ function simulate(n,dt,hour,player){
   n.hidden=false;n.opacity=dt>0?0:1
  }
  n.opacity=Math.min(1,n.opacity+dt*2.3);
+ if(n.turn>0){
+  n.turn=Math.max(0,n.turn-dt);n.clock+=dt;
+  if(n.turn>0)return
+ }
  const patrol=life.active&&!returning&&!nearby;
  if(!n.step){
   n.wait=Math.max(0,n.wait-dt);
@@ -616,8 +635,16 @@ function simulate(n,dt,hour,player){
    move=true
   }
   const next=move&&path[n.index+n.sign];
-  if(next&&!atPoint(next,player)&&!atPoint(next,player.pet)){
-   n.step={x:next.x,y:next.y,u:0};n.d=facing(n,next,n.d)
+  if(next&&!atPoint(next,player)&&!atPoint(next,player.pet)&&!(player.step&&atPoint(next,player.from))){
+   const heading=facing(n,next,n.d);
+   if(heading!==n.d&&dt>0){
+    // Let residents face the next block and settle their weight before
+    // departing. A half turn goes through a profile, never a single flip.
+    n.d=Math.abs(n.d-heading)===2?(n.d+(n.seed%2?3:1))%4:heading;
+    n.turn=.095;n.action='idle';n.clock=0;
+    return
+   }
+   n.step={x:next.x,y:next.y,u:0};n.d=heading
   }
  }
  if(n.step){
@@ -626,7 +653,7 @@ function simulate(n,dt,hour,player){
   // One complete stride per tile. Fractional movement now drives the
   // supporting heel rather than a wall clock shared by all townspeople.
   next.u=Math.min(1,next.u+dt*(guard?1.34:1.02+(n.seed%9)*.036));
-  const travel=next.u-.014*Math.sin(next.u*4*Math.PI);
+  const travel=next.u-.007*Math.sin(next.u*4*Math.PI);
   n.rx=n.x+(next.x-n.x)*travel;n.ry=n.y+(next.y-n.y)*travel;
   n.clock=next.u+(paintRig.dedicated.has(n.assetId)?.25:0);
   n.action='walk';n.activity=n.commute?returning?'回家':'上工':'巡視';
@@ -637,7 +664,9 @@ function simulate(n,dt,hour,player){
   n.watching=false
  }else{
   n.action=life.action;n.activity=life.activity;
-  if(nearby&&life.active&&!n.watching)n.greeting=1.95;
+  if(nearby&&life.active&&!n.watching&&n.t>=(n.nextGreet??0)){
+   n.greeting=1.95;n.nextGreet=n.t+8
+  }
   n.watching=nearby&&life.active;
   n.greeting=Math.max(0,n.greeting-dt);
   if(n.watching&&!returning){
@@ -703,7 +732,9 @@ function chatView(n,onDone,onService,host){
   last=now;ctx.clearRect(0,0,340,340);
   // Use the resident's own front art with the same expression rig as the field.
   const img=night?poseImage(n.assetId,n.d,job.action,job.action==='sleep'?t:Math.min(t,routineDuration(job.action)-.03)):poseImage(n.assetId,0,t>2?'idle':mood,t);
-  if(img)paintBody(ctx,img,170,night?336:420,night?330:405);
+  const act=night?job.action:t>2?'idle':mood;
+  if(!drawResidentCel(ctx,n.assetId,night?n.d:0,act,night&&act!=='sleep'?Math.min(t,routineDuration(act)-.03):t,170,night?336:420,night?330:405)&&img)
+   paintBody(ctx,img,170,night?336:420,night?330:405);
   frame=requestAnimationFrame(face);
  };
  function say(line,expression){
@@ -783,6 +814,7 @@ export async function residents({map,blocked,returnToTown,host,location,minute=5
   const hour=Number.isFinite(minute)?minute/60:(hours[phase]??10);
   const dt=now==null?0:Math.max(0,Math.min(.13,(ms-now)/1000));now=ms;
   if(!chat)for(const n of people)simulate(n,dt,hour,player);
+  else chat.talkClock=(chat.talkClock??0)+dt;
   const nearest=chat??near(player.x,player.y);
   c.save();c.imageSmoothingEnabled=true;
   const labels=[];
@@ -792,25 +824,34 @@ export async function residents({map,blocked,returnToTown,host,location,minute=5
    if(px<-size||px>w+size||py<0||py>h+2*size)continue;
    const focused=n===nearest;
    const sleeping=closedFor(n.action),transition=sleeping&&n.action!=='sleep';
-   const time=transition?Math.min(.999,n.status.progress)*routineDuration(n.action):n.clock;
-   const variation=n.peer?[1,.986,1.02,.97,1.01][n.peer%5]:1;
-   const extent=(residentHeight[n.assetId]??HEIGHT)*variation*size;
+   const time=n===chat&&!sleeping?n.talkClock:transition?Math.min(.999,n.status.progress)*routineDuration(n.action):n.clock;
+   const extent=stature(residentCm(n))*size;
    const activity=map.interior?n.action:streetPose(n.assetId,n.action,time,n.ordinal);
    const action=n===chat&&!sleeping?'talk':activity;
    n.visibleAction=action;
    const d=n===chat&&!sleeping?dirTo(n,player,n.d):n.d;
-   const face=poseImage(n.assetId,d,action,time);
-   if(face){
-    c.save();c.globalAlpha*=n.opacity;
+   // Pose rasters use a shared scratch canvas. Generate inside the sorted
+   // draw, otherwise two residents of the same profession steal poses.
+   const draw=()=>{
+    c.save();c.imageSmoothingEnabled=true;c.globalAlpha*=n.opacity;
+    const climbing=n.step&&altitude(map,n.x,n.y)!==altitude(map,n.step.x,n.step.y);
+    const feet=py-(climbing?.09*size*Math.sin(Math.PI*n.step.u):0);
     oval(c,px,py-.018*size,.29*size,.076*size,'#34281550');
-    if(sleeping||action==='eat'||action==='rest')paintBody(c,face,px,py,extent);
-    else paintResident(c,face,n.assetId,d,action,px,py,extent);
-    c.restore()
-   }
-   view.occlude?.(c,n.rx,n.ry,'npc',focused);
+    if(!drawResidentCel(c,n.assetId,d,action,time,px,feet,extent)){
+     const face=poseImage(n.assetId,d,action,time);
+     if(face){
+      if(sleeping||action==='eat'||action==='rest')paintBody(c,face,px,feet,extent);
+      else paintResident(c,face,n.assetId,d,action,px,feet,extent);
+     }
+    }
+    c.restore();
+    view.occlude?.(c,n.rx,n.ry,'npc',focused)
+   };
+   if(view.actors)view.actors.push({foot:py,draw});else draw();
    if(!chat&&(focused||n===guide&&distance(n,player)<6||map.interior&&distance(n,player)<=4))labels.push([n.role+(sleeping?'・'+n.status.activity:''),px,py-extent<34?py+35:py-extent-4,focused]);
   }
-  for(const [text,l,t,hi] of labels)label(c,text,l,t,size,w,h,hi);
+  const paintLabels=()=>{for(const [text,l,t,hi] of labels)label(c,text,l,t,size,w,h,hi)};
+  if(view.labels)view.labels.push(paintLabels);else paintLabels();
   c.restore();
  }
  return {
@@ -828,7 +869,7 @@ export async function residents({map,blocked,returnToTown,host,location,minute=5
   },
   talk(n,done){
    if(disposed||chat||!people.includes(n)||n.hidden){done?.();return}
-   chat=n;
+   chat=n;chat.talkClock=0;
    closeDialog=chatView(n,()=>{chat=null;closeDialog=null;done?.()},returnToTown,host)
   },
   dispose(){disposed=true;closeDialog?.();closeDialog=null;chat=null}

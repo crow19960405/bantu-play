@@ -1,3 +1,4 @@
+import {drawCel51} from '../v51/cels.mjs';
 import {anatomy} from './creature-anatomy.mjs';
 import {drawStage,specialActor} from './creature-stage.mjs';
 import {flightPose} from './creature-flight.mjs';
@@ -108,6 +109,7 @@ function renderRider(c,a,pose,offset,pin,front){
   c.restore()
 }
 function body(c,a,mode,u,x,y,scale,opts={}){
+  if(drawCel51(c,'pet',a.p.id,mode,a.d,u,x,y,scale))return;
   if(specialActor(a)&&drawStage(c,a,mode,u,x,y,scale,opts))return;
   const theta=u*TAU,lean=.014*sin(theta-.2);
   const rider=a.rider?(front,dx,dy)=>{
@@ -158,6 +160,7 @@ function fight(c,a,rival,u,opts){
 export function render(c,art,u,opts={}){
   const {act,p,d}=art,[dx,dy]=vectors[d];u=clamp(u,0,1-1e-7);
   c.save();c.scale(c.canvas.width/512,c.canvas.height/448);
+  if(act==='duel'&&drawCel51(c,'pet',p.id,act,d,u,256,363,333)){c.restore();return}
   if(['duel','attack','skill'].includes(act))fight(c,art,opts.rival,u,opts);
   else if(act==='follow'){
     const back=dy<0;

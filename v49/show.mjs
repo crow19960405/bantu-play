@@ -13,7 +13,7 @@ const heroes=['boy','girl'].flatMap((s,i)=>['traveler','cloak','strawhat','vest'
 const poses=[['walk','行走',1],['run','奔跑',.7],['idle','待機',3.4],['greet','招呼',2],['happy','開心',1.85],['attack','出招',1.7],['hurt','受擊',1.6],['sleep','小睡',5.2]];
 const pets=globalThis.BantuAdvanced;
 const sets={hero:heroes,npc:professions.map(p=>[p.id,p.name]),pet:pets.map(p=>[p.id,p.id+' '+p.name]),
- scene:[['wind','山燕展翅'],['tide','海溝水母'],['flame','爐火原畫格'],['foam','水花原畫格'],['steam','炊煙原畫格'],['bubble','岩漿氣泡原畫格'],...ink.accents,[84,'鍛造爐'],[176,'噴泉'],[172,'雪地火塘'],[54,'溫泉'],[162,'小舟'],[90,'海底珊瑚'],[53,'岩漿礁石'],['lava','熔岩熱流'],['water','溪流波紋']]};
+ scene:[['reef','海溝燈花'],['wind','山燕展翅'],['tide','海溝水母'],['flame','爐火原畫格'],['foam','水花原畫格'],['steam','炊煙原畫格'],['bubble','岩漿氣泡原畫格'],...ink.accents,[84,'鍛造爐'],[176,'噴泉'],[172,'雪地火塘'],[54,'溫泉'],[162,'小舟'],[90,'海底珊瑚'],[53,'岩漿礁石'],['lava','熔岩熱流'],['water','溪流波紋']]};
 const params=new URLSearchParams(location.search);
 const fill=(s,list,key)=>{s.replaceChildren(...list.map(([v,l])=>new Option(l,v)));if(list.some(([v])=>String(v)===key))s.value=key};
 const get=k=>assetURL(k).then(loadImage);
@@ -55,9 +55,9 @@ async function load(){
    await prepareResident(+id);seconds=routineDuration(a)??npcDuration(a);count=Math.max(96,Math.min(200,Math.ceil(seconds*60)));
    desc='以村民原畫和分層動作呈現日常作息。可切換關門、上床、睡眠與起床，查看每段動作。';
    fn=u=>{const im=poseImage(+id,d,a,u*seconds);if(!im)throw Error('npc');const s=Math.min(440/im.width,350/im.height);c.drawImage(im,256-im.width*s/2,400-im.height*s,im.width*s,im.height*s)};
-  }else if(id==='wind'||id==='tide'){
+  }else if(id==='wind'||id==='tide'||id==='reef'){
    const sheet=await loadImage(new URL('./'+id+'.webp',import.meta.url).href);count=64;seconds=64/(id==='wind'?59:18);
-   desc='64 張獨立生成圖格，分別校正錨點。可暫停並逐幀查看輪廓。';
+   desc='64 張獨立生成圖格。可暫停並逐幀查看輪廓，尚未通過手繪驗收。';
    fn=u=>{const j=Math.floor(u*64);c.drawImage(sheet,j%8*128,(j>>3)*128,128,128,78,46,356,356)}
   }else if(['flame','foam','steam','bubble'].includes(id)){
    const cel=id==='bubble'?'lava':id,path=id==='flame'||id==='foam'?'../v47/':'../v48/';
@@ -77,7 +77,7 @@ async function load(){
   }
   if(gen!==n)return;
   duration=seconds;frames=count;draw=fn;
-  el('method').textContent=(count===64&&desc.includes('獨立')?'獨立圖格':'分層繪製')+' · '+count+' 幀';
+  el('method').textContent=(count===64&&desc.includes('獨立')?'生成圖格':'分層動畫取樣')+' · '+count+' 幀';
   el('method').dataset.type=count===64?'cel':'layer';el('desc').textContent=desc;seek.max=count-1;
   seek.disabled=false;el('state').textContent='';time=0;last=0;show(0)
  }catch(e){if(gen===n){draw=null;el('strip').hidden=true;el('state').textContent='無法載入這組圖稿，請重選。';console.error(e)}}

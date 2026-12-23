@@ -1,3 +1,4 @@
+import {drawCel51} from '../v51/cels.mjs';
 import {flightPose,paintFlight} from '../world-studio/creature-flight.mjs';
 import * as paint48 from '../v48/hero-paint.mjs';
 import {studioFrame,studioBody,studioHead,studioBack} from '../v50/avatar.mjs';
@@ -245,6 +246,24 @@ function portrait48(c,j){
  hair47(c,j);paint48.expression(c,j);
  c.restore()
 }
+// Water movement follows the boat or swimmer, never the walking contacts.
+// Keep the torso near the centreline as the arms reach and pull in sequence.
+function afloatPose(ms,dive,move,side){
+ const phase=ms*tau/(dive?(move?1510:2860):3380),sway=sin(phase);
+ const forward=side||1,drive=move?1:.54;
+ const pull=s=>{
+  const u=phase+(s<0?PI:0),reach=.5+.5*cos(u),press=sin(u);
+  return dive?[drive,side?.15+1.4*reach: .38+.8*reach,
+    side?.21+1.25*reach+.51*press:-.33+.92*reach-.44*press]:
+    [.76,side?.18+.19*s+.12*sway:.36+.11*sway*s,
+     side?.71+.21*s+.17*sway:-.20-.22*sway*s];
+ };
+ return {x:forward*sway*1.4,drop:dive?5+2.1*sway:2.1+1.4*sway,hop:0,
+  tilt:forward*(dive?(side?.23:.08)+sway*.05:sway*.048),nod:-forward*(dive?.12+.02*sway:.028*sway),
+  eyes:0,hem:.032*sway,spread:dive?3+1.6*sway:3,
+  lift:0,foot:0,left:pull(-1),right:pull(1),emotion:0,timing:wrap(phase/tau),recoil:0,sit:0,
+  fist:0,swivel:.3*sway,drag:cos(phase)*.57,fin:dive?drive*sin(2*phase):0,depth:dive?1:0};
+}
 export function hero(c,img,look,x,y,tile,dir,move,phase,parity,run,ms,opt={}){
  const studio=look?.studio?studioFrame(look.studio,dir):null;
  if(!img&&!studio)return y-HEIGHT*tile;
@@ -254,7 +273,8 @@ export function hero(c,img,look,x,y,tile,dir,move,phase,parity,run,ms,opt={}){
   Object.hasOwn(tailoring,look.outfit)?look.outfit:'traveler';
  const cut=tailoring[name][+girl][side<0?1:side>0?2:back?3:0];
  const mounted=!!opt.mounted,reduced=reduce?.matches;
- const amp=move&&!mounted?clamp(opt.gain??1)*(reduced?.56:1):0;
+ const water=!mounted&&!!(opt.boating||opt.diving);
+ const amp=move&&!mounted&&!water?clamp(opt.gain??1)*(reduced?.56:1):0;
  const pulse=(ms||0)*tau/3400;
  const breath=reduced?0:sin(pulse)*(1-amp);
  // The field reports progress from cell centre to cell centre. Register
@@ -267,7 +287,8 @@ export function hero(c,img,look,x,y,tile,dir,move,phase,parity,run,ms,opt={}){
  const stop=opt.stopping&&move&&!mounted?4*amp*(1-amp):0;
  const bounce=2*clock-(run?1.43:.45);
  const lift=amp*(run?2.4-7.8*cos(bounce):.74-4.24*cos(bounce))-stop*4.2;
- const pose=mounted||move||reduced?null:gesture(opt.action,opt.progress,side,back);
+ const pose=water?afloatPose(reduced?0:ms||0,!!opt.diving,move&&!reduced,side):
+  mounted||move||reduced?null:gesture(opt.action,opt.progress,side,back);
  const load=amp*sin(clock+(run?.48:.015));
  const hipX=(side?side*(amp*(run?4.8:1.2)+stop*3.7):4.8*load+breath*.77)+(pose?.x||0);
  const rest=reduced?0:cos(pulse-.45)*(1-amp);
@@ -294,6 +315,15 @@ export function hero(c,img,look,x,y,tile,dir,move,phase,parity,run,ms,opt={}){
  const bob=(opt.hop||0)-(opt.blocked||0)*1.8+(opt.settle||0);
  const scale=studio?studio.height/HERO_CM:1,width=studio?.width||1;
  const size=tile*HEIGHT/240*scale;
+ // Custom outfits always keep their own wardrobe layers.
+ if(!look?.studio){
+  const action=opt.fallen?'fallen':mounted?'mount':water?(opt.diving?'dive':'boat'):
+   pose?opt.action:amp?(run?'run':'walk'):'idle';
+  const frame=opt.fallen?clamp(opt.fallen):reduced?0:water?pose.timing:pose?clamp(opt.progress):amp?u:wrap((ms||0)/3400);
+  const facing=side===1?3:side===-1?1:back?2:0;
+  if(drawCel51(c,'hero',(girl?'girl-':'boy-')+name,action,facing,frame,x,y-bob,240*size))
+   return y-bob-240*size;
+ }
  // A short or slim avatar covers the same cell distance per stride.
  if(studio&&side){left.x/=scale*width;right.x/=scale*width}
  const legs=studio?{...t,girl:false,name:studio.s.bottom==='cropped'?'vest':'traveler'}:t;
@@ -505,6 +535,10 @@ export function buddy(c,t,x,y,tile,ground,mount=false){
  const lift=smooth((m.wing-.17)/.83);
  const radius=tile*clamp(w*side/tile*.48,.21,mount?.83:.58);
  ground(c,cx,cy,radius*(1-.26*lift));
+ const act51=mount?'mount':t.tiredFollow&&motion.sleep>.5?'sleep':happy?'happy':m.wing>.36?'fly':moving?(run?'run':'follow'):'idle';
+ const time51=moving&&m.wing<=.36?phase%1:now%2600/2600;
+ if(drawCel51(c,'pet',p.id,act51,d,time51,cx,cy-tile*.245*lift,height*tile))
+  return {sx:cx,sy:cy-height*tile*.75};
  if(sheet&&m.wing>.36){
   // Start and finish on an inward stroke. Land with feet down, then let the
   // knees absorb the remaining descent. Clock and anchor survive turns.

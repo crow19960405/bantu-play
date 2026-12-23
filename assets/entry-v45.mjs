@@ -12288,39 +12288,40 @@ function R_(e, t) {
     return Number.isFinite(r) ? r : 0;
 }
 
-function z_(e, t, n) {
-    let r = w_(t), i = e.slot, a = R_(i, r), o = n ?? e.saveSeq ?? 0;
-    if (a > o) return {
-        ok: !1,
-        reason: `stale`,
-        seq: a
-    };
-    let s = Math.max(a, o) + 1, c = r.getItem(T_(i));
-    c && M_(c) && k_(i, r);
-    let l = P_({
-        ...e,
-        saveSeq: s,
-        savedAt: Date.now(),
-        formatVersion: 2
-    }), u = JSON.stringify(l);
+// Preserve the original slot contract and keep partial writes recoverable.
+function z_(e,t,n) {
+    let store,seq=n??e.saveSeq??0,reason="quota";
+    const slot=e.slot,main=T_(slot),serial=D_(slot),before=new Map(),writes=new Map();
     try {
-        c && F_(c) && r.setItem(E_(i), c), r.setItem(T_(i), u), r.setItem(D_(i), String(s));
+        store=w_(t);
+        for(const key of [main,E_(slot),O_(slot),serial])before.set(key,store.getItem(key));
+        const raw=before.get(main),old=F_(raw),seen=Math.max(R_(slot,store),Number(old?.saveSeq)||0);
+        if(seen>seq)return {ok:false,reason:"stale",seq:seen};
+        const next=seq+1,savedAt=Date.now();
+        const candidate=P_(JSON.parse(JSON.stringify({...e,saveSeq:next,savedAt,formatVersion:2})));
+        const value=JSON.stringify(candidate);
+        if(raw&&M_(raw)&&!before.get(O_(slot)))writes.set(O_(slot),raw);
+        if(old)writes.set(E_(slot),raw);
+        writes.set(main,value);writes.set(serial,String(next));
+        for(const [k,v] of before)if(store.getItem(k)!==v)return {ok:false,reason:"stale",seq};
+        for(const [k,v] of writes)store.setItem(k,v);
+        reason="verify";
+        const saved=I_(store.getItem(main));
+        if(!saved||saved.saveSeq!==next||saved.party.length!==candidate.party.length||
+           [...writes].some(([k,v])=>store.getItem(k)!==v))throw Error('save readback');
+        Object.assign(e,{saveSeq:next,savedAt,formatVersion:2});
+        return {ok:true,seq:next};
     } catch {
-        return {
-            ok: !1,
-            reason: `quota`,
-            seq: o
-        };
+        // A failed quota or read-back check may leave only part of the batch written.
+        for(const [k,v] of [...writes].reverse()){
+            try{
+                if(store.getItem(k)!==v)continue;
+                const previous=before.get(k);
+                if(previous==null)store.removeItem?.(k);else store.setItem(k,previous);
+            }catch{}
+        }
+        return {ok:false,reason,seq};
     }
-    let d = I_(r.getItem(T_(i)));
-    return !d || d.saveSeq !== s || d.party.length !== l.party.length ? {
-        ok: !1,
-        reason: `verify`,
-        seq: o
-    } : (e.saveSeq = s, e.savedAt = l.savedAt, e.formatVersion = 2, {
-        ok: !0,
-        seq: s
-    });
 }
 
 var B_ = [ {
@@ -12832,7 +12833,7 @@ var C1 = class {
     cueSeen=0;
     ctx;
     constructor(e, t) {
-        this.ui = e, this.db = se(), this.slot = t, document.title = this.db.meta.title;
+        this.ui = e, this.db = se(), this.slot = t, document.title = this.db.meta.title+' · V51';
         let n = e.canvas.getContext(`2d`);
         if (!n) throw Error(`canvas`);
         this.ctx = n;
@@ -13247,7 +13248,9 @@ var C1 = class {
         this.ui.stage.dataset.dialog = Ud(this.mode, this.lines.length > 0) || this.challengeAsk || this.mineAsk || this.catchResult || this.skillAsk || this.mateAsk || this.scoutRows || this.mode === `ending` ? `open` : ``, 
         this.ui.panel.dataset.menu = this.mode === `battle` || this.mode === `online` || this.mode === `switch` ? this.battleMenu : ``, 
         this.ui.panel.innerHTML = this.wrapHandbook(this.panel());
-        if(this.overlay47)this.ui.panel.querySelector(".ledger49 nav [aria-current]")?.scrollIntoView?.({block:"nearest",inline:"nearest"});
+        const local51=this.ui.panel.querySelector('[data-local51]');
+        if(local51)this.overlay47?.nearby?.(local51);
+        this.ui.panel.querySelector(".ledger49 nav [aria-current]")?.scrollIntoView?.({block:"nearest",inline:"nearest"});
         N44.bind(this);
         let n = this.ui.panel.querySelector(`#chat`);
         n instanceof HTMLInputElement && (n.placeholder = `輸入訊息，按` + Y(`confirm`, this.binds) + `送出`), 
@@ -13258,9 +13261,7 @@ var C1 = class {
         return this.mode === `menu` || this.mode === `party` || this.mode === `box` || this.mode === `summary` || this.mode === `bag` || this.mode === `dex` || this.mode === `quests` || this.mode === `skills` || this.mode === `map` || this.mode === `ride` || this.mode === `settings` || this.mode === `hero` || this.mode === `phone` || this.mode === `save`;
     }
     handbook(e) {
-        if(this.overlay47)return journal49(this,e);
-        let t = (e, t, n) => `<button class="booktab${n ? ` on` : ``}" data-act="${e}">${t}</button>`;
-        return `<div class="handbook"><div class="bookhead"><strong>手帖</strong><button data-act="guide-replay">重看新手教學</button><button data-act="save-quick">快速寫入</button><button data-act="save">存檔管理</button><button data-act="close">關閉</button></div><div class="booktabs">${[ t(`hero`, `主角`, this.mode === `hero`), t(`dex`, `圖鑑`, this.mode === `dex`), t(`party`, `隊伍`, this.mode === `party` || this.mode === `box` || this.mode === `summary`), t(`bag`, `背包`, this.mode === `bag`), t(`phone`, `手機`, this.mode === `phone`), t(`quests`, `委託`, this.mode === `quests`), t(`map`, `地圖`, this.mode === `map`), t(`ride-page`, `騎乘`, this.mode === `ride`), t(`settings`, `設定`, this.mode === `settings`), t(`save`, `存檔`, this.mode === `save`), t(`menu`, `說明`, this.mode === `menu` || this.mode === `skills`) ].join(``)}</div><div class="bookbody">${e}</div></div>`;
+        return journal49(this,e);
     }
     panel() {
         if (this.settleCard) return this.settleCardPanel();
@@ -13275,8 +13276,8 @@ var C1 = class {
             let e = this.mode === `opening` ? `<button data-act="skip-open">跳過</button>` : ``;
             return (this.evoUrl ? `<img class="summaryart" ${C45.attr(this.evoUrl)} alt="">` : ``) + `<button data-act="next">繼續</button>` + e;
         }
-        if (this.mode === `title`) return `<div class="brand45"><i aria-hidden="true">伴</i><h1>伴途</h1><b>B A N T U <span class="mark46">V50</span></b><small>與萌伴踏上旅程，發現每一片未知的土地。</small></div><button class="primary" data-act="single">單人遊玩</button><button data-act="field-v45">世界探索</button><button data-act="online-plan">連線遊玩</button>`;
-        if (this.mode === `single`) return [ '<div class="solo46"><small>伴途　·　V50</small><h2>單人遊玩</h2><p>'+(this.save?'繼續旅程會帶著原隊伍進入 V50 地圖。':'從故事開始，或先和墨金總裁一起探索新地圖。')+'</p></div>', this.save ? `<button class="primary" data-act="continue">繼續</button><button data-act="v44-current">下載存檔</button>` : ``, !this.newAsk&&!this.save?'<button data-act="solo46">與墨金總裁同行</button>':'', this.newAsk ? `<div class="card"><p>開始新旅程會覆蓋目前進度。確定要覆蓋嗎？</p></div><button class="primary" data-act="new-ok">確定覆蓋</button><button data-act="new-no">取消</button>` : `<button class="primary" data-act="new">新的旅程</button>`, `<button data-act="title">返回</button>` ].join(``);
+        if (this.mode === `title`) return `<div class="brand45"><i aria-hidden="true">伴</i><h1>伴途</h1><b>B A N T U <span class="mark46">V51</span></b><small>與萌伴踏上旅程，發現每一片未知的土地。</small></div><button class="primary" data-act="single">單人遊玩</button><button data-act="field-v45">世界探索</button><button data-act="online-plan">連線遊玩</button>`;
+        if (this.mode === `single`) return [ '<div class="solo46"><small>伴途　·　V51</small><h2>單人遊玩</h2><p>'+(this.save?'調整角色後，原本的隊伍與旅程進度會保留。':'建立自己的旅人，或先和墨金總裁一起探索。')+'</p></div>', this.save ? `<button class="primary" data-act="continue">繼續旅程</button><button data-act="edit-existing51">調整現有角色</button><button data-act="v44-current">下載存檔</button>` : ``, !this.newAsk&&!this.save?'<button data-act="solo46">與墨金總裁同行</button>':'', this.newAsk ? `<div class="card"><p>開始新旅程會覆蓋目前進度。確定要覆蓋嗎？</p></div><button class="primary" data-act="new-ok">確定覆蓋</button><button data-act="new-no">取消</button>` : `<button class="primary" data-act="new">${this.save?"新的旅程":"建立角色"}</button>`, `<button data-act="title">返回</button>` ].join(``);
         if (this.mode === `online-plan`) return this.onlinePlanPanel();
         if (this.mode === `settings`) return this.settingsPanel();
         if (this.mode === `save`) return this.savePanel();
@@ -13291,7 +13292,7 @@ var C1 = class {
     wrapHandbook(e) {
         if(this.mode==="hero"||this.mode==="name")return e;
         if(this.mode==="talk" && this.closedV44) return N44.closedShell(this.talkNpc,this.save); if(this.mode==="world" && this.lines.length && this.talkNpc && N44.cast[this.talkNpc] && !this.talkReview && !this.settleCard && !this.catchResult && !this.skillAsk && !this.mateAsk && !this.scoutRows && !this.evoUrl) return N44.speech(this.talkNpc,this.lines[0],e);
-        return this.mode === `opening` && this.lines[0] ? this.openingShell(e) : this.lines.length ? e : this.handbookMode() ? this.handbook(e) : this.mode === `shop` ? this.tradeShell(`雜貨商`, e) : this.mode === `forge` ? this.tradeShell(`鑄造`, e) : this.mode === `daycare` ? this.tradeShell(`育幼師`, e) : this.mode === `courier` ? `<div class="handbook"><div class="bookhead"><strong>手機聯絡育幼師</strong></div><div class="bookbody">${e}</div><div class="courieracts">${this.courierActions()}</div></div>` : this.mode === `guide` ? this.portraitShell(`mishu`, e) : this.mode === `talk` && fl(this.talkNpc) ? this.portraitShell(this.talkNpc, e) : e;
+        return this.mode === `opening` && this.lines[0] ? this.openingShell(e) : this.lines.length ? e : this.handbookMode() ? this.handbook(e) : this.mode === `shop` ? this.tradeShell(`雜貨商`, e) : this.mode === `forge` ? this.tradeShell(`鑄造`, e) : this.mode === `daycare` ? this.tradeShell(`育幼師`, e) : this.mode === `courier` ? this.handbook(`<h3>手機聯絡育幼師</h3>${e}<div class="courieracts">${this.courierActions()}</div>`) : this.mode === `guide` ? this.portraitShell(`mishu`, e) : this.mode === `talk` && fl(this.talkNpc) ? this.portraitShell(this.talkNpc, e) : e;
     }
     portraitShell(e, t) {
         return N44.shell(e,Q(ml(e)),t,{line:t.split("<button")[0],original:Q(pl(e))});
@@ -13673,7 +13674,7 @@ var C1 = class {
     }
     savePanel() {
         let e = this.save;
-        return e ? `<div class="card"><h3>存檔管理</h3><p>快速寫入只保存目前進度。這裡用來查看存檔內容，不會重複覆蓋。</p><p>存檔時間：${Q(e.savedAt ? mc(e.savedAt) : `尚未寫入`)}</p><p>所在地點：${Q(this.placeName())}</p><p>隊伍摘要：${Q(this.partySummary())}</p><p>累計遊玩時數：${Q(pc(e.playMs ?? 0))}</p><p>保存位置為此瀏覽器與目前網址。更新前備份只保留在本機。</p></div>${saveActions}<button class="primary" data-act="save-quick">快速寫入</button><button data-act="close">返回</button>` : `<div class="card"><p>目前沒有存檔</p></div>`;
+        return e ? `<div class="card"><h3>存檔管理</h3><p>快速寫入只保存目前進度。這裡用來查看存檔內容，不會重複覆蓋。</p><p>存檔時間：${Q(e.savedAt ? mc(e.savedAt) : `尚未寫入`)}</p><p>所在地點：${Q(this.overlay47?.place?.()||this.placeName())}</p><p>隊伍摘要：${Q(this.partySummary())}</p><p>累計遊玩時數：${Q(pc(e.playMs ?? 0))}</p><p>保存位置為此瀏覽器與目前網址。更新前備份只保留在本機。</p></div>${saveActions}<button class="primary" data-act="save-quick">快速寫入</button><button data-act="close">返回</button>` : `<div class="card"><p>目前沒有存檔</p></div>`;
     }
     renderDexKeep() {
         let e = document.activeElement, t = e instanceof HTMLInputElement && e.id === `dex-q` ? e.selectionStart : null;
@@ -13988,6 +13989,14 @@ var C1 = class {
     }
     onAct(e, t) {
         if(this.exploring45)return;
+        if(e==='edit-existing51'&&this.mode==='single'&&this.save){
+            this.editOnArrival51=true;
+            return this.onAct('continue');
+        }
+        if(e==='single'&&this.mode==='name'){
+            if(this.previous51){Object.assign(this,this.previous51);this.previous51=null}
+            this.v44Browsing=true;
+        }
         if((e==='hero-apply'||e==='name-ok')&&this.ui?.panel?.querySelector?.('#atelier50 .a50-save:disabled'))return;
         if(e==='save-title-46'&&this.mode==='settings')return this.saveToTitle46();
         if(this.overlay47&&(e==='map'||e==='field-v45')){this.mode='world';this.overlay47.atlas();return}
@@ -14142,8 +14151,13 @@ var C1 = class {
                 e === `bag` && this.ensureBagSel(), e === `dex` && (this.dexDetailOpen = !1), this.render();
             } else if (e === `save`) this.mode = `save`, this.lines = [], this.render(); else if (e === `save-quick`) {
                 if (this.timeMs < this.saveLockUntil) return;
-                this.saveLockUntil = this.timeMs + 400, this.persist(), this.notice = `已快速寫入目前進度`, 
-                this.noticeMs = 1600, this.render();
+                this.saveLockUntil=this.timeMs+400;
+                if(this.overlay47&&!this.overlay47.checkpoint()){
+                    this.notice='探索位置未能寫入，請先確認儲存空間與其他分頁。';
+                }else{
+                    this.persist();this.notice=this.saveFault||'已快速寫入目前進度';
+                }
+                this.noticeMs=2500;this.render();
             } else if (e === `bag-tab`) this.bagTab = ys.includes(t) ? t : `全部`, this.render(); else if (e === `bag-sort`) this.bagSort = t === `數量` ? `數量` : `名稱`, 
             this.render(); else if (e === `bag-pin`) this.bagPins = this.bagPins.includes(t) ? this.bagPins.filter(e => e !== t) : [ ...this.bagPins, t ], 
             ws(this.bagPins), this.render(); else if (e === `mat-source`) this.forgeSource = t, 
@@ -14421,6 +14435,9 @@ var C1 = class {
         t && (this.after = t), this.render();
     }
     beginNewJourney() {
+        this.editOnArrival51=false;
+        this.previous51={save:this.save,saveFault:this.saveFault};
+        this.initialSeq51=this.save?.saveSeq||0;
         this.soloAfterDelivery47=false;this.freshPending47=false;this.v44Browsing=false;
         this.save = null, this.heroLook = Rc(kc), this.heroNick = b1, this.heroDir = `down`, 
         this.heroWalk = !1, this.mode = `name`, this.render();
@@ -14567,6 +14584,8 @@ var C1 = class {
         }
         if (this.save?.party.length || !this.db.quiz.candidates.some(t => t.speciesId === e)) return;
         let t = this.blank(this.draft || b1), n = To(e, 5, this.db, this.rng);
+        if(this.previous51?.save)t.saveSeq=this.initialSeq51;
+        this.previous51=null;
         this.rng = n.seed, t.party = [ n.mon ], t.seen = this.db.quiz.candidates.map(e => e.speciesId), 
         t.caught = [ e ], this.save = t, this.mark(e, !0), g_(t, {
             kind: `flag`,
@@ -15883,6 +15902,8 @@ var C1 = class {
         }) : this.mode === `name` ? this.onAct(`name-ok`, ``) : this.activateCursor();
     }
     goBack(e) {
+        if(this.mode==='name')return this.onAct('single');
+        if(this.mode==='hero')return this.onAct('close');
         this.clearAllMovementInput(), this.rebind ? (this.rebind = null, this.render()) : (this.mode === `world` || this.mode === `networld`) && this.lines.length ? this.advance() : this.mode === `courier` || this.courierSave()?.pendingOverflow ? this.openCourier() : (this.mode !== `networld` || this.lines.length) && (this.mode === `world` && this.challengeAsk && !this.lines.length ? (this.challengeAsk = ``, 
         this.trainerId = ``, this.render()) : this.mode === `world` && this.mineAsk && !this.lines.length ? (this.mineAsk = !1, 
         this.mineExit = null, this.render()) : this.mode === `dex` && this.dexDetailOpen && this.touchUi() ? (this.dexDetailOpen = !1, 

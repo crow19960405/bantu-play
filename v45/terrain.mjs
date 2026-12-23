@@ -1,4 +1,5 @@
-import {measured} from '../v49/measure.mjs';
+import {hasCel51} from '../v51/cels.mjs';
+import {measured,stature} from '../v49/measure.mjs';
 import {HEIGHT_DIRS as hDirs} from './runtime.mjs';
 import {casts} from '../v47/ink.mjs';
 // The released workshop maps use the same artwork, height and fence rules as the editor.
@@ -51,14 +52,31 @@ function terrainLevelArt(c){
  const cave=!!m.heightStyle&&m.heightStyle==='cave';
  const rock=interior?imgs.plank:imgs.texRock,face=interior?rock:imgs.rockFace||rock,stone=interior?rock:imgs.granite||imgs.paving;
  const fill=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)};
+ if(waterway)return; // Depth is already graded continuously on the sea surface.
+ if(dive){
+  // Scatter suspended sediment over the seafloor. The boundaries under
+  // this veil remain sharp enough to identify ledges and current channels.
+  const layer=document.createElement('canvas');layer.width=m.w;layer.height=m.h;
+  const dc=layer.getContext('2d');
+  for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++){
+   const a=altitude(x,y),q=lavaHash(idx(x,y),45);
+   dc.fillStyle=['#010a31b8','#07194382','#0a437554','#40ceb523'][a];
+   dc.fillRect(x,y,1,1);
+   if(at(x,y)===25||q>.13)continue;
+   const im=q>.066?imgs.rockCluster:imgs.world142;
+   const w=.18+q*3,h=w*im.height/im.width;
+   c.save();c.globalAlpha=.29;
+   c.drawImage(im,x+.23+q*2,y+.38-h,w,h);c.restore();
+  }
+  c.save();c.imageSmoothingEnabled=true;c.drawImage(layer,0,0,m.w,m.h);c.restore()
+ }
  for(let y=0;y<m.h;y++){
   for(let x=0,X=0;x<m.w;x=X){
    const a=altitude(x,y);X=x+1;while(X<m.w&&altitude(X,y)===a)X++;
-   if(dive||waterway){fill(x,y,X-x,1,['#010a31b8','#07194382','#0a437554','#40ceb523'][a]);continue}
+   if(dive)continue;
    if(a)fill(x,y,X-x,1,cave?'rgba(199,164,103,'+(a*.085)+')':'rgba(247,233,153,'+(a*.049)+')')
   }
  }
- if(waterway)return;
  const solid=(x,y)=>[18,23,24,25].includes(at(x,y));
  const shelves=[];
  // Complete the little square of masonry at each outside corner.
@@ -78,7 +96,7 @@ function terrainLevelArt(c){
   for(let d=0;d<4;d++){const [dx,dy]=hDirs[d],u=x+dx,v=y+dy;if(!inside(u,v)||solid(u,v))continue;const diff=altitude(u,v)-a;if(diff<=0)continue;
    // The visible south-facing cliff is drawn down onto low land north rim; perpendicular faces are narrowed.
    if(dive&&!bits&&((x*13+y*17)%11<3))shelves.push([x,y,d,a]);
-   const depth=interior?.41:d===2?Math.min(.96,.78+(.10*(diff-1))):d===0?Math.min(.25,.13*diff):Math.min(.46,.28*diff);
+   const depth=interior?.41:dive?(d%2?.66:.84):d===2?Math.min(.96,.78+(.10*(diff-1))):d===0?Math.min(.25,.13*diff):Math.min(.46,.28*diff);
    c.save();c.translate(x+.5,y+.5);c.rotate([Math.PI,-Math.PI/2,0,Math.PI/2][d]);
    const g=c.createLinearGradient(0,-.5+depth,0,-.5+Math.min(1,depth+.24));g.addColorStop(0,'#251d1590');g.addColorStop(1,'#251d1500');fill(-.5,-.5+depth,1,.19,g);
    // Same rock surface as the mine kit; cropped repeating texture instead of billboard blocks.
@@ -88,7 +106,17 @@ function terrainLevelArt(c){
    if(d===2){c.save();c.globalAlpha=.93;c.drawImage(face,face.width*.11,face.height*.10,face.width*.77,face.height*.78,-.5,-.5,1,depth);c.restore()}
    let shade=c.createLinearGradient(0,-.5,0,-.5+depth);shade.addColorStop(0,cave?'#e4c59366':'#c7bd726b');shade.addColorStop(.30,'#403a1f14');shade.addColorStop(1,'#211c16aa');fill(-.5,-.5,1,depth,shade);
    fill(-.5,-.5,1,.055,cave?'#d6bd93a0':'#a5b663c5');
-   if(dive){fill(-.5,-.5,1,depth,'#052747aa');fill(-.5,-.5,1,.055,'#6bd7baaa')}
+   if(dive){
+    const rim=c.createLinearGradient(0,-.5,0,-.5+depth);
+    rim.addColorStop(0,'#2a989ba1');rim.addColorStop(.4,'#07365b81');rim.addColorStop(1,'#011130cd');
+    fill(-.5,-.5,1,depth,rim);
+    const q=lavaHash(idx(x,y),17);
+    c.save();c.globalAlpha=.58;
+    const im=imgs.rockCluster;
+    c.drawImage(im,-.51,-.5,1.02,.38+.29*q);
+    c.globalAlpha=.62;fill(-.5,-.5,1,depth,rim);c.restore();
+    fill(-.5,-.5,1,.034,'#6bd7ba98')
+   }
    if(d===2&&!cave&&!interior&&!dive&&m.world?.biome!=='summit'&&m.world?.biome!=='highland'&&m.world?.biome!=='mountain'){for(let i=0;i<13;i++){const q=(x*23+y*31+i*37)%101/101;fill(-.5+i/13,-.51,1/13,.045+q*.085,['#879744','#a6b35e','#6d853e'][i%3])}}
    if(d===2)fill(-.5,-.5+depth-.06,1,.06,'#3f372a80');
    for(let k=1;k<diff;k++)fill(-.5,-.5+depth*k/diff,1,.023,'#261c1490');
@@ -114,14 +142,14 @@ function terrainLevelArt(c){
  if(dive){
   for(const [x,y,d,l] of shelves){
    const q=(x*17+y*47)%29/29;
-   const art=imgs['world'+(q<.16?55:l===0?90:q<.39?89:q<.58?88:q<.82?57:56)];
+   const kind=q<.16?55:l===0?90:q<.39?89:q<.58?88:q<.82?57:56,art=imgs['world'+kind];
    const w=.78+q*.88,h=art.height*w/art.width;
    const X=x+.5+hDirs[d][0]*.36,Y=y+.78+hDirs[d][1]*.31;
    c.save();c.globalAlpha=.59+l*.061;
    const glow=c.createRadialGradient(X,Y-.4,0,X,Y-.4,w*.85);
    glow.addColorStop(0,l<2?'#35b8d181':'#69e9bf62');glow.addColorStop(1,'#3bbdf600');
    fill(X-w,Y-.4-w,w*2,w*2,glow);
-   c.drawImage(art,X-w/2,Y-h,w,h);c.restore()
+   scatter(c,kind,art,X-w/2,Y-h,w,h);c.restore()
   }
  }
 }
@@ -143,7 +171,7 @@ function geom(o){
   const upper=(m.portals||[]).filter(p=>o.y-p.y>=3&&p.y<o.y&&Math.abs(p.x-o.x)<g.w*.48).sort((a,b)=>b.y-a.y)[0];
   if(upper&&g.h>o.y-upper.y){
    // Only the foreground cottage is lowered. All destinations keep their original anchor.
-   const h=Math.max(3.41,o.y-upper.y),w=g.w*h/g.h;
+   const h=Math.max(4.20,o.y-upper.y),w=g.w*h/g.h;
    if(h<g.h){g.y+=g.h-h;g.x+=(g.w-w)*.5;g.w=w;g.h=h}
   }
  }
@@ -287,10 +315,29 @@ if(m.tiles.some(water)){
   let v=at(x,y)
   if(water(v))c.rect(x,y,1,1)
   else v=[at(x-1,y),at(x+1,y),at(x,y-1),at(x,y+1)].find(water)||3
-  dc.fillStyle=v===3?'#bde8bf35':v===8?'#22678cbb':'#192c55eb'
+  dc.fillStyle=m.world?.movement==='water'?(v===3?'#59cfb56a':v===8?'#126987bd':'#10274de6'):
+    v===3?'#bde8bf35':v===8?'#22678cbb':'#192c55eb'
   dc.fillRect(x+1,y+1,1,1)
  }
- c.clip();c.imageSmoothingEnabled=true;c.drawImage(depth,-1,-1,m.w+2,m.h+2);c.restore()
+ c.clip();c.imageSmoothingEnabled=true;
+ if(m.world?.movement==='water'){
+  // Smooth the depth samples over a neighbourhood before upscaling.
+  // Leave shallow crossing lanes visible while breaking up square bands.
+  const w=m.w+2,h=m.h+2,pixels=dc.getImageData(0,0,w,h),out=pixels.data,src=out.slice();
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   const shiftX=.68*Math.sin(y*.62+x*.14)+.27*Math.sin(y*1.68);
+   const shiftY=.83*Math.cos(x*.44+y*.12)+.31*Math.sin(x*1.2);
+   const i=4*(y*w+x),sum=[0,0,0,0];let weight=0;
+   for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){
+    const j=4*(clamp(y+dy,0,h-1)*w+clamp(x+dx,0,w-1));
+    const a=Math.max(0,2.15-Math.hypot(dx+shiftX,dy+shiftY));
+    for(let k=0;k<4;k++)sum[k]+=src[j+k]*a;weight+=a
+   }
+   for(let k=0;k<4;k++)out[i+k]=sum[k]/weight
+  }
+  dc.putImageData(pixels,0,0);
+ }
+ c.drawImage(depth,-1,-1,m.w+2,m.h+2);c.restore()
 }
 
 // v23: square macro-geometry. Paint terrain in its own tile only; fine grass blades can overhang a fraction of a tile.
@@ -365,9 +412,9 @@ if(autoNature&&!m.interior&&m.world?.movement!=='dive'){
    const id=shore?[140,141,142][h%3]:[136,137,138,139,146,147][h%6],im=imgs['world'+id];
    if(!im)continue;const w=shore?.45+r*.8:.36+r*.9,hh=w*im.height/im.width;
    const X=x+.5+edge[0]*.24+(edge[1]?(r-.15)*.7:0),Y=y+.62+edge[1]*.20+(edge[0]?(r-.15)*.6:0);
-   c.drawImage(im,X-w/2,Y-hh,w,hh)
+   scatter(c,id,im,X-w/2,Y-hh,w,hh)
   }else if(v===3&&r<.055&&[[0,1],[1,0],[-1,0],[0,-1]].some(([a,b])=>meadow(at(x+a,y+b)))){
-   let im=imgs.world143;if(im){let w=.53,hh=w*im.height/im.width;c.drawImage(im,x+.5-w/2,y+.55-hh/2,w,hh)}
+   let im=imgs.world143;if(im){let w=.53,hh=w*im.height/im.width;scatter(c,143,im,x+.5-w/2,y+.55-hh/2,w,hh)}
   }
  }
 }
@@ -416,6 +463,37 @@ for(const p of spans){
  if(length/breadth<4.8){if(p.hor)c.drawImage(im,x,y-cap,w,h+cap+extra);else c.drawImage(im,x-cap,y,w+2*cap,h)}
  else {drawPart(0,srcCap,0,dstCap);let bays=Math.max(1,Math.round(remaining/(breadth*1.3))),bay=remaining/bays;const mid=Math.round(axis*.27),midW=Math.round(axis*.235);for(let i=0;i<bays;i++)drawPart(mid,midW,dstCap+i*bay,bay+.004);drawPart(axis-srcCap,srcCap,length-dstCap,dstCap)}
  c.restore()
+}
+// Wind-scoured snow collects beside the trail. Keep the central steps,
+ // doors and crossing lanes bare, and keep all scattered detail ankle-high.
+if(['peak','snow','rise'].includes(m.landform49)){
+ for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++){
+  const v=at(x,y),k=idx(x,y);if(v!==15&&v!==16||m.stairs[k])continue;
+  const edge=steps.find(([a,b])=>[1,2].includes(at(x+a,y+b)));
+  const q=lavaHash(k,9);
+  if(edge){
+   const [a,b]=edge,X=x+(1+a)/2,Y=y+(1+b)/2;
+   const g=c.createLinearGradient(X,Y,X-a*.73,Y-b*.73);
+   g.addColorStop(0,'#4f769365');g.addColorStop(.29,'#ffffff90');g.addColorStop(1,'#bde8ff00');
+   rect(x,y,1,1,g);
+   for(let j=0;j<7;j++){
+    const d=lavaHash(k,j+50),px=X-(a?0:(j-3)/7),py=Y-(b?0:(j-3)/7);
+    dot(px,py,.095+.07*d,.064+.041*d,'#eeeae1c4')
+   }
+  }
+  if(q<(edge?.21:.053)){
+   const im=imgs.rockCluster,w=.32+.58*lavaHash(k,33),h=w*im.height/im.width;
+   c.save();c.globalAlpha=.68;c.drawImage(im,x+.5-w/2,y+.82-h,w,h);c.restore();
+   dot(x+.47,y+.93-h,w*.29,h*.17,'#fffef4b9')
+  }else if(q<.56){
+   const X=x+lavaHash(k),Y=y+lavaHash(k,2);
+   for(let j=0;j<3;j++){
+    const r=.025+lavaHash(k,j+10)*.06;
+    dot(X+.14*j,Y+.042*j,r,r*.42,'#69869b45');
+    dot(X+.14*j,Y+.042*j-.021,r,r*.33,'#fffff5d2')
+   }
+  }
+ }
 }
 terrainLevelArt(c);
 let rail=(x,y)=>inside(x,y)&&m.rails[idx(x,y)]
@@ -476,6 +554,19 @@ function buildingGroundShadow(c,o,g,env,shade){
 }
 function isBuilding(id){return id>=177&&id<=182||id<3||id===9||id===80||(id>=64&&id<=79)||(id>=148&&id<=155)}
 
+base.handProps=[];
+const approvedObjects=new Map();
+function paintedLoop(o){
+ if(o.fx===false)return false;
+ if(!approvedObjects.has(o.id))approvedObjects.set(o.id,hasCel51('object',o.id,'loop',0));
+ return approvedObjects.get(o.id)
+}
+function scatter(c,id,im,x,y,w,h){
+ if(paintedLoop({id})){
+  base.handProps.push({id,im,x,y,w,h,ground:y+h,seed:variation({id,x,y})})
+ }else c.drawImage(im,x,y,w,h)
+}
+
 terrain();
 const canvas=base,c=canvas.getContext('2d');
 // A sorted index of the actual painted facades. Keep the alpha silhouettes
@@ -507,7 +598,9 @@ function stemArt(im){
 c.setTransform(base.width/m.w,0,0,base.width/m.w,0,0);
 const clean=true,player=null,bx={x0:0,y0:0,x1:m.w,y1:m.h},lightEnv=m.environment||{},layerVisible=o=>!animatedNpc(o.id),npcPositions=new Map();
 function box(x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
-for(const o of m.objects)if(o.id===116&&layerVisible(o,clean)){let {im,x,y,w,h}=geom(o);c.drawImage(im,x,y,w,h)}
+for(const o of m.objects)if(o.id===116&&layerVisible(o,clean)&&!paintedLoop(o)){
+ const {im,x,y,w,h}=geom(o);canvas.bounds.set(o,{x,y,w,h});c.drawImage(im,x,y,w,h)
+}
 for(const o of m.objects){if(!hasBuildingDepth(o.id)||!layerVisible(o,clean)||o.x<bx.x0-20||o.x>bx.x1+20||o.y<bx.y0-12||o.y>bx.y1+20)continue;buildingGroundShadow(c,o,geom(o),lightEnv,shade)}
 const pairedWheels=new Set();const millWheels=new Map();for(const a of m.objects.filter(o=>o.id===80)){let b=m.objects.filter(o=>o.id===81&&!pairedWheels.has(o)&&o.x>a.x&&o.x-a.x<=5&&Math.abs(o.y-a.y)<=4).sort((u,v)=>Math.abs(u.x-a.x-3)+Math.abs(u.y-a.y+1)-Math.abs(v.x-a.x-3)-Math.abs(v.y-a.y+1))[0];if(b){pairedWheels.add(b);millWheels.set(a,b)}}
 function sprite(o){if(pairedWheels.has(o))return;let {im,x,y,w,h}=geom(o);if(!im||![x,y,w,h].every(Number.isFinite)||w<=0||h<=0)return;let tree=treeType(o.id),house=isBuilding(o.id);
@@ -518,6 +611,11 @@ if(tree){
  for(let k=0;k<5;k++)shade(X+w*(.33*Math.sin(4*k)+.14),Y+w*(.078*Math.cos(4*k)-.068),w*.18,w*.081,'#253d242a')
 }else if(!groundDetail(o.id)&&!hasBuildingDepth(o.id))shade(X+w*.085,Y-w*.034,w*.6,w*.145,'#273420a8')
 if(!groundDetail(o.id)&&!hasBuildingDepth(o.id))shade(X,Y-.018,w*(tree?.23:.46),w*.071,'#2e311cba')
+// Unbake an approved dynamic object. The normal sprite remains available
+// during asynchronous decoding, and if a transfer fails.
+if(paintedLoop(o)){
+ canvas.handProps.push({id:o.id,im,x,y,w,h,ground:o.y+.95,seed:variation(o)});return
+}
 const stem=plant(o.id)||groundDetail(o.id)&&![142,143,144,145].includes(o.id)||[8,19,20,21].includes(o.id)
 const push=player&&stem?displacement(o):0
 if(windPlant(o.id)&&o.fx!==false&&!behind[idx(o.x,o.y)]&&!has(o.x,o.y)){
@@ -542,7 +640,10 @@ if(o.fx!==false&&casts.has(o.id)&&(!tree||variation(o)<.17))canvas.paintedProps.
 if(hasBuildingDepth(o.id))im=buildingLight(im).lit;
 
 if(o.id===81){wheels.push({x:x+w/2,y:y+h/2,w,img:im});return}
-if(hasBuildingDepth(o.id))canvas.roofs.push({im,x,y,w,h,ground:o.y+.95});
+// Tall objects occlude travellers passing behind them, too. Exclude
+// floor decals and steps. Occlusion uses the same alpha as the painted art.
+if(hasBuildingDepth(o.id)||tree||h>.84&&!groundDetail(o.id)&&!plant(o.id)&&![8,19,20,21,53,54,95,111,112,116,165].includes(o.id))
+ canvas.roofs.push({im,x,y,w,h,ground:o.y+.95});
 c.drawImage(im,x,y,w,h);
 if(o.id===80&&imgs.world81)wheels.push({x:x+w*.731,y:y+h*.721,w:w*.31,img:imgs.world81});
 }
@@ -554,7 +655,7 @@ for(let o of m.objects){
 }
 // The reference strip supplies the actual wood faces. One cap per occupied cell.
 const timber=imgs.timber
-const fenceScale=(x,y)=>[0,.73,1,1.28][m.fences[idx(x,y)]]
+const fenceScale=(x,y)=>stature([0,67,92,118][m.fences[idx(x,y)]])/.78
 function shade(x,y,w,h,color){
  if(![x,y,w,h].every(Number.isFinite)||w<=0||h<=0)return;
  c.save();c.translate(x,y);c.scale(w,h)
@@ -563,7 +664,7 @@ function shade(x,y,w,h,color){
  box(-1,-1,2,2,g);c.restore()
 }
 for(let j=bx.y0;j<Math.min(m.h,bx.y1+18);j++){
- for(let o of rows[j])if(o.id!==116&&o.x>=bx.x0-12&&o.x<bx.x1+12)sprite(o)
+ for(let o of rows[j])if((o.id!==116||paintedLoop(o))&&o.x>=bx.x0-12&&o.x<bx.x1+12)sprite(o)
  if(player&&Math.round(player.y)===j){
   drawWalker(c,player)
   // Render only the lower leaves in front of the traveller's boots.

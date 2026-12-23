@@ -1,3 +1,4 @@
+import {drawCel51} from '../v51/cels.mjs';
 import {jointInk} from './creature-ink.mjs';
 import {anatomy} from './creature-anatomy.mjs';
 // Field, studio, atlas and combat share the same four registered performances.
@@ -269,6 +270,6 @@ export function drawField(c,r,x,y,side,clock,amp,phase,run,up,flip,fade,cheer,mo
 export function renderCombat(c,art,u,{skill=false}={}){
   c.save();c.scale(c.canvas.width/512,c.canvas.height/448);
   const perform=specialActor(art)?drawStage:anatomy;
-  perform(c,art,skill?'skill':'attack',u,256,363,art.p.gait==='飛行'?301:333,{transparent:true});
+  if(!drawCel51(c,'pet',art.p.id,skill?'skill':'attack',art.d,u,256,363,art.p.gait==='飛行'?301:333))perform(c,art,skill?'skill':'attack',u,256,363,art.p.gait==='飛行'?301:333,{transparent:true});
   c.restore();
 }

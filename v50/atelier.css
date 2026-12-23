@@ -91,3 +91,32 @@
  #app #panel #atelier50 .a50-save{min-height:36px}
  #atelier50 .a50-note{font-size:12px}
 }
+#atelier50 .a50-tools{grid-template-columns:repeat(6,minmax(0,1fr))}
+#atelier50 .a50-fit{
+ position:absolute;left:50%;bottom:1%;transform:translateX(-50%);white-space:nowrap;
+ border-radius:20px;background:#183b32e6;color:#fff3cf;font-size:14px;padding:3px 12px;
+ pointer-events:none;line-height:1.34;box-shadow:0 1px 6px #19261826
+}
+#atelier50 .a50-parts{touch-action:pan-y;scroll-padding-block:8px}
+#app #panel #atelier50 .a50-choice select{padding-inline:10px 24px}
+#app #panel #atelier50 :is(.a50-parts button,nav button,.a50-tools button,.a50-choice select){touch-action:pan-y}
+#app #panel #atelier50 .a50-name input{touch-action:manipulation}
+#app #panel #atelier50 .a50-state[hidden]{display:none!important}
+#app #panel #atelier50 .a50-swatches button[aria-pressed=true] i{box-shadow:0 0 0 2px #fff8e7,inset 0 0 0 1px #2b321659}
+@media (max-width:735px) and (orientation:portrait),(max-height:565px){
+ #atelier50 .a50-fit{left:4px;bottom:4px;transform:none;font-size:13px;padding:4px 8px}
+ #app #panel #atelier50 .a50-tools button{min-height:38px;letter-spacing:0}
+}
+@media (max-height:440px) and (orientation:landscape){
+ #atelier50 .a50-fit{display:none}
+ #app #panel #atelier50 .a50-tools button{min-height:32px;font-size:13px}
+ #app #panel #atelier50 .a50-choice select{padding:4px 2px}
+ #atelier50 .a50-name,#atelier50 .a50-choice,#atelier50 .a50-swatches,#atelier50 .a50-height{padding-block:4px}
+}
+@media (max-width:365px),(max-width:630px) and (orientation:landscape){
+ #app #panel #atelier50 .a50-tools button{padding-inline:0;font-size:13px;letter-spacing:0}
+ #app #panel #atelier50 footer button{font-size:14px;letter-spacing:0}
+}
+#app #panel #atelier50 button{display:inline-flex;align-items:center;justify-content:center;text-align:center}
+#app #panel #atelier50 button.a50-save{width:100%}
+#app #panel #atelier50 .a50-swatches button{display:inline-grid;place-items:center}

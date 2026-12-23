@@ -1,5 +1,7 @@
+import {drawCel51} from '../v51/cels.mjs';
+import {FOOT,stature} from '../v49/measure.mjs';
 import {loadAvatar} from '../v50/outfit.mjs';
-import {prepareWildlife,wildlife,layerName,levelAt,climb} from '../v49/relief.mjs';
+import {prepareWildlife,wildlife,layerName,levelAt,climb,atmosphere,skiff} from '../v49/relief.mjs';
 import {mapFor,singlePlay} from '../v47/solo.mjs';
 import * as ink from '../v47/ink.mjs';
 import {checkpoint} from '../v46/checkpoint.mjs';
@@ -38,7 +40,8 @@ export function routeTo(compiled,start,goal,radius=0,occupied=()=>false){
  const seen=new Int32Array(count),todo=new Int32Array(count);seen.fill(-1);todo[0]=a;seen[a]=a;
  for(let k=0,end=1;k<end;k++){
   const at=todo[k],x=at%w,y=Math.floor(at/w);
-  if(Math.abs(x-goal.x)+Math.abs(y-goal.y)<=radius){
+  if(Math.abs(x-goal.x)+Math.abs(y-goal.y)<=radius&&
+    (goal.kind!=='npc'||canConverse(compiled,{x,y},goal))){
    const out=[];
    for(let t=at;t!==a;t=seen[t])out.push({x:t%w,y:Math.floor(t/w)});
    return out.reverse()
@@ -49,6 +52,17 @@ export function routeTo(compiled,start,goal,radius=0,occupied=()=>false){
   }
  }
  return null
+}
+// Residents can be spoken to with one clear tile between you. A cliff
+// or a closed gate must not create a conversation shortcut.
+export function canConverse(compiled,p,q){
+ const m=compiled.m;
+ if(levelAt(m,p)!==levelAt(m,q)||dist(p,q)>2)return false;
+ if(dist(p,q)<=1)return true;
+ return Object.values(dir).some(([dx,dy])=>{
+  const x=p.x+dx,y=p.y+dy;
+  return dist({x,y},q)===1&&compiled.canStep(p.x,p.y,x,y)&&levelAt(m,{x,y})===levelAt(m,q)
+ })
 }
 function shadow(c,x,y,r){
  c.fillStyle='#1e2b2280';c.beginPath();c.ellipse(x,y,r,r*.32,0,0,Math.PI*2);c.fill()
@@ -83,7 +97,7 @@ function depthPass(S,V){
  if(!visible.length)return;
  V.occlude=(c,rx,ry,kind,focused=false)=>{
   const pet=kind==='pet',hero=kind==='hero',cx=rx+.5,foot=ry+.95;
-  const left=cx-(pet?1.1:.69),right=2*cx-left,top=foot-(pet?2.1:1.72);
+  const left=cx-(pet?1.1:hero?1.06:.88),right=2*cx-left,top=foot-(pet?2.1:hero?2.62:2.02);
   for(const q of visible){
    if(foot>=q.ground||q.y>foot+.15||q.x>=right||q.x+q.w<=left)continue;
    const a=roofLayer(S,V,q);
@@ -193,6 +207,17 @@ function effects(c,S,V,open){
  c.save();c.translate(X,Y);c.scale(r,r);c.beginPath();c.rect(0,0,m.w,m.h);c.clip();
  const x0=Math.max(0,Math.floor(-X/r)),x1=Math.min(m.w,Math.ceil((w-X)/r)),y0=Math.max(0,Math.floor(-Y/r)),y1=Math.min(m.h,Math.ceil((h-Y)/r));
  const dive=m.world?.movement==='dive';
+ for(const prop of S.hd?.handProps||[]){
+  if(prop.x+prop.w<x0||prop.x>x1||prop.y+prop.h<y0||prop.y>y1)continue;
+  const paint=()=>{
+   if(!drawCel51(c,'object',prop.id,'loop',0,(prop.seed+t/3)%1,prop.x+prop.w/2,prop.y+prop.h,prop.h,prop.w))
+    c.drawImage(prop.im,prop.x,prop.y,prop.w,prop.h)
+  };
+  if(V.actors&&prop.id!==116){
+   const draw=()=>{c.save();c.translate(X,Y);c.scale(r,r);paint();c.restore()};
+   V.actors.push({foot:Y+prop.ground*r,draw})
+  }else paint()
+ }
  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){
   const i=y*m.w+x,v=m.tiles[i],k=(i*.75487766)%1;
   if((v===3||v===8||v===9)&&m.flow[i]&&k<.4){
@@ -208,6 +233,7 @@ function effects(c,S,V,open){
  for(const wheel of S.hd?.wheels||[]){
   const {x,y,w,img}=wheel;
   if(!img||x<x0-w||x>x1+w||y<y0-w||y>y1+w)continue;
+  if(drawCel51(c,'object',81,'loop',0,t*.45/tau46%1,x,y+w*.5,w,w))continue;
   c.save();c.translate(x,y);c.rotate(t*.45);c.drawImage(img,-w/2,-w/2,w,w);c.restore();
   ink.mill(c,x,y,w,t,.45)
  }
@@ -249,7 +275,9 @@ function effects(c,S,V,open){
    glimmer(c,x,y-(lamp?1.25:.56),1.34+.27*Math.sin(a*4)+.14*Math.cos(t*3.6+o.y),lamp?'#ffd06b88':o.id===27?'#ad9aff77':'#8ffcf599')
   }
  }
- wildlife(c,m,V,t,x0,x1,y0,y1);
+ atmosphere(c,m,V);
+ if(!drawCel51(c,'map',m.world?.id??m.interior?.id,'loop',0,t/4%1,m.w/2,m.h,m.h,m.w))
+  wildlife(c,m,V,t,x0,x1,y0,y1);
  if(m.interior&&businessHours(m.interior.id,V.minute).closed){
   c.fillStyle='#1a274342';c.fillRect(x0,y0,x1-x0,y1-y0);
   glimmer(c,m.interior.exit.x+.5,m.interior.exit.y,2.9,'#ffca7877')
@@ -295,7 +323,7 @@ function pointList(m,people){
  return all
 }
 function nearPoint(S){
- const p=S.p,byTile=S.points.filter(q=>q.kind!=='npc'&&dist(q,p)<=1).sort((a,b)=>dist(a,p)-dist(b,p));
+ const p=S.p,byTile=S.points.filter(q=>q.kind!=='npc'&&dist(q,p)<=1&&levelAt(S.map,p)===levelAt(S.map,q)).sort((a,b)=>dist(a,p)-dist(b,p));
  const gate=S.gate&&Math.abs(S.gate.x-p.x)<=2&&Math.abs(S.gate.y-p.y)<=3;
  const n=S.people.near(p.x,p.y);
  const npc=n?npcPoint(n):null;
@@ -318,10 +346,14 @@ function heroFrames(look,frameForDir){
 const gestures={greet:['招呼',2000],happy:['開心',1850],sleep:['小睡',5200],attack:['出招',1700],hurt:['受擊',1600]};
 function renderParty(c,S,V,frames,look,id,fallback,run){
  const p=S.p,moving=p.step>0,a=moving?1-p.step/p.duration:1;
- const crossing=S.map&&levelAt(S.map,p.from)!==levelAt(S.map,p)&&S.meta.movement!=='water';
- const lift=crossing?Math.sin(a*Math.PI)*(S.meta.movement==='dive'?.18:.085):0;
- const [x,y]=[V.x+(p.from.x+(p.x-p.from.x)*a+.5)*V.size,V.y+(p.from.y+(p.y-p.from.y)*a+.93-lift)*V.size];
- const bx=V.x+(p.petFrom.x+(p.pet.x-p.petFrom.x)*a)*V.size,by=V.y+(p.petFrom.y+(p.pet.y-p.petFrom.y)*a)*V.size;
+ const boating=S.meta.movement==='water',diving=S.meta.movement==='dive';
+ const crossing=S.map&&levelAt(S.map,p.from)!==levelAt(S.map,p)&&!boating;
+ const sec=V.ms*.001;
+ const drift=diving?.26+.074*Math.sin(sec*2):boating?.028*Math.sin(sec*2.36):0;
+ const lift=drift+(crossing?Math.sin(a*Math.PI)*(diving?.18:.092):0);
+ const [x,y]=[V.x+(p.from.x+(p.x-p.from.x)*a+.5)*V.size,V.y+(p.from.y+(p.y-p.from.y)*a+FOOT-lift)*V.size];
+ const petLift=drift*.72+(S.map&&levelAt(S.map,p.petFrom)!==levelAt(S.map,p.pet)&&!boating?.088*Math.sin(a*Math.PI):0);
+ const bx=V.x+(p.petFrom.x+(p.pet.x-p.petFrom.x)*a)*V.size,by=V.y+(p.petFrom.y+(p.pet.y-p.petFrom.y)*a-petLift)*V.size;
  const action=p.emote||'',progress=action?clamp(p.progressMs/gestures[action][1],0,1):0;
  const follower=()=>{
   if(id==null)return;
@@ -329,15 +361,30 @@ function renderParty(c,S,V,frames,look,id,fallback,run){
   if(!ok&&fallback)c.drawImage(fallback,bx,by,V.size,V.size)
   if(ok||fallback)V.occlude?.(c,(bx-V.x)/V.size,(by-V.y)/V.size,'pet')
  };
- if(by+V.size*.92<=y)follower();
- shadow(c,x,y,V.size*.31);
- if(S.meta.movement==='water'){
-  ray(c,x,y,V.size*.67,'#594223',V.size*.32);ray(c,x,y-.09*V.size,V.size*.62,'#bc8b47',V.size*.27);
-  ray(c,x,y-.1*V.size,V.size*.52,'#674626',V.size*.19)
+ const player=()=>{
+  if(!boating){
+   const size=stature(look?.studio?.height||170)/stature(170);
+   shadow(c,x,y+lift*V.size,V.size*(diving?.216:.295)*Math.sqrt(size));
+  }else skiff(c,x,y,V.size,p.dir,sec,p.motion,false);
+  hero(c,frames[p.dir],look,x,y,V.size,p.dir,p.motion>.01,(p.cycle*2)%1,Math.floor(p.cycle*2)%2,run,V.ms,{gain:p.motion,action,progress,stopping:!moving,boating,diving});
+  if(boating)skiff(c,x,y,V.size,p.dir,sec,p.motion,true);
+  if(diving){
+   c.save();c.lineWidth=.022*V.size;c.strokeStyle='#b9fff3af';
+   for(let j=0;j<3;j++){
+    const u=(j/3+sec*.61)%1;c.globalAlpha=1-u;
+    c.beginPath();c.arc(x+(.21*Math.cos(sec*2+j)+.1)*V.size,y-(1.31+u*1.42)*V.size,(.028+u*.041)*V.size,0,Math.PI*2);c.stroke()
+   }
+   c.restore()
+  }
+  V.occlude?.(c,(x-V.x)/V.size-.5,(y-V.y)/V.size-FOOT,'hero');
+ };
+ const petFoot=by+V.size*(FOOT+petLift)-.001,foot=y+lift*V.size;
+ if(V.actors){
+  V.actors.push({foot,draw:player});
+  if(id!=null)V.actors.push({foot:petFoot,draw:follower})
+ }else{
+  if(petFoot<=foot)follower();player();if(petFoot>foot)follower()
  }
- hero(c,frames[p.dir],look,x,y,V.size,p.dir,p.motion>.01,(p.cycle*2)%1,Math.floor(p.cycle*2)%2,run,V.ms,{gain:p.motion,action,progress,stopping:!moving});
- V.occlude?.(c,(x-V.x)/V.size-.5,(y-V.y)/V.size-.93,'hero');
- if(by+V.size*.92>y)follower()
 }
 function chrome(){
  const btn=(act,label,ic,cl='')=>'<button class="'+cl+'" data-f="'+act+'">'+(ic?icon(ic):'')+label+'</button>';
@@ -401,7 +448,7 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
  const scope=({solo:'單人遊玩',world:'世界探索',host:'雙人同行 · 房主',guest:'雙人同行 · 夥伴'})[mode];
  const err=settings.querySelector('[role=alert]');
  const story=solo&&beforeTitle&&story47?singlePlay({
-  game,app,canvas:cv,location:()=>S?.meta.id,ready:()=>!!(loaded&&S&&!ended&&!app.hidden),
+  game,app,canvas:cv,location:()=>S?.meta.id,place:()=>S?.meta.name,ready:()=>!!(loaded&&S&&!ended&&!app.hidden),
   atlas:()=>book('atlas'),remember:()=>record.write(here()).ok,exit:()=>quit(null,true),story:story47,signal:ac.signal,
   rejoin(){
    const chosen=game.save?.party?.[game.save.follower||0]||game.save?.party?.[0];
@@ -419,7 +466,7 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
  }
  function showSettings(){
   if(!active())return;
-  stop();tab='settings46';settings.querySelector('small').textContent=scope+' · V50';
+  stop();tab='settings46';settings.querySelector('small').textContent=scope+' · V51';
   settings.querySelector('strong').textContent=S.meta.name+'　'+S.p.x+'，'+S.p.y;
   settings.querySelector('p').textContent=peer?'將你的位置和設定存到此瀏覽器，再離開房間。下次以相同身分加入即可接續，仍需重新連線。':'將位置、當地時間、城門與設定存到此瀏覽器。下次從相同入口即可接續。';
   settings.querySelector('select').value=String(zoomIndex);settings.querySelector('input').checked=run;
@@ -565,6 +612,7 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
   if(p.kind==='gate')return gateChange();
   if(p.kind==='secret')return book('habitat');
   if(p.kind==='npc'){
+   if(!canConverse(S.compiled,S.p,p))return navigate(p);
    inTalk=true;hud.hidden=true;
    const restored=()=>{inTalk=false;hud.hidden=false;app.focus({preventScroll:true})};
    S.people.talk(p.npc??S.people.at(p.x,p.y)??S.people.near(S.p.x,S.p.y),restored)
@@ -581,7 +629,7 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
   if(p.npc?.hidden)return tell('居民已經回家休息。');
   const radius=p.kind==='npc'?1:p.kind==='gate'?2:0;
   if(p.kind==='npc'){
-   if(dist(p,S.p)<=1||S.people.near(S.p.x,S.p.y)===p.npc)return doAction(p);
+   if(canConverse(S.compiled,S.p,p))return doAction(p);
    // The selected villager may have moved while we were approaching.
    p.retry=retry
   }
@@ -601,8 +649,8 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
   const p=guide,interact=autoTalk;guide=null;autoTalk=false;
   if(!interact||!p||p.kind==='tile')return;
   if(p.kind==='npc'){
-   if(dist(p,S.p)<=1||S.people.near(S.p.x,S.p.y)===p.npc)return doAction(p);
-   if(dist(p,S.p)>2&&p.retry<3)return navigate(p,true,p.retry+1);
+   if(canConverse(S.compiled,S.p,p))return doAction(p);
+   if(p.retry<3)return navigate(p,true,p.retry+1);
    tell('已抵達，請靠近居民交談。');return
   }
   doAction(p)
@@ -651,7 +699,11 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
   if(oldMinute!==time){
    el('.ftime45').textContent=({dawn:'晨',day:'晝',dusk:'暮',night:'夜'})[V.phase]+' · '+time;oldMinute=time
   }
-  const status=path.length?(guide?.label||'前往目標')+' · '+path.length+' 步':(solo?'V50 · ':'')+S.meta.id+'　'+two(S.p.x)+', '+two(S.p.y);
+  const level=layerName(S.map,Math.round(climb(S.map,S.p)));
+  const status=path.length?(guide?.label||'前往目標')+' · '+path.length+' 步':(solo?'V51 · ':'')+S.meta.id+'　'+two(S.p.x)+', '+two(S.p.y);
+  const subtitle=el('.floc45 small'),region=S.map.world?[S.meta.country,S.meta.region].join(' · '):(S.back?.name||'室內');
+  const area=V.w<620?level:level+'　'+region;
+  if(subtitle.textContent!==area)subtitle.textContent=area;
   if(el('.fcoord45').textContent!==status)el('.fcoord45').textContent=status
  }
  function draw(ms){
@@ -662,10 +714,10 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
   const r=clamp(Math.min(w/18,h/12,Math.max(w,h)/35),20,42)*zoom[zoomIndex],a=p.step?1-p.step/p.duration:1;
   const px=p.from.x+(p.x-p.from.x)*a,py=p.from.y+(p.y-p.from.y)*a;
   const {map}=S,W=map.w*r,H=map.h*r,settle=(n,size,max,pad)=>size+2*pad<max?(max-size)/2:clamp(n,max-size-pad,pad);
-  const lift=(climb(map,p)-1)*r*(map.world?.movement==='dive'?.4:.22);
+  const lift=pref||map.world?.movement==='water'?0:(climb(map,p)-1)*r*(map.world?.movement==='dive'?.47:.285);
   const X=settle(w/2-r*(px+.5),W,w,52),Y=settle(h*.46-r*(py+.5)+lift,H,h,Math.min(117,h*.3));
   const minute=peer?peer.minute():(start+elapsed*.001)%1440;
-  const V=viewport={x:X,y:Y,size:r,w,h,minute,ms:pref?0:elapsed,player:p,phase:phase(minute),background:S.hd||S.bg};
+  const V=viewport={actors:[],labels:[],x:X,y:Y,size:r,w,h,minute,ms:pref?0:elapsed,player:p,phase:phase(minute),background:S.hd||S.bg};
   c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
   c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
   // Crop to the camera before sampling the HD terrain. Rendering a blurred
@@ -687,11 +739,16 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
   if(peer){
    const friend=peer.update(S,V,run||sprint);
    if(friend&&visitorFrames){
-    renderParty(c,{p:friend,meta:S.meta},V,visitorFrames,peer.remoteLook,peer.remotePet,null,friend.run);
-    peer.label(c,V,friend);
+    renderParty(c,{p:friend,meta:S.meta,map:S.map},V,visitorFrames,peer.remoteLook,peer.remotePet,null,friend.run);
+    V.labels.push(()=>peer.label(c,V,friend));
    }
   }
   renderParty(c,S,V,frames,look,follower,illustration,run||sprint);
+  V.actors.sort((a,b)=>a.foot-b.foot);
+  for(const item of V.actors)item.draw();
+  c.save();c.translate(X,Y);c.scale(r,r);atmosphere(c,map,V,true);c.restore();
+  for(const paint of V.labels)paint();
+  V.actors.length=V.labels.length=0;
   drawHud(V)
  }
  function tick(ms){
@@ -720,6 +777,17 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
   // Mills, gates and glow sit above the static tile layer in the game.
   // Freeze them at the current instant rather than hiding them on the guide.
   effects(ctx,S,{x:0,y:0,w,h,size,ms:pref?0:elapsed,phase:'day'},S.open);
+  // Mark only the traversable side of a cliff. Use high-contrast strokes
+  // whose colour matches the legend in the route panel.
+  if(S.meta.movement!=='water'){
+   ctx.save();ctx.fillStyle='#ffeaa3';ctx.strokeStyle='#344736';ctx.lineWidth=1;
+   for(let k=0;k<S.map.stairs.length;k++)if(S.map.stairs[k]){
+    const px=(k%S.map.w+.5)*w/S.map.w,py=(Math.floor(k/S.map.w)+.5)*h/S.map.h;
+    const radius=Math.max(1.8,size*.42);
+    ctx.beginPath();ctx.arc(px,py,radius,0,Math.PI*2);ctx.fill();ctx.stroke()
+   }
+   ctx.restore()
+  }
   frame.querySelector(':scope > canvas')?.remove();frame.append(chart)
  }
  function refreshFaces(refreshFollower=true){
@@ -743,7 +811,7 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
     '<div class="frows45">'+index.maps.filter(m=>m.region===activeRegion).map(m=>row('map:'+m.id,m.name,m.id+' · '+clean(m.type),m===S.meta?'<i>所在位置</i>':'')).join('')+'</div>';
   }else if(kind==='route'){
    const labels={door:'建築',exit:'跨區通道',back:'返回',secret:'棲地',npc:'居民'};
-   body.innerHTML='<h2>'+esc(S.meta.name)+' · 散步導覽</h2><p>點選地點自動步行，途中按方向鍵可接手。也能直接點擊下方地圖。</p>'+
+   body.innerHTML='<h2>'+esc(S.meta.name)+' · 散步導覽</h2><p>'+esc(layerName(S.map,levelAt(S.map,S.p)))+'　'+(S.meta.movement==='dive'?'金點標示穿過斷層的洋流。':S.meta.movement==='water'?'沿水道行船，避開礁岩。':'金點標示可通行的階梯。')+'點選地圖或地點可自動前往。</p>'+
     '<div class="ftour45"><div><div class="fmap45"><i style="left:'+((S.p.x+.5)/S.map.w*100)+'%;top:'+((S.p.y+.5)/S.map.h*100)+'%"></i></div>'+
     '<div class="fzoom45"><button data-f="scale:-1" aria-label="縮小視野" '+(zoomIndex===0?'disabled':'')+'>−</button><span>畫面 '+Math.round(zoom[zoomIndex]*100)+'%</span><button data-f="scale:1" aria-label="放大視野" '+(zoomIndex===2?'disabled':'')+'>＋</button></div></div>'+
     '<div class="fstops45">'+(S.map.views49||[]).map(p=>row('level:'+p.l,layerName(S.map,p.l),levelAt(S.map,S.p)===p.l?'目前所在層':S.meta.movement==='dive'?'循洋流前往':S.meta.movement==='water'?'航行至此':'沿階梯前往')).join('')+S.points.map((p,i)=>p.npc?.hidden?'':row('walk:'+i,p.label,labels[p.kind]+'　'+two(p.x)+' , '+two(p.y))).join('')+'</div></div>';
@@ -773,6 +841,13 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
   if(e.target instanceof HTMLButtonElement&&e.code==='Enter')return;
   if(d||shift||['Space','Enter','KeyE','KeyM','KeyG','KeyR'].includes(e.code))e.preventDefault();
   if(e.repeat)return;
+  if(story){
+   const pages={Digit1:'party',Digit2:'bag',Digit3:'dex',Digit4:'settings',Digit6:'phone'};
+   if(e.code==='Digit5'||e.code==='KeyJ'||Object.hasOwn(pages,e.code)){
+    e.preventDefault();stop();gestureMenu(false);
+    return pages[e.code]?story.open(pages[e.code]):story.open()
+   }
+  }
   if(shift){sprint=true;return}
   if(d){
    keys.add(d);guide=null;path=[];autoTalk=false;
@@ -850,7 +925,9 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
    const target=resume?{...previous,hint:'已接續'+scope+'的探索位置。'}:{};
    if(target.back&&!index.maps.some(m=>m.id===target.back.id))target.back=null;
    await enter(chosen,target);
-   if(loaded&&story&&welcome47&&!ended){welcome47=false;story.intro()}
+   if(loaded&&story&&game.editOnArrival51&&!ended){
+    game.editOnArrival51=false;welcome47=false;story.open('hero')
+   }else if(loaded&&story&&welcome47&&!ended){welcome47=false;story.intro()}
    if(!ended&&!frameId)frameId=requestAnimationFrame(tick)
   }catch(e){console.warn('Field startup',e);if(!ended)failure(id)}
  }

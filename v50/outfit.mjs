@@ -1,5 +1,5 @@
 import {catalog,offsets} from './catalog.mjs';
-import {loadArt} from './renderer.mjs';
+import {loadArt,avatarFrameKey} from './renderer.mjs';
 let art=null,task=null;
 export const currentArt=()=>art;
 export function loadAvatar(){
@@ -14,6 +14,10 @@ export function loadAvatar(){
   const url=URL.createObjectURL(blob.slice(start,start+length,'image/webp'));
   try{const img=new Image();img.src=url;await img.decode();return img}finally{URL.revokeObjectURL(url)}
  }
- task=loadArt({manifest:catalog,loadImage}).then(res=>art=res).catch(err=>{task=null;throw err}).finally(()=>packs.clear());
+ // The field animates joints at runtime. Decode only the eight neutral
+ // body drawings and equipment needed by the editor and world.
+ const bodies=new Set(['male','female'].flatMap(g=>[0,1,2,3].map(d=>avatarFrameKey(catalog,g,d,0))));
+ const files=catalog.files.filter(path=>bodies.has(path.split('/').pop())||!/(male|female|player)-/.test(path));
+ task=loadArt({manifest:{...catalog,files},loadImage}).then(res=>art=res).catch(err=>{task=null;throw err}).finally(()=>packs.clear());
  return task;
 }

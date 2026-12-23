@@ -1,86 +1,80 @@
 // Studio drawings are resolved once per look and facing. Keep the painted
 // face, dyed blouse and equipment at their own anatomical attachment points.
-import {compose,normalize,OPTIONS,avatarFrameKey} from './renderer.mjs';
-import * as renderer from './renderer.mjs';
+import {headPlate,features as marksFor,normalize,OPTIONS,resolveSuit} from './renderer.mjs';
 import {currentArt} from './outfit.mjs';
-const cache=new Map(), facings={down:0,left:1,up:2,right:3};
+const cache=new Map(), heads=new Map(), fabrics=new Map(), facings={down:0,left:1,up:2,right:3};
 const {max,min,round}=Math,clamp=(v,a=0,b=1)=>max(a,min(b,v));
 const rgb=a=>'rgb('+a.map(x=>round(clamp(x,0,255))).join(',')+')';
 const palette=a=>[.63,.98,1.24].map(m=>rgb(a.map(x=>x*m)));
-const outfits={
- traveler:['vest','long','sage','brown'],herbalist:['jacket','cropped','sage','olive'],
- guard:['coat','long','rust','charcoal'],sailor:['sailor','cropped','navy','sand'],
- woodsman:['linen','overalls','cream','olive'],courier:['embroidered','long','rust','navy']
-};
-const proportions={standard:1,sturdy:1.12,slim:.89,tall:.94,petite:.93};
+const proportions={standard:1,sturdy:1.13,slim:.875,tall:.945,petite:.92};
 let active=null;
-function build(art,input,d){
- const s=normalize(input),female=s.gender==='female',side=d===1?-1:d===3?1:0;
- if(Object.hasOwn(outfits,s.suit))[s.top,s.bottom,s.outfit,s.bottomColor]=outfits[s.suit];
- const height=clamp(Number(input.height)||170,145,195),width=proportions[s.body];
- const settings={...s,hat:'none',back:'none',body:'standard'};
- const drawing=compose(art,settings,d,0);
- const key=avatarFrameKey(art.catalog,s.gender,d,0),p=art.catalog.frames[key],sc=min(274/p.h,230/p.w);
- const cy=round(309-(p.h-p.cut)*sc),cx=round(128+(p.headCenter-p.w/2)*sc);
- const ctx=drawing.getContext('2d'),a=ctx.getImageData(0,0,256,cy+1).data;
- let crown=cy,lo=256,hi=0;
- for(let y=0;y<cy;y++)for(let x=0;x<256;x++){
-  if(a[(y*256+x)*4+3]<128)continue;
-  crown=min(y,crown);lo=min(x,lo);hi=max(x,hi)
+
+// Keep the brush work of the original garments. Luminance is relative to
+// a reference midtone for each fabric, so light and dark dyes stay distinct.
+function dyed(art,img,target,mid,kind){
+ if(!img)return null;
+ const key=kind+'|'+mid+'|'+target;
+ const hit=fabrics.get(img);
+ if(hit?.key===key)return hit.v;
+ const ratio=min(1,220/max(img.width,img.height));
+ const w=round(img.width*ratio),h=round(img.height*ratio);
+ const v=art.createCanvas(w,h);v.width=w;v.height=h;
+ const c=v.getContext('2d',{willReadFrequently:true});c.drawImage(img,0,0,w,h);
+ const a=c.getImageData(0,0,w,h),p=a.data;
+ for(let i=0;i<p.length;i+=4){
+  if(p[i+3]===0)continue;
+  const l=.3*p[i]+.59*p[i+1]+.11*p[i+2];
+  const preserve=kind==='boot'&&l>165 || kind==='top'&&l>184&&p[i]-p[i+2]>45;
+  const amount=preserve?.25:.85;
+  for(let k=0;k<3;k++){
+   const tone=target[k]+(l-mid)*(l>mid?1.12:.88);
+   p[i+k]+=amount*(tone-p[i+k]);
+  }
  }
- const hat=art.images['hat-'+s.hat+'-'+d+'.webp'],back=art.images['back-'+s.back+'-'+d+'.webp'];
- // The wardrobe height is anatomical: exclude accessories from the ruler.
- const box=drawing.faceBox||{x:cx-(hi-lo+1)/2,y:crown,w:hi-lo+1,h:cy-crown};
- const marks=renderer.features?.(s,d);
- const chin=d===2?cy:clamp(round(marks?box.y+box.h*(marks.t+.103):cy+8),cy,cy+22);
- const headH=chin-crown,headW=clamp((hi-lo+1)*74/max(1,headH),62,91);
- const ratio=headW/(hi-lo+1),localX=v=>(box.x+box.w*v-cx)*ratio;
- const localY=v=>-6+(box.y+box.h*v-chin)*74/headH;
- const eyes=marks?.eyes.map(localX)||(!side?[-11,11]:[side*19]);
- const eyeY=marks?localY(marks.y):-27,lipY=marks?localY(marks.t):-13;
+ c.putImageData(a,0,0);
+ if(fabrics.size>=16)fabrics.delete(fabrics.keys().next().value);
+ fabrics.set(img,{key,v});return v
+}
+function build(art,input,d){
+ const s=resolveSuit(normalize(input)),female=s.gender==='female',side=d===1?-1:d===3?1:0;
+ const height=clamp(Number(input.height)||170,145,195),width=proportions[s.body];
+ const identity=[d,s.gender,s.hair,s.hairColor,s.faceShape,s.skin,s.eyeShape,s.face,s.nose,s.mouth,s.ears,s.eyes,s.accessory].join('/');
+ let plate=heads.get(identity);
+ if(!plate){
+  plate=headPlate(art,s,d);
+  if(heads.size>=10)heads.delete(heads.keys().next().value);
+  heads.set(identity,plate)
+ }
+ const marks=marksFor(s,d);
+ const eyes=marks.eyes.map(v=>plate.headX+v*plate.headW);
+ const eyeY=plate.headY+plate.headH*marks.y,lipY=plate.headY+plate.headH*marks.t;
  const skin=OPTIONS.skin[s.skin].slice(1);
  const skinColors=[[188,133,96],[235,186,143],[255,218,174]].map(a=>rgb(a.map((x,i)=>x*skin[i])));
  const top=OPTIONS.outfit[s.outfit][1];
- const sleeves=s.top==='vest'||s.top==='linen'||s.top==='sailor'?['#bf956f','#eacea9','#fff2da']:palette(top);
+ const sleeves=['vest','linen','sailor','embroidered'].includes(s.top)?['#bf956f','#eacea9','#fff2da']:palette(top);
+ const get=(label,style)=>art.images[label+'-'+style+'-'+d+'.webp'];
+ const hat=get('hat',s.hat),back=get('back',s.back);
  const hatRise=!hat?0:s.hat==='hood'?10:s.hat==='straw'?20:15;
- // Isolate head and the painted torso. Cut off static fists and sleeves,
- // which otherwise remain visible behind the articulated arms on profile.
- const shirtW=side?38:47,shirtH=s.top==='coat'?94:83;
- const head=art.createCanvas(256,chin+3);head.width=256;head.height=chin+3;
- const hq=head.getContext('2d');
- hq.beginPath();hq.moveTo(0,0);hq.lineTo(256,0);hq.lineTo(256,cy);
- hq.lineTo(cx+43,cy);hq.quadraticCurveTo(cx+27,chin+1,cx,chin+1);
- hq.quadraticCurveTo(cx-27,chin+1,cx-43,cy);hq.lineTo(0,cy);
- hq.closePath();hq.clip();hq.drawImage(drawing,0,0);
- const torso=art.createCanvas(shirtW,shirtH);torso.width=shirtW;torso.height=shirtH;
- const tq=torso.getContext('2d');
- tq.drawImage(drawing,cx-shirtW/2,chin,shirtW,shirtH,0,0,shirtW,shirtH);
- // Retain the profile's seams without painting a second stationary sleeve.
- if(side){
-  const tone=palette(top),grad=tq.createLinearGradient(0,4,shirtW,23);
-  grad.addColorStop(0,tone[0]);grad.addColorStop(.64,tone[1]);grad.addColorStop(1,tone[2]);
-  tq.fillStyle=grad;tq.fillRect(0,0,shirtW,shirtH);
-  const half=art.images['top-'+s.top+'-'+d+'.webp'];
-  if(half){tq.save();tq.globalAlpha=.51;tq.drawImage(half,0,0,shirtW,shirtH);tq.restore()}
-  curve(tq,shirtW*.34,0,shirtW*.49,40,shirtW*.32,shirtH,'#49362b69',1.9);
-  curve(tq,0,52,shirtW/2,56,shirtW,52,'#694732',6);
-  curve(tq,0,53,shirtW/2,57,shirtW,53,'#b88c58',1.4)
- }
- const view={s,d,female,side,height,width,head,cx,cy:chin,headRatio:ratio,eyes,eyeY,lipY,headW,headH,torso,hat,hatRise,back,
+ const trousers=OPTIONS.bottomColor[s.bottomColor][1],leather=OPTIONS.shoeColor[s.shoeColor][1];
+ const texture=s.top==='vest'?'embroidered':s.top;
+ const torso=dyed(art,get('top',texture),top,({embroidered:132,linen:197,jacket:114,coat:108,sailor:116})[texture],'top');
+ const pantsArt=dyed(art,get('bottom',s.bottom),trousers,s.bottom==='cropped'?143:113,'leg');
+ const shoeArt=dyed(art,get('shoe',s.shoes),leather,s.shoes==='riding'?165:112,'boot');
+ return {s,d,female,side,height,width,...plate,eyes,eyeY,lipY,torso,hat,hatRise,back,pantsArt,shoeArt,
   skin:skinColors,eyelid:rgb([251,206,165].map((x,i)=>x*skin[i])),sleeves,shirt:palette(top),
-  pants:palette(OPTIONS.bottomColor[s.bottomColor][1]),boots:palette(OPTIONS.shoeColor[s.shoeColor][1])};
- return view
+  pants:palette(trousers),boots:palette(leather)};
 }
 export function studioFrame(preset,dir){
  if(!preset||typeof preset!=='object')return null;
  const art=currentArt();if(!art)return null;
- if(active!==art){active=art;cache.clear()}
- const d=facings[dir]??0,id=d+JSON.stringify(preset);
- if(cache.has(id))return cache.get(id);
- if(cache.size>=40)cache.delete(cache.keys().next().value);
+ if(active!==art){active=art;cache.clear();fabrics.clear();heads.clear()}
+ const d=facings[dir]??0,{height=170,...look}=preset,id=d+JSON.stringify(look);
+ // The ruler changes the camera scale only. Dragging it must not reprocess textures.
+ if(cache.has(id))return {...cache.get(id),height:clamp(Number(height)||170,145,195)};
+ if(cache.size>=16)cache.delete(cache.keys().next().value);
  let view=null;
  try{view=build(art,preset,d)}catch(error){console.warn('角色部件未備妥，沿用旅人外觀',error)}
- cache.set(id,view);
+ if(view)cache.set(id,view);
  return view
 }
 function ellipse(c,x,y,w,h,color){
@@ -114,7 +108,24 @@ export function studioBody(c,j){
  c.quadraticCurveTo(turn,hem+5,-width-3+j.tail*.27,hem);
  c.quadraticCurveTo(-width+5,37,-width,21);c.quadraticCurveTo(-width-6,1,-12,-4);
  c.closePath();c.fillStyle=shirt[1];c.fill();c.strokeStyle='#4e3325';c.lineWidth=1.8;c.stroke();c.clip();
- c.drawImage(torso,-width-5+turn,-3,width*2+10,hem+7);
+ const span=(width+3)*(j.side?1.09:s.top==='coat'?1.21:1.50);
+ c.drawImage(torso,-span+turn,-4,span*2,hem+6);
+ if(!j.side&&!j.back){
+  const v=s.top==='sailor'?16:8;
+  c.beginPath();c.moveTo(-8,-4);c.quadraticCurveTo(0,-1,8,-4);c.lineTo(turn,v);c.closePath();c.fillStyle=j.studio.skin[1];c.fill();
+  if(s.top==='sailor'){
+   for(const dir of [-1,1]){
+    curve(c,dir*14,-1,dir*9,12,turn,18,'#ffedd2',5.7);
+    curve(c,dir*14,-1,dir*9,12,turn,18,shirt[0],1.4);
+   }
+   ellipse(c,turn,18,3,3.3,'#ae5040')
+  }
+ }
+ if(s.top==='vest'){
+  curve(c,-width,hem-13,0,hem-10,width,hem-13,'#67432c',5);
+  curve(c,-width,hem-14,0,hem-11,width,hem-14,'#c79e6b',1);
+  if(!j.back&&!j.side){c.strokeStyle='#e3b971';c.lineWidth=1.5;c.strokeRect(turn-4.1,hem-14,8.2,5)}
+ }
  curve(c,-width-1,hem-3,turn,hem+2,width+1,hem-3,'#ffdda287',1.56);
  if(j.side){
   const edge=j.side*(width-2);
@@ -132,13 +143,32 @@ export function studioBody(c,j){
  c.restore();
  pack(c,j,true);
  if(s.accessory==='scarf'){
-  curve(c,-14,0,0,7,14,0,'#803e2e',7);curve(c,-12,1,0,4,12,0,'#bf7553',2.1)
- }else if(!j.back&&j.side){
-  const x=j.side*14;
-  if(s.accessory==='pendant'){curve(c,x-4,2,x,14,x+4,2,'#6a4529',1.25);ellipse(c,x,10,3,3.5,'#ba9053')}
-  if(s.accessory==='brooch')ellipse(c,x,9,3.7,3.4,'#e6bb68');
-  if(s.accessory==='ribbon')ellipse(c,x,3,5,3,'#9c5441')
+  curve(c,-14,0,0,9,14,0,'#853d2e',7);curve(c,-12,1,0,6,12,0,'#ce8153',2.1);
+  if(!j.back)curve(c,6,4,8+j.tail*.15,14,14+j.tail*.56,22,'#a65438',7)
+ }else if(!j.back){
+  const x=j.side?j.side*14:turn;
+  if(s.accessory==='pendant'){
+   const w=j.side?5:12,tip=x+j.torsion*2;
+   curve(c,x-w,1,x-w*.6,12,tip,21,'#694528',1.5);
+   curve(c,x+w,1,x+w*.6,12,tip,21,'#694528',1.5);
+   ellipse(c,tip,21,4.25,5.4,'#6e442c');ellipse(c,tip,21,3.1,4.35,'#d4a054');ellipse(c,tip-1,20,1.14,1.6,'#fee5ad')
+  }
+  if(s.accessory==='brooch'){
+   const pin=j.side?x:x+11;
+   ellipse(c,pin,13,4.7,4.9,'#6d3c1f');ellipse(c,pin,13,3.8,3.9,'#efc779');
+   ellipse(c,pin,13,2.9,3,'#b75e31');ellipse(c,pin-1,12,1.1,1.2,'#ffeabc')
+  }
+  if(s.accessory==='ribbon'){
+   for(const sign of [-1,1]){
+    c.save();c.translate(x,7);c.scale(sign*(j.side?.57:1),1);
+    curve(c,1,2,3,6,7+j.tail*.25,13,'#99392c',4);
+    c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(14,-9,11,0);c.quadraticCurveTo(11,9,0,1);c.fillStyle='#aa4e3a';c.fill();
+    c.strokeStyle='#643823';c.lineWidth=1.05;c.stroke();curve(c,0,0,6,-3,9,-2,'#e79e73',1.06);c.restore()
+   }
+   ellipse(c,x,7,3,3.5,'#8e382c');ellipse(c,x,6,2,1,'#d9855a')
+  }
  }
+
 }
 function features(c,j){
  const {s,skin,eyeY,eyes,lipY}=j.studio;
@@ -151,6 +181,22 @@ function features(c,j){
   ellipse(c,x,eyeY,w,6.3,j.studio.eyelid);
   curve(c,x-w*.89,eyeY,x,eyeY+(happy?-4:3.14),x+w*.89,eyeY,'#4b3028',1.54);c.restore()
  }
+ if(s.accessory==='glasses'){
+  const w=j.studio.headW*.092,h=j.studio.headH*.068;
+  c.save();c.strokeStyle='#5e4938';c.lineWidth=1.32;
+  for(const x of eyes){
+   c.beginPath();c.ellipse(x,eyeY,w,h,0,0,Math.PI*2);c.stroke();
+   curve(c,x-w*.65,eyeY-h*.43,x-w*.42,eyeY-h*.88,x,eyeY-h*.8,'#fff8de99',.86)
+  }
+  if(!j.side)curve(c,eyes[0]+w,eyeY,0,eyeY-2.4,eyes[1]-w,eyeY,'#5e4938',1.24);
+  else curve(c,eyes[0]-j.side*w,eyeY,0,eyeY-1,-j.side*4,eyeY+1,'#5e4938',1.2);
+  c.restore()
+ }
+ if(s.face==='beauty'){
+  // Keep a tiny mark legible after the map camera downsamples the face.
+  const ctm=c.getTransform?.(),pixel=ctm?Math.hypot(ctm.a,ctm.b):1;
+  if(pixel<.5)ellipse(c,eyes[0]+j.studio.headW*.055,eyeY+j.studio.headH*.09,1.88,1.88,'#795741')
+ }
  if(emotion>.03&&j.act!=='sleep'&&!j.side){
   c.save();c.globalAlpha*=emotion;
   const y=lipY;
@@ -160,15 +206,17 @@ function features(c,j){
  }
 }
 export function studioHead(c,j){
- const {head,cx,cy,headH,headW,headRatio:w,s,hat,hatRise}=j.studio;
+ const {head,headX,headY,headH,headW,s,hat,hatRise}=j.studio;
  const base=()=>{
-  c.drawImage(head,-cx*w,-6-cy*74/headH,256*w,head.height*74/headH);
+  c.drawImage(head,headX,headY,headW,headH);
   features(c,j)
  };
- c.save();c.translate(j.headX+j.side*1.2,j.headY);c.rotate(j.nod);
+ c.save();c.translate(j.headX+j.side*1.2,j.headY+1.55);c.rotate(j.nod);
+ // Keep the face independent of chest girth. The crown remains at the same height.
+ const slope=j.studio.width; c.scale(1/Math.pow(slope,.76),1);
  base();
  if(hat){
-  const hood=s.hat==='hood',w=(s.hat==='straw'?1.43:hood?1.36:1.16)*headW;
+  const hood=s.hat==='hood',w=(s.hat==='straw'?1.43:hood?1.36:1.16)*clamp(headW,77,91);
   const h=hood?88:min(48,w*hat.height/hat.width);
   c.drawImage(hat,-w/2,-80-hatRise,w,h);
   if(hood&&!j.back){

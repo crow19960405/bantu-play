@@ -57,6 +57,24 @@ function foot(c,j,s,a,b,roll,far,ax,ay,qx,qy){
  // while the sole rocks on the heel and ball of the foot independently.
  const gear=j.studio,shoe=gear?.s.shoes;
  const toe=side?20:back?10:13,top=gear?({low:-3,cloth:-1,riding:-20,boots:-10})[shoe]:j.girl?-15:-9;
+ // Lace-up shoes, ankle boots and riding boots use separate painted plates.
+ // Split high boots across the ankle to leave the heel free to roll.
+ if(gear?.shoeArt){
+  const im=gear.shoeArt,riding=shoe==='riding';
+  const sw=im.width*(side?1:.5),sx=side||s<0?0:sw;
+  const split=riding?.56:.04,sh=im.height*split;
+  if(riding){
+   c.save();const length=orient(c,ax,ay,qx,qy);
+   c.rotate(Math.PI);
+   const shaft=min(length*.83,28);
+   c.drawImage(im,sx,0,sw,sh+1,-10,-shaft,20,shaft+1);
+   c.restore()
+  }
+  c.save();c.translate(a,b);c.rotate(roll*sign);
+  const h=riding?21:shoe==='cloth'?21:23,w=side?32:23;
+  c.drawImage(im,sx,sh,sw,im.height-sh,-w*.5+side*4,-h,w,h);
+  c.restore();return;
+ }
  const hide=gear?.boots||leather;
  c.save();c.translate(ax,ay);c.scale(sign,1);
  c.rotate(atan2((qx-ax)*sign,ay-qy));
@@ -92,7 +110,7 @@ function foot(c,j,s,a,b,roll,far,ax,ay,qx,qy){
 }
 // Draw the calf and upper leg as anatomical volumes. Each silhouette narrows
 // towards the knee and ankle. Compression makes the outside of the knee round.
-function legPiece(c,x,y,X,Y,wide,end,tones,far,skinOnly,upper,s){
+function legPiece(c,x,y,X,Y,wide,end,tones,far,skinOnly,upper,s,j){
  c.save();const len=orient(c,x,y,X,Y),bow=upper?1.1:2.16,fold=clamp((42-len)/18);
  c.beginPath();c.moveTo(-wide,-1);
  c.bezierCurveTo(-wide*.92,len*.32,-end-bow,len*.46,-end,len-1);
@@ -101,6 +119,16 @@ function legPiece(c,x,y,X,Y,wide,end,tones,far,skinOnly,upper,s){
  c.bezierCurveTo(end+bow,len*.67,wide+bow*.6,len*.25,wide,-1);
  c.quadraticCurveTo(0,-7,-wide,-1);
  finish(c,wash(c,tones,-wide,4,wide,len*.28,far),'#4c3224ed',1.3);
+ // Segment the trouser drawing along the upper leg and the shin.
+ if(!skinOnly&&j?.studio?.pantsArt){
+  const im=j.studio.pantsArt,style=j.studio.s.bottom,side=j.side;
+  const sw=im.width*(side?1:.5),sx=side||s<0?0:sw;
+  const start=style==='overalls'?.31:.06,seam=style==='cropped'?1:style==='overalls'?.68:.56;
+  const sy=im.height*(upper?start:seam),sh=im.height*(upper?seam-start:1-seam);
+  c.save();c.clip();c.globalAlpha*=far?.65:.95;
+  c.drawImage(im,sx,sy,sw,sh,-wide-1,-3,wide*2+2,len+7);
+  c.restore();
+ }
  if(skinOnly){
   dart(c,-wide*.57,3,-end*.42,len*.77,-2,1.84,'#ffe2b080');
   if(upper)bead(c,-1,len*.88,end*.55,2.6,'#bd6a4536')
@@ -117,6 +145,7 @@ function legPiece(c,x,y,X,Y,wide,end,tones,far,skinOnly,upper,s){
 export function leg(c,j,s,k){
  const {side,hipY,hipX,amp,girl,name,mounted,back,pose:p}=j,far=side&&s<0;
  const sit=p?.sit||0,dir=side||s;
+ const restWidth=j.studio&&!mounted?(1-amp)*(p?.depth?0:1-(p?.emotion||0)):0;
  const x=hipX+(side?s*2:s*11.4),y=hipY-2;
  const skinOnly=girl||name==='vest';
  const trouser=j.studio?.pants||(name==='traveler'?bark:name==='strawhat'?denim:name==='vest'?charcoal:pine);
@@ -131,7 +160,14 @@ export function leg(c,j,s,k){
  if(p){
   heel+=s*p.spread+(s>0?p.foot:0);
   sole-=p.hop+(s>0?p.lift:0);
-  if(side)heel+=side*7*sit
+  if(side)heel+=side*7*sit;
+  if(p.depth){heel+=side?side*(-17+s*p.fin*8):s*p.fin*4;sole-=8+s*p.fin*5}
+ }
+ // Stagger the idle feet and let the free knee soften. Preserve both
+ // ground contacts during the transition into the first step.
+ if(restWidth){
+  heel+=restWidth*(side?s*8.4:s*2.4+1.05);
+  sole+=side?0:s*2*restWidth;
  }
  const roll=toeRoll-(p?.hop||0)*.004;
  const pivot=roll>0?20:-9;
@@ -156,24 +192,24 @@ export function leg(c,j,s,k){
   j.kneeX=max(j.kneeX,kx-.34*max(0,ky-67))
  }
  const low=skinOnly?(j.studio?.skin||skin):trouser;
- if(!mounted){
+ if(!mounted&&!p?.depth){
   const weight=clamp(1-(k.lift*amp+settle*10+(p?.hop||0)+(s>0?p?.lift||0:0))/13)*(.46+.54*(1-amp+amp*k.weight));
   if(weight>.03){
    c.save();c.globalAlpha*=weight;
-   bead(c,heel+side*(4+14*sin(roll)),ground-.8,side?16-9*abs(sin(roll)):11,2.36,'#311c1578');c.restore()
+   bead(c,heel+side*(4+14*sin(roll)),ground-.8+(restWidth&&!side?s*2*restWidth:0),side?16-9*abs(sin(roll)):11,2.36,'#311c1578');c.restore()
   }
  }
  const thigh=()=>{
   const short=name==='vest'&&!girl;
   legPiece(c,x,y,qx,qy,short?13.7:girl?10.2:12.6,short?10.8:9.1,
-   short||!girl?trouser:skin,far,girl,true,s);
+   short||!girl?trouser:skin,far,girl,true,s,j);
   if(short){
    c.save();const l=orient(c,x,y,qx,qy);
    inkLine(c,'#32241b',4,-11,l-1,0,l+2,11,l-1);
    inkLine(c,'#966d4f',1.3,-10,l-3,0,l,11,l-3);c.restore()
   }
  };
- const calf=()=>legPiece(c,qx,qy,ax,ay,9.5,7.52,low,far,skinOnly,false,s);
+ const calf=()=>legPiece(c,qx,qy,ax,ay,9.5,7.52,low,far,skinOnly,false,s,j);
  // Hide the seam inside the bent knee, including when it crosses the chest.
  if(!back||name==='vest'&&!girl){calf();thigh()}else{thigh();calf()}
  if(name!=='vest'||girl){
@@ -476,12 +512,23 @@ function upperSleeve(c,j,ax,ay,ex,ey,dye,far,swing){
  c.bezierCurveTo(wide+1,h*.32,tight-1,h*.58,tight+.7,h);
  c.quadraticCurveTo(1,h+7,-tight,h+1);
  c.bezierCurveTo(-wide+1,h*.57,-wide-1.46,h*.27,-r,0);
- finish(c,wash(c,dye,-wide,-1,wide,h*.42,far),'#613825',1.18);
+ finish(c,wash(c,dye,-wide,-1,wide,h*.42,far),j.studio?'#714431a1':'#613825',j.studio?.91:1.18);
  dart(c,-r*.23,-5,-wide*.56,h*.5,-3.3,2,'#fff0c769');
  dart(c,-r*.62,-1,-r*.59,h*.44,-3.63,1.28,'#73391e46');
  dart(c,r*.78,2,r*.59,h*.59,3.3,1.45,'#45230e41');
  dart(c,r*.61,h*.57,-r*.62,h*.65,-2.6+swing,1.72,'#63321356');
  dart(c,r*.59,h*.58+1.43,-r*.32,h*.64+2.35,-2+swing,1.3,'#fff3c791');
+ if(j.studio){
+  const top=j.studio.s.top,im=j.studio.torso;
+  if(!j.side&&im&&top!=='coat'){
+   c.save();c.clip();c.globalAlpha*=.70;
+   c.drawImage(im,0,im.height*.085,im.width*.23,im.height*.54,-r-2,-4,r*2+4,h+8);c.restore()
+  }
+  if(top==='jacket'||top==='sailor'){
+   inkLine(c,j.studio.shirt[0],5.2,-r*.88,h*.63,1,h*.71,r*.86,h*.62);
+   inkLine(c,'#f3d08d',1.68,-r*.88,h*.62,1,h*.70,r*.86,h*.61)
+  }
+ }
  if(j.name==='strawhat'&&j.girl||j.name==='vest'){
   inkLine(c,'#87532d86',2.83,-r*.91,h*.79,.72,h*.91,r*.9,h*.8);
   inkLine(c,'#ffebc5b8',1.45,-r*.89,h*.77,1.2,h*.88,r*.8,h*.78)
@@ -503,7 +550,7 @@ function wrist(c,j,ex,ey,x,y,dye,far,swing){
  c.quadraticCurveTo(w+2,hem*.55,w-.48,hem+.7);
  c.quadraticCurveTo(.36,hem+2,-w+.5,hem+.2);
  c.quadraticCurveTo(-w-1.42,hem*.35,-r,-1);
- finish(c,wash(c,dye,-w,1,w,hem*.39,far),'#5f3926',1.23);
+ finish(c,wash(c,dye,-w,1,w,hem*.39,far),j.studio?'#73452b9b':'#5f3926',j.studio?.9:1.23);
  dart(c,-6.2,.3,6,1.2+swing,-2.7,1.5,'#77482866');
  if(!rolled){
   dart(c,5.7,hem-8,-5,hem-1,-1.2+swing,1.6);
@@ -513,7 +560,7 @@ function wrist(c,j,ex,ey,x,y,dye,far,swing){
  c.beginPath();c.moveTo(-7.6,band-2);
  c.quadraticCurveTo(3,band+.24,7.73,band-2);
  c.lineTo(7.17,band+3);c.quadraticCurveTo(-1.44,band+5.1,-7.2,band+3);
- finish(c,far?dye[1]:dye[2],'#60371f',1.21);
+ finish(c,far?dye[1]:dye[2],j.studio?'#724832ab':'#60371f',j.studio?.8:1.21);
  if(j.name==='cloak'||j.name==='traveler')metal(c,3.9,band+1,1.39);
  c.restore()
 }
@@ -523,7 +570,7 @@ export function arm(c,j,s,k){
  const torsoYaw=s*j.torsion;
  const drive=k.drive*amp,toward=(back?-1:1)*drive;
  const shoulderX=side?(far?side*5.76:-side*4.22)+side*torsoYaw*4.1:
-  s*((girl?20.6:22)-abs(j.torsion)*1.05+amp*1.15);
+  s*((girl?20.6:22)-(j.studio?1.4:0)-abs(j.torsion)*1.05+amp*1.15);
  const shoulderY=5.47+(side?-amp*k.recover*2.45:torsoYaw*3.18)-(p?.recoil||0)*(s>0?2.77:-.74);
  let arm=.259+.052*j.breath,fore=-.1+.11*j.rest;
  let upper=27.38,lower=24.36;
@@ -538,6 +585,16 @@ export function arm(c,j,s,k){
   fore-=amp*.047+(run?1.21:.67)*coming-.11*going-.105*amp*k.recover;
   upper-=abs(toward)*(run?5.4:3.96);
   lower-=coming*(run?7.9:7.3)+going*(run?7.24:3.8)
+ }
+ if(j.studio&&!mounted){
+  const rest=1-amp;
+  if(side){
+   arm-=rest*(.044+.059*s);
+   fore+=rest*(.115-.091*s+.024*j.breath)
+  }else{
+   arm+=rest*(-.018+s*.048);
+   fore-=rest*(.006+s*.072-.041*j.breath);
+  }
  }
  if(mounted){
   arm=side?.44:.27;fore=side?1.12:-.53

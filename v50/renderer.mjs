@@ -17,7 +17,7 @@ export const OPTIONS={
  bottomColor:{brown:['原色',[125,93,61]],olive:['橄欖綠',[97,110,69]],navy:['靛藍',[69,88,120]],charcoal:['炭灰',[69,65,61]],sand:['亞麻色',[177,149,105]],wine:['莓紅',[134,74,74]]},
  shoeColor:{brown:['原色',[120,83,55]],ink:['深棕',[73,52,41]],sand:['砂岩色',[166,132,84]],olive:['橄欖綠',[96,105,66]],navy:['深藍',[68,83,106]]},
  hairColor:{chestnut:['栗棕',[130,86,59]],ink:['墨黑',[60,51,48]],gold:['蜂蜜金',[182,136,73]],silver:['霜灰',[144,141,136]],auburn:['紅棕',[149,72,51]],ash:['霧棕',[113,105,91]],sand:['亞麻金',[196,167,115]],copper:['赤銅',[159,92,57]]},
- skin:{warm:['自然暖膚',1,1,1],fair:['白皙',1.04,1.06,1.08],tan:['小麥膚',.84,.79,.73],deep:['深膚',.57,.48,.42],peach:['蜜桃膚',1.06,.97,.92],olive:['橄欖膚',.94,.94,.82]},
+ skin:{warm:['自然暖膚',1,1,1],fair:['白皙',1.04,1.06,1.08],tan:['小麥膚',.84,.79,.73],deep:['深膚',.61,.51,.45],peach:['蜜桃膚',1.06,.97,.92],olive:['橄欖膚',.94,.94,.82]},
  eyes:{amber:['琥珀',[113,76,49]],moss:['苔綠',[71,108,74]],ocean:['海藍',[66,105,137]],ink:['深棕',[53,42,36]],gray:['霧灰',[111,121,121]],hazel:['榛果綠',[123,111,63]],violet:['淡紫',[114,91,135]]},
  face:{natural:'自然',freckles:'雀斑',rosy:'紅潤',beauty:'淚痣',sun:'日曬紅暈'},
  outfit:{sage:['鼠尾草綠',[115,121,74]],navy:['海港藍',[73,104,137]],rust:['暖陶紅',[154,89,64]],plum:['暮紫',[115,83,131]],gold:['麥穗金',[161,132,63]],cream:['亞麻白',[192,174,143]],teal:['苔湖青',[68,119,112]],wine:['莓果紅',[135,75,84]]},
@@ -73,7 +73,25 @@ function colorize(art,img,settings,{head=false,direction=0,style=0,bodyFull=fals
  const inFace=direction!==2&&near<(direction===0?.39:.62)&&faceY>marks.y-.31;
  const skinMix=inFace&&skinLike?Math.max(0,Math.min(1,(g-115)/42,(r-161)/50)):0;
  if(skinMix){for(let k=0;k<3;k++)a[i+k]*=1+(skin[k]-1)*skinMix}
- if(settings.hairColor!=='chestnut'&&r>g*.99&&g>b*.99&&r<220&&r-g<75)tint(i,hair,.79*(1-skinMix));
+ if(settings.hairColor!=='chestnut'&&r>=g&&g>=b&&r-g<82&&r<232){
+  // Grade the painted chestnut midtone against a fixed reference. Subtracting the
+  // selected dye's own luminance would make all the neutral shades nearly equal.
+  const front=direction===0;
+  const centre=front?.5:direction===1?marks.eyes[0]:1-marks.eyes[0];
+  const dr=front?nx-centre:near-centre;
+  const zone=(dr/(front?.32:.23))**2+((faceY-marks.y-.066)/.21)**2;
+  const earX=front?marks.ear-.5:direction===1?marks.ear:1-marks.ear;
+  const ear=((faceY-marks.r)/.106)**2+((near-earX)/.073)**2;
+  const protect=direction===2?0:Math.max(0,Math.min(1,1.48-Math.min(zone,ear)));
+  if(protect<1&&!(inFace&&skinLike&&g>=139)){
+   const light=.30*r+.59*g+.11*b;
+   const strength=.93*Math.max(0,Math.min(1,(light-21)/39,(222-light)/45))*(1-skinMix)*(1-protect);
+   for(let k=0;k<3;k++){
+    const tone=hair[k]+(light-105)*.91;
+    a[i+k]+=strength*(Math.max(5,Math.min(250,tone))-a[i+k]);
+   }
+  }
+ }
  if(head&&direction!==2&&settings.eyes!=='amber'&&r<157&&r-g>5&&Math.abs(ny-marks.y)<.085&&marks.eyes.some(ex=>((nx-ex)/.071)**2+((ny-marks.y)/.085)**2<1))tint(i,iris,.77)
  }else{
   if(settings.skin!=='warm'&&skinLike&&r-g>18&&g-b>20&&ny<.77&&((nx<.30||nx>.70)||ny<.47)){for(let k=0;k<3;k++)a[i+k]=Math.min(255,a[i+k]*skin[k])}
@@ -96,8 +114,16 @@ function faceDetails(q,box,d,s){if(d===2)return;const {x,y,w,h}=box,f=features(s
   q.beginPath();q.moveTo(-w*span*.32,-h*rise);q.quadraticCurveTo(-w*span*.56,-h*rise*.34,-w*span,0);
   q.quadraticCurveTo(0,h*bend,w*span,0);q.stroke();q.restore();
  }
+ if(s.mouth!=='natural'&&d===0){
+  const [length,arc,thickness]={smile:[.054,.028,.011],small:[.024,.007,.009],wide:[.070,.011,.010],soft:[.038,.004,.008],pout:[.033,.016,.018]}[s.mouth];
+  const mx=x+w*f.m,my=y+h*f.t;
+  q.save();q.lineCap='round';q.lineWidth=Math.max(.87,w*thickness);
+  q.strokeStyle=s.skin==='deep'?'#55251fce':'#9d4936b3';q.beginPath();
+  q.moveTo(mx-w*length,my);q.quadraticCurveTo(mx,my+h*arc,mx+w*length,my);
+  q.stroke();q.restore()
+ }
  if(s.face==='freckles'||s.face==='rosy'||s.face==='sun'||s.face==='beauty'){q.save();q.fillStyle=s.face==='freckles'?'#a96c496f':'#d97b644e';
- for(const a of eyes){const xx=a+(d===1?.03:d===3?-.03:0)*w;if(s.face==='beauty'){if(a===eyes[0]){q.fillStyle='#795741';q.beginPath();q.arc(xx+w*.055,ey+h*.09,Math.max(1,w*.012),0,6.283);q.fill()}}else if(s.face==='rosy'||s.face==='sun'){q.beginPath();q.ellipse(xx,ey+h*.12,w*(s.face==='sun'?.085:.052),h*.032,0,0,Math.PI*2);q.fill()}else for(let k=0;k<3;k++){q.beginPath();q.arc(xx+(k-1)*w*.024,ey+h*.11+(k%2)*h*.018,Math.max(.6,w*.006),0,Math.PI*2);q.fill()}}q.restore()}
+ for(const a of eyes){const xx=a+(d===1?.03:d===3?-.03:0)*w;if(s.face==='beauty'){if(a===eyes[0]){q.fillStyle='#795741';q.beginPath();q.arc(xx+w*.055,ey+h*.09,Math.max(1,w*.016),0,6.283);q.fill()}}else if(s.face==='rosy'||s.face==='sun'){q.beginPath();q.ellipse(xx,ey+h*.12,w*(s.face==='sun'?.085:.052),h*.032,0,0,Math.PI*2);q.fill()}else for(let k=0;k<3;k++){q.beginPath();q.arc(xx+(k-1)*w*.024,ey+h*.11+(k%2)*h*.018,Math.max(.6,w*.006),0,Math.PI*2);q.fill()}}q.restore()}
  if(s.accessory==='glasses'){q.save();q.strokeStyle='#735b45';q.lineWidth=Math.max(1,w*.017);for(const ex of eyes){q.beginPath();q.ellipse(ex,ey,w*.092,h*.065,0,0,Math.PI*2);q.stroke()}if(d===0){q.beginPath();q.moveTo(eyes[0]+w*.092,ey);q.quadraticCurveTo((eyes[0]+eyes[1])/2,ey-h*.026,eyes[1]-w*.092,ey);q.stroke()}q.restore()}
 }
 function neckAccessory(q,x,y,w,d,s){if(s.accessory==='scarf'){q.save();q.fillStyle='#8f4d3d';q.strokeStyle='#583a2f';q.lineWidth=1;let k=w*.24;q.beginPath();q.ellipse(x,y+1,k,w*.075,.03,0,Math.PI*2);q.fill();q.stroke();q.fillStyle='#bb7657';q.beginPath();q.ellipse(x,y-1,k*.92,w*.036,0,0,Math.PI*2);q.fill();if(d!==2){q.fillStyle='#a95d47';q.beginPath();q.moveTo(x+w*.14,y);q.lineTo(x+w*.23,y+w*.30);q.lineTo(x+w*.04,y+w*.24);q.closePath();q.fill();q.stroke()}q.restore()}else if(s.accessory==='brooch'&&d!==2){q.save();const dx=d===0?w*.12:d===1?-w*.04:w*.04;let r=w*.065;q.fillStyle='#684831';q.beginPath();q.arc(x+dx,y+w*.14,r,0,Math.PI*2);q.fill();q.fillStyle='#d3aa60';q.beginPath();q.arc(x+dx,y+w*.14,r*.75,0,Math.PI*2);q.fill();q.fillStyle='#fff1bb';q.beginPath();q.arc(x+dx-r*.23,y+w*.14-r*.21,r*.25,0,Math.PI*2);q.fill();q.restore()}}
@@ -167,7 +193,7 @@ function composeModular(art,input,d,pose){
  if(art.catalog.mirrorTorso?.[s.gender]?.[d]?.includes(pose)){
   const c=buildCanvas(art,im.width,im.height),cq=c.getContext('2d');cq.drawImage(body,0,0);cq.clearRect(0,cut-1,im.width,im.height-cut+1);cq.save();cq.translate(im.width,0);cq.scale(-1,1);cq.drawImage(body,0,cut-1,im.width,im.height-cut+1,0,cut-1,im.width,im.height-cut+1);cq.restore();body=c;
  }
- const skinShape=['faceShape','eyeShape','nose','mouth','ears'].some(k=>s[k]!=='natural'),newHead=s.hair!==0||skinShape||s.hairColor!=='chestnut'||s.skin!=='warm'||s.eyes!=='amber'||s.face!=='natural'||['glasses','leafpin','earring'].includes(s.accessory);
+ const skinShape=['faceShape','eyeShape','nose','mouth','ears'].some(k=>s[k]!=='natural'),newHead=s.hair!==0||skinShape||s.skin!=='warm'||s.eyes!=='amber'||s.face!=='natural'||['glasses','leafpin','earring'].includes(s.accessory);
  let hw=p.headWidth*sc*sx,hh=cut*sc*sy,hx=hc-hw/2,hy=top,head=null;const hl=Math.max(0,Math.floor(p.headCenter-p.headWidth*.62)),hr=Math.min(im.width,Math.ceil(p.headCenter+p.headWidth*.62)),headCropW=hr-hl;
  if(newHead){
  let hi;if(s.hair===0){hi=buildCanvas(art,headCropW,cut+4);hi.getContext('2d').drawImage(im,hl,0,headCropW,cut+4,0,0,headCropW,cut+4)}else hi=art.images['head-'+s.hair+'-'+d+'.webp'];
@@ -228,3 +254,43 @@ export function renderFrames(art,preset,{count=art.catalog.playerPoses.length}={
 export function createFrameCache(art,preset){const data=Array.from({length:4},()=>[]);return (d,p)=>data[d][p]??(data[d][p]=compose(art,preset,d,p))}
 export function poseAt(action,time){time=Math.max(0,Number(time)||0);if(action==='idle'){const t=time%5.2;return t>=5.02?7:t>=3.62&&t<3.78?17:Math.floor(t*2)%2===0?0:16}const row=MOTION[action]||MOTION.idle;return row[Math.floor(time*(MOTION_FPS[action]||2))%row.length]}
 export function npcPoseAt(action,time){const row=NPC_MOTION[action]||NPC_MOTION.idle;return row[Math.floor(Math.max(0,time||0)*6)%row.length]}
+
+// A travel sprite has an articulated body. Keep each hair drawing intact,
+// including the twin tails and braid that fall below the collar. Register by
+// chin / nape instead of cutting every drawing along a common horizontal line.
+export function headPlate(art,s,d){
+ const k=s.hair,side=d===1||d===3,back=d===2;
+ const key=avatarFrameKey(art.catalog,s.gender,d,0),p=art.catalog.frames[key];
+ const chin=(
+  back ? [1,.80,.94,.73,.94,.92,.79,.78,.79,.79] :
+  side ? [.94,.80,.95,.73,.91,.92,.78,.78,.77,.79] :
+  [.94,.82,.99,.91,.89,.92,.82,.82,.81,.84]
+ )[k];
+ let src=art.images['head-'+k+'-'+d+'.webp'],centre=.5;
+ if(k===0){
+  const l=Math.max(0,Math.floor(p.headCenter-p.headWidth*.62)),r=Math.min(p.w,Math.ceil(p.headCenter+p.headWidth*.62));
+  src=buildCanvas(art,r-l,p.cut+4);
+  const q=src.getContext('2d'),w=src.width,h=src.height;
+  centre=(p.headCenter-l)/w;
+  q.beginPath();q.moveTo(0,0);q.lineTo(w,0);q.lineTo(w,h*.88);
+  q.quadraticCurveTo(w*.48,h*(back?1.11:1.09),0,h*.88);q.closePath();q.clip();
+  q.drawImage(art.images[key],l,0,w,h,0,0,w,h);
+ }else if(side)centre=d===1?[.5,.47,.48,.426,.475,.46,.50,.47,.46,.49][k]:[.5,.53,.52,.574,.525,.54,.50,.53,.54,.51][k];
+ const painted=headWarp(art,colorize(art,src,s,{head:true,direction:d,style:k}),s,d);
+ const head=buildCanvas(art,painted.width,painted.height),q=head.getContext('2d'),w=head.width,h=head.height;
+ const jaw={natural:1,round:1.075,oval:.93,angular:1.053,heart:.97,long:.89}[s.faceShape];
+ if([3,4,5,6,7,8,9].includes(k)){
+  // Trim only the neck and painted undershirt. The outer locks may extend
+  // past the shoulders, particularly in the side view of a braid.
+  const cx=(side?(d===1?.44:.56):.5)*w;
+  const radius=w*(side?.185:.24);
+  q.beginPath();q.moveTo(0,0);q.lineTo(w,0);q.lineTo(w,h);
+  q.lineTo(cx+radius,h);q.lineTo(cx+radius,h*(chin+.018));
+  q.quadraticCurveTo(cx,h*(chin+.08),cx-radius,h*(chin+.018));
+  q.lineTo(cx-radius,h);q.lineTo(0,h);q.closePath();q.clip();
+ }
+ q.drawImage(painted,0,0);
+ faceDetails(q,{x:0,y:0,w,h},d,s.accessory==='glasses'?{...s,accessory:'none'}:s);faceAccessory(q,0,0,w,h,d,s);
+ const height=74/chin,width=Math.min(100,Math.max(65,height*w/h))*jaw;
+ return {head,headX:-centre*width,headY:-80,headW:width,headH:height};
+}
