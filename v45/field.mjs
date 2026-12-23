@@ -49,6 +49,47 @@ function shadow(c,x,y,r){
  c.fillStyle='#1e2b2280';c.beginPath();c.ellipse(x,y,r,r*.32,0,0,Math.PI*2);c.fill()
 }
 function phase(minute){return minute<330?'night':minute<430?'dawn':minute<1030?'day':minute<1140?'dusk':'night'}
+const lightWash={night:'#172d6463',dawn:'#ffe7b72b',dusk:'#ca632330'};
+// Only copy the small facades that actually overlap a moving actor. Sampling
+// the finished map through the building alpha keeps the exact painted colours,
+// roof trim and transparent windows, including where two buildings overlap.
+function roofLayer(S,V,roof){
+ if(roof.layer&&roof.phase===V.phase)return roof.layer;
+ const unit=S.hd.width/S.map.w,ox=Math.floor(roof.x*unit),oy=Math.floor(roof.y*unit);
+ const image=roof.layer?.image||document.createElement('canvas');
+ image.width=Math.ceil((roof.x+roof.w)*unit)-ox;
+ image.height=Math.ceil((roof.y+roof.h)*unit)-oy;
+ const c=image.getContext('2d'),w=image.width,h=image.height;
+ c.drawImage(roof.im,roof.x*unit-ox,roof.y*unit-oy,roof.w*unit,roof.h*unit);
+ c.globalCompositeOperation='source-in';
+ c.drawImage(S.hd,ox,oy,w,h,0,0,w,h);
+ c.globalCompositeOperation='source-atop';
+ if(S.meta.movement==='dive'){c.fillStyle='#209aab22';c.fillRect(0,0,w,h)}
+ if(lightWash[V.phase]){c.fillStyle=lightWash[V.phase];c.fillRect(0,0,w,h)}
+ c.globalCompositeOperation='source-over';
+ roof.phase=V.phase;
+ return roof.layer={image,x:ox/unit,y:oy/unit,w:w/unit,h:h/unit}
+}
+function depthPass(S,V){
+ const roofs=S.hd?.roofs;
+ if(!roofs?.length)return;
+ const {x:X,y:Y,size:r,w,h}=V;
+ const visible=roofs.filter(q=>X+q.x*r<w&&X+(q.x+q.w)*r>0&&Y+q.y*r<h&&Y+q.ground*r>0);
+ if(!visible.length)return;
+ V.occlude=(c,rx,ry,kind,focused=false)=>{
+  const pet=kind==='pet',hero=kind==='hero',cx=rx+.5,foot=ry+.95;
+  const left=cx-(pet?1.1:.69),right=2*cx-left,top=foot-(pet?2.1:1.72);
+  for(const q of visible){
+   if(foot>=q.ground||q.y>foot+.15||q.x>=right||q.x+q.w<=left)continue;
+   const a=roofLayer(S,V,q);
+   c.save();c.beginPath();c.rect(X+left*r,Y+top*r,(right-left)*r,(foot+.15-top)*r);c.clip();
+   // Keep the player and their current conversation partner legible behind
+   // a roof. Unfocused residents disappear naturally behind opaque parts.
+   c.globalAlpha=(hero?.44:pet?.66:focused?.62:1)*clamp((q.ground-foot)*3,0,1);
+   c.drawImage(a.image,X+a.x*r,Y+a.y*r,a.w*r,a.h*r);c.restore()
+  }
+ }
+}
 function glimmer(c,x,y,r,col){
  const light=c.createRadialGradient(x,y,0,x,y,r);light.addColorStop(0,col);light.addColorStop(1,'transparent');
  c.fillStyle=light;c.fillRect(x-r,y-r,r*2,r*2)
@@ -107,7 +148,7 @@ function effects(c,S,V,open){
   }
  }
  if(dive){c.fillStyle='#209aab22';c.fillRect(x0,y0,x1-x0,y1-y0)}
- if(V.phase!=='day'){c.fillStyle=V.phase==='night'?'#172d6463':V.phase==='dawn'?'#ffe7b72b':'#ca632330';c.fillRect(x0,y0,x1-x0,y1-y0)}
+ if(lightWash[V.phase]){c.fillStyle=lightWash[V.phase];c.fillRect(x0,y0,x1-x0,y1-y0)}
  c.restore()
 }
 function marker(c,V,p,kind){
@@ -175,6 +216,7 @@ function renderParty(c,S,V,frames,look,id,fallback,run){
   if(id==null)return;
   const ok=buddy(c,{followerId:id,followDir:p.petDir,timeMs:V.ms,v44PetAmp:p.motion,v44PetPhase:p.cycle,running:run},bx,by,V.size,shadow);
   if(!ok&&fallback)c.drawImage(fallback,bx,by,V.size,V.size)
+  if(ok||fallback)V.occlude?.(c,(bx-V.x)/V.size,(by-V.y)/V.size,'pet')
  };
  if(by+V.size*.92<=y)follower();
  shadow(c,x,y,V.size*.31);
@@ -183,6 +225,7 @@ function renderParty(c,S,V,frames,look,id,fallback,run){
   ray(c,x,y-.1*V.size,V.size*.52,'#674626',V.size*.19)
  }
  hero(c,frames[p.dir],look,x,y,V.size,p.dir,p.motion>.01,(p.cycle*2)%1,Math.floor(p.cycle*2)%2,run,V.ms,{gain:p.motion});
+ V.occlude?.(c,(x-V.x)/V.size-.5,(y-V.y)/V.size-.93,'hero');
  if(by+V.size*.92>y)follower()
 }
 function chrome(){
@@ -429,6 +472,7 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc}){
   effects(c,S,V,S.open);
   for(const q of S.points)if(q.kind==='exit'||q.kind==='back'||(q.kind==='door'&&dist(q,p)<9))marker(c,V,q,q.kind);
   trace(c,V,path,guide);
+  depthPass(S,V);
   S.people.draw(c,V);
   renderParty(c,S,V,frames,look,follower,illustration,run||sprint);
   drawHud(V)

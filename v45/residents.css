@@ -7,13 +7,14 @@ dialog.v45-resident[open]{
 }
 dialog.v45-resident::backdrop{background:linear-gradient(to bottom,#1a312318 10%,#20271540 82%,#21201790)}
 .v45-resident .res45-frame{
- --art:min(34vw,51dvh,395px);position:relative;width:min(98%,1100px);
+ --art:min(35vw,54dvh,440px);position:relative;width:min(98%,1160px);
  margin:0 max(12px,env(safe-area-inset-right)) max(15px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
 }
 .v45-resident .res45-frame [hidden]{display:none!important}
 .v45-resident .res45-frame figure{
- position:absolute;z-index:0;right:1%;bottom:0;pointer-events:none;
+ position:absolute;z-index:1;right:1%;bottom:2px;pointer-events:none;
  margin:0;height:var(--art);width:var(--art);filter:drop-shadow(2px 5px 5px #21140960);
+ mask-image:linear-gradient(to bottom,black 85%,#000c 96%,transparent);
 }
 .v45-resident .res45-frame :is(img,canvas){
  display:block;width:100%;height:100%;object-position:bottom center;object-fit:contain;
@@ -22,7 +23,7 @@ dialog.v45-resident::backdrop{background:linear-gradient(to bottom,#1a312318 10%
 .v45-resident .res45-frame article{
  position:relative;isolation:isolate;max-height:87vh;max-height:87dvh;overflow:auto;
  box-sizing:border-box;width:100%;border:2px solid #f6d990;border-radius:17px;
- padding:17px calc(var(--art)*.9) 18px clamp(14px,3vw,34px);
+ padding:17px calc(var(--art) + 2%) 18px clamp(14px,3vw,34px);
  background:linear-gradient(90deg,#2b261bee 30%,#2a271ce6 65%,#31261b80);
  box-shadow:0 4px 23px #1c120c57,inset 0 0 0 3px #412e216e;
  color:#fff7dc;line-height:1.56;
@@ -43,17 +44,20 @@ dialog.v45-resident::backdrop{background:linear-gradient(to bottom,#1a312318 10%
  color:#fff8e8;text-shadow:1px 1px 2px #241509;
 }
 .v45-resident .res45-frame nav{
- margin:0;position:static;display:flex;flex-flow:row wrap;gap:8px;width:100%;
+ margin:0;position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;width:100%;
  background:none;height:auto;border:none;padding:0;box-shadow:none;
 }
 .v45-resident .res45-frame :is(a,button){
- display:grid;place-items:center;flex:1 1 auto;padding:6px 11px;
+ display:grid;place-items:center;box-sizing:border-box;width:100%;padding:6px 9px;
  color:#433422;border-radius:9px;background:linear-gradient(#fff9e5,#f4deb7);
  border:1px solid #cda269;box-shadow:0 2px 0 #634225,inset 0 0 0 2px #fff4d5a0;
  font:inherit;font-size:clamp(14px,1.5vw,16px);min-height:44px;
  cursor:pointer;touch-action:manipulation;min-width:min-content;
- text-decoration:none;white-space:nowrap;line-height:1.25;
+ text-decoration:none;white-space:normal;line-height:1.25;
 }
+.v45-resident .res45-frame nav>*:last-child:nth-child(odd),
+.v45-resident .res45-frame nav>.res45-primary{grid-column:1/-1}
+.v45-resident .res45-frame nav>.res45-primary~:last-child:nth-child(odd){grid-column:auto}
 .v45-resident .res45-frame button.res45-primary{
  background:linear-gradient(#49775e,#275446);color:#fff5d9;box-shadow:0 2px 0 #141f18,inset 0 0 0 2px #fff4d532;
 }
@@ -61,14 +65,12 @@ dialog.v45-resident::backdrop{background:linear-gradient(to bottom,#1a312318 10%
 .v45-resident .res45-frame :is(a,button):focus-visible{outline:3px solid #e8ba4c;outline-offset:2px}
 @media (max-width:720px) and (orientation:portrait){
  .v45-resident .res45-frame{--art:min(67vw,42dvh,310px)}
- .v45-resident .res45-frame figure{bottom:calc(100% - 16px);right:-1%}
- .v45-resident .res45-frame article{max-height:64dvh;padding:14px;background:#28251af2}
- .v45-resident .res45-frame nav{display:grid;grid-template-columns:1fr 1fr}
- .v45-resident .res45-frame nav>*:last-child:nth-child(odd),.v45-resident .res45-frame nav>.res45-primary{grid-column:1/-1}
+ .v45-resident .res45-frame figure{bottom:calc(100% - 12px);right:-1%;z-index:0}
+ .v45-resident .res45-frame article{max-height:calc(98dvh - var(--art) - env(safe-area-inset-bottom));padding:14px;background:#28251af2}
 }
 @media (max-height:475px) and (orientation:landscape){
  .v45-resident .res45-frame{--art:min(27vw,67dvh);margin-bottom:max(6px,env(safe-area-inset-bottom))}
- .v45-resident .res45-frame article{max-height:93dvh;padding:9px calc(var(--art)*.94) 9px 12px}
+ .v45-resident .res45-frame article{max-height:93dvh;padding:9px calc(var(--art) + 2%) 9px 12px}
  .v45-resident .res45-frame p{font-size:15px;min-height:0;margin:.35em 0}
  .v45-resident .res45-frame :is(a,button){padding:6px 8px;min-height:38px}
 }

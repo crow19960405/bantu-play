@@ -308,9 +308,12 @@ function initResidents(map,blocked) {
  const guide=guideFor(map,blocked);
  const npcs=guide?[...map.npcs,guide]:map.npcs||[];
  const plans=buildPatrols({...map,npcs},blocked);
+ const groups=new Map();
  return plans.map((plan,i)=>{
   const n=npcs[i];
-  return {...plan,x:n.x,y:n.y,role:profileName(n),story:townRole[n.assetId],index:0,sign:1,wait:1.55+(i*2.7)%4,step:null,d:plan.initialDirection,rx:n.x,ry:n.y,t:i*.427,action:'idle',activity:'休息',status:lifeFor(n.assetId,9)};
+  const peer=groups.get(n.assetId)||0;
+  groups.set(n.assetId,peer+1);
+  return {...plan,peer,x:n.x,y:n.y,role:profileName(n),story:townRole[n.assetId],index:0,sign:1,wait:1.55+(i*2.7)%4,step:null,d:plan.initialDirection,rx:n.x,ry:n.y,t:i*.427,action:'idle',activity:'休息',status:lifeFor(n.assetId,9)};
  })
 }
 function simulate(n,dt,hour,player,engaged){
@@ -346,6 +349,15 @@ function simulate(n,dt,hour,player,engaged){
  }else{
   n.action=life.action;n.activity=life.activity;
   n.d=distance(n,player)<=1&&life.active?dirTo(n,player,n.d):n.initialDirection;
+  // Repeated village roles take short, staggered pauses to look up from
+  // their tools. Keep the original drawings, job, destination and work hours.
+  if(n.peer&&life.action==='work'&&distance(n,player)>1){
+   const beat=(n.t+5.1*n.peer)%13;
+   if(beat<4.5){
+    n.action=beat<2?'focus':'idle';
+    n.d=n.peer%2?1:3;
+   }
+  }
  }
 }
 function oval(ctx,x,y,rx,ry,fill){
@@ -489,7 +501,8 @@ export async function residents({map,blocked,returnToTown,host}){
    const focused=n===nearest;
    const sleeping=closedFor(n.action),transition=sleeping&&n.action!=='sleep';
    const time=transition?Math.min(.999,n.status.progress)*routineDuration(n.action):n.t;
-   const extent=(sleeping&&!map.interior ? .83 : (heroSize[n.assetId]??1.29))*size;
+   const variation=n.peer?[1,.96,1.05,.92,1.02][n.peer%5]:1;
+   const extent=(sleeping&&!map.interior ? .83 : (heroSize[n.assetId]??1.29)*variation)*size;
    const onStreet=sleeping&&!map.interior;
    if(onStreet){
     doorSign(c,px,py,size,n.t);
@@ -514,6 +527,7 @@ export async function residents({map,blocked,returnToTown,host}){
      paintBody(c,face,px,py,extent)
     }
    }
+   view.occlude?.(c,n.rx,n.ry,'npc',focused);
    if(!chat&&(focused||n===guide&&distance(n,player)<6))labels.push([n.role+(sleeping?'・'+n.status.activity:''),px,py-(onStreet?.75*size+(transition?Math.min(150,2.26*size):0):extent)-4,focused]);
   }
   for(const [text,l,t,hi] of labels)label(c,text,l,t,size,w,h,hi);

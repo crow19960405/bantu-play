@@ -421,6 +421,9 @@ function isBuilding(id){return id>=177&&id<=182||id<3||id===9||id===80||(id>=64&
 
 terrain();
 const canvas=base,c=canvas.getContext('2d');
+// A sorted index of the actual painted facades. Keep the alpha silhouettes
+// for depth compositing, independently of door positions and collision cells.
+canvas.roofs=[];
 c.setTransform(base.width/m.w,0,0,base.width/m.w,0,0);
 const clean=true,player=null,bx={x0:0,y0:0,x1:m.w,y1:m.h},lightEnv=m.environment||{},layerVisible=o=>!animatedNpc(o.id),npcPositions=new Map();
 function box(x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
@@ -450,6 +453,7 @@ if([25,27,28].includes(o.id)){
 if(hasBuildingDepth(o.id))im=buildingLight(im).lit;
 
 if(o.id===81){wheels.push({x:x+w/2,y:y+h/2,w,img:im});return}
+if(hasBuildingDepth(o.id))canvas.roofs.push({im,x,y,w,h,ground:o.y+.95});
 c.drawImage(im,x,y,w,h);
 if(o.id===80&&imgs.world81)wheels.push({x:x+w*.731,y:y+h*.721,w:w*.31,img:imgs.world81});
 }
