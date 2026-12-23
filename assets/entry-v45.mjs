@@ -12928,7 +12928,7 @@ var C1 = class {
     tick(e) {
         if(this.exploring45)return;
         if (this.syncBattleCanvas(), this.paused) this.draw(); else {
-            if (this.frame++, this.timeMs += e, this.save && this.mode !== `title` && this.mode !== `single` && this.mode !== `name` && this.mode !== `quiz` && this.mode !== `pick` && this.mode !== `opening` && (this.save.playMs = (this.save.playMs ?? 0) + e), 
+            if (this.frame++, this.timeMs += e, this.save && this.mode !== `online-plan` && this.mode !== `title` && this.mode !== `single` && this.mode !== `name` && this.mode !== `quiz` && this.mode !== `pick` && this.mode !== `opening` && (this.save.playMs = (this.save.playMs ?? 0) + e),
             this.pollPads(), this.pumpClips(), this.fx = yg(this.fx, e / 1e3), this.stepWalk(e), 
             this.stepFollow(e), this.stepCage(), this.stepRhythm(), this.battleBannerMs > 0 && (this.battleBannerMs = Math.max(0, this.battleBannerMs - e)), 
             this.stepFace(e), this.stepDust(e), this.stepHp(e), this.stepBeats(e), this.stepShow(e), 
@@ -13087,7 +13087,7 @@ var C1 = class {
                 interactKey: Y(`interact`, this.binds),
                 quality: this.quality
             });
-        } else if (this.region && this.save && this.mode !== `title` && this.mode !== `single` && this.mode !== `name` && this.mode !== `quiz` && this.mode !== `opening` && this.mode !== `pick` && this.mode !== `online-plan`) {
+        } else if (this.region && this.save && this.mode !== `online-plan` && this.mode !== `title` && this.mode !== `single` && this.mode !== `name` && this.mode !== `quiz` && this.mode !== `opening` && this.mode !== `pick` && this.mode !== `online-plan`) {
             let e = this.followMon();
             gh(this.ctx, {
                 region: this.region,
@@ -13827,6 +13827,79 @@ var C1 = class {
         let r = e.closest(`.audiorow`)?.querySelector(`[data-vol-label]`) ?? e.closest(`label`)?.querySelector(`[data-vol-label]`);
         r && (r.textContent = n + `%`);
     }
+    canSaveToTitle46() {
+        return !!this.save && !this.v44Browsing && !this.zoneNet && !this.battle &&
+            !['title','single','online-plan','networld','online'].includes(this.mode);
+    }
+    saveToTitle46() {
+        const fail = text => {
+            this.saveFault = text;
+            this.notice = text;
+            this.noticeMs = 4200;
+            if (!this.exploring45) this.render();
+            return false;
+        };
+        if (!this.canSaveToTitle46() || String(this.save.slot) !== String(this.slot)) {
+            return fail('此處沒有可安全寫入的單人旅程。請回到原畫面確認存檔欄位。');
+        }
+        const slot = this.slot, main = T_(slot), seq = D_(slot);
+        const stale = '另一個分頁已寫入較新的進度，未覆蓋存檔。請先確認另一個分頁。';
+        const before = new Map(), staged = new Map(), written = [];
+        let store, candidate;
+        try {
+            store = localStorage;
+            for (const key of [main, seq, E_(slot), O_(slot)]) before.set(key, store.getItem(key));
+            const previous = F_(before.get(main));
+            if ((previous?.saveSeq ?? 0) > (this.save.saveSeq ?? 0)) return fail(stale);
+            // Use the existing writer and migration rules on a copy. Its sequence
+            // must not advance in memory until all real writes are verified.
+            candidate = JSON.parse(JSON.stringify(this.save));
+            candidate.dir = this.dir;
+            const result = z_(candidate, {
+                getItem:key => staged.has(key) ? staged.get(key) : before.get(key),
+                setItem:(key,value) => staged.set(key, String(value))
+            });
+            if (!result.ok) return fail(result.reason === 'stale' ? stale : '無法驗證目前進度。請稍後重試。');
+            for (const [key,value] of before) if (store.getItem(key) !== value) return fail(stale);
+            for (const [key,value] of staged) {
+                if (!before.has(key)) throw Error('Unexpected save key');
+                store.setItem(key,value);
+                written.push(key);
+            }
+            const actual = I_(store.getItem(main));
+            if (actual?.saveSeq !== result.seq || actual.savedAt !== candidate.savedAt ||
+                actual.party.length !== candidate.party.length || R_(slot,store) !== result.seq ||
+                [...staged].some(([k,v]) => store.getItem(k) !== v)) throw Error('Readback failed');
+        } catch {
+            // Restore only our own partial writes. Never undo another tab's data.
+            for (const key of written.reverse()) {
+                try {
+                    if (store.getItem(key) !== staged.get(key)) continue;
+                    const old = before.get(key);
+                    if (old == null) store.removeItem(key);
+                    else store.setItem(key,old);
+                } catch {}
+            }
+            return fail('無法確認存檔成功，仍留在原畫面。請確認瀏覽器允許儲存並有可用空間，再按一次重試。');
+        }
+        Object.assign(this.save,{dir:candidate.dir,saveSeq:candidate.saveSeq,savedAt:candidate.savedAt,formatVersion:candidate.formatVersion});
+        this.v44Browsing = true;
+        this.worldWanted = false;
+        this.clearTravelPose();
+        this.moveInput.releaseLock();
+        this.lines = [];
+        this.after = null;
+        this.rebind = null;
+        this.keyNote = this.talkNpc = this.saveFault = this.notice = '';
+        this.noticeMs = 0;
+        this.newAsk = false;
+        this.mode = 'title';
+        if (!this.exploring45) {
+            this.render();
+            this.draw();
+        }
+        return true;
+    }
     settingsPanel() {
         let e = {
             master: `總音量`,
@@ -13842,7 +13915,8 @@ var C1 = class {
             let t = this.rebind === e.id;
             return `<div class="keyrow"><span>${e.label}</span><button class="keycap${t ? ` on` : ``}" data-act="rebind" data-arg="${e.id}">${t ? `請按新按鍵…` : Q(Y(e.id, this.binds))}</button></div>`;
         }).join(``), l = this.rebind ? `<p class="keyhint">按下想綁定的鍵，或再點一次取消</p>` : this.keyNote ? `<p class="keyhint">${Q(this.keyNote)}</p>` : ``, u = e => `<button class="${this.tapMode === e ? `on` : ``}" data-act="tap-mode" data-arg="${e}">${Oa(e)}</button>`, d = `<section class="setcard"><h3>短按移動</h3><div class="pacerow">${u(`turn`)}${u(`step`)}</div><p>${Q(ka(this.tapMode))}</p></section>`, f = `<section class="setcard"><h3>按鍵設定</h3>${l}<div class="keygrid">${c}</div><h3>鍵位說明</h3><div class="keyhelp">${tg.map(e => `<div><span>${Q(e.label)}</span><strong>${Q(Y(e.id, this.binds))}</strong></div>`).join(``)}</div><button data-act="keys-reset">恢復預設按鍵</button></section>`, p = e => `<button class="${this.textSpeed === e ? `on` : ``}" data-act="text-speed" data-arg="${e}">${e}</button>`, m = e => `<button class="${this.quality === e ? `on` : ``}" data-act="quality" data-arg="${e}">${e}</button>`, h = `<section class="setcard"><h3>文字速度</h3><div class="pacerow">${p(`慢`)}${p(`中`)}${p(`快`)}</div><h3>畫質</h3><div class="pacerow">${m(`標準`)}${m(`高`)}</div><h3>震動</h3><button data-act="shake">${this.shakeOn ? `開` : `關`}</button></section>`, g = `<section class="setcard"><h3>版本資訊</h3><p>${ic}</p>${ac.map(e => `<p>${Q(e)}</p>`).join(``)}<button data-act="copy-debug">問題回報入口：複製除錯摘要</button>${this.reportNote ? `<p>${Q(this.reportNote)}</p>` : ``}</section>`;
-        return n + r + a + s + h + d + f + g + `<button data-act="fullscreen">全螢幕</button>`;
+        const travel = this.canSaveToTitle46() ? `<section class="setcard"><h3>單人旅程</h3><button class="primary" data-act="save-title-46">存檔並回到主選單</button>${this.saveFault ? `<p role="alert">${Q(this.saveFault)}</p>` : `<p>將目前進度存到這個瀏覽器。下次可從「單人遊玩」繼續。</p>`}</section>` : '';
+        return travel + n + r + a + s + h + d + f + g + `<button data-act="fullscreen">全螢幕</button>`;
     }
     heroEditor(e) {
         let t = (e, t, n, r) => `<button class="chip${r ? ` on` : ``}" data-act="${e}" data-arg="${Q(t)}">${Q(n)}</button>`, n = this.heroLook, r = [ `<div class="herorow"><b>性別</b><div>${Tc.map(e => t(`hero-set`, `gender|` + e.id, e.label, n.gender === e.id)).join(``)}</div></div>`, `<div class="herorow"><b>暱稱</b><input id="${e ? `name` : `hero-name`}" maxlength="8" value="${Q(this.heroNick)}" placeholder="旅人"></div>`, `<div class="herorow"><b>造型</b><div class="herochoices">${Ec.map(e => t(`hero-set`, `outfit|` + e.id, e.label, n.outfit === e.id)).join(``)}</div></div>`, `<div class="herorow"><b>髮色</b><div class="dyes">${Dc.map(e => `<button class="dye${n.hairColor === e.id ? ` on` : ``}" data-act="hero-dye" data-arg="hairColor|${e.id}" title="${Q(e.label)}" style="background:${e.hex}"></button>`).join(``)}</div></div>`, `<div class="herorow"><b>衣色</b><div class="dyes">${Oc.map(e => `<button class="dye${n.shirtColor === e.id ? ` on` : ``}" data-act="hero-dye" data-arg="shirtColor|${e.id}" title="${Q(e.label)}" style="background:${e.hex}"></button>`).join(``)}</div></div>` ].join(``), i = e ? `<button class="primary" data-act="name-ok">確認出發</button>` : `<button class="primary" data-act="hero-apply">套用外觀</button>`;
@@ -13868,8 +13942,14 @@ var C1 = class {
         game.clearAllMovementInput();
         game.exploring45=true;
         stage.inert=true;
-        const close=()=>{
+        const story=!peer&&game.canSaveToTitle46();
+        const close=(toTitle=false)=>{
           if(!game.exploring45)return;
+          if(toTitle){
+            game.v44Browsing=true;game.mode='title';game.newAsk=false;game.worldWanted=false;
+            const url=new URL(location.href);url.searchParams.delete('world');url.searchParams.delete('mode');
+            try{history.replaceState(null,'',url)}catch{}
+          }
           stage.inert=previous;game.exploring45=false;game.clearAllMovementInput();
           game.lastTs=0;game.render();game.draw();
         };
@@ -13883,7 +13963,7 @@ var C1 = class {
           const mins=new URLSearchParams(location.search).get('time');
           const previewMinute=/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(mins||'')?Number(mins.slice(0,2))*60+Number(mins.slice(3)):null;
           const guest=solo&&!game.save?{save:{party:[{speciesId:'003'}],playerAppearance:{gender:'girl',outfit:'traveler'}}}:game;
-          await openField({game:guest,peer,previewMinute,close,initialMap,onTownNpc,frameForDir:guest!==game?undefined:dir=>Wl(Lc(game.save?.playerAppearance),jl[dir]??0,0)});
+          await openField({game:guest,slot:game.slot,solo,peer,beforeTitle:story?()=>game.saveToTitle46():undefined,previewMinute,close,initialMap,onTownNpc,frameForDir:guest!==game?undefined:dir=>Wl(Lc(game.save?.playerAppearance),jl[dir]??0,0)});
         }catch(error){
           peer?.close();document.getElementById('bt-field45')?.remove();close();
           console.error(error);alert('暫時無法開啟世界地圖，請稍後再試。');
@@ -13891,6 +13971,7 @@ var C1 = class {
     }
     onAct(e, t) {
         if(this.exploring45)return;
+        if(e==='save-title-46'&&this.mode==='settings')return this.saveToTitle46();
         if(e==='field-v45')return this.openWorld45();
         if(e==='solo46')return this.openWorld45(undefined,null,true);
         if(e==='duo46')return import('../v46/link.mjs').then(({lobby})=>lobby(peer=>this.openWorld45('W01',peer))).catch(()=>alert('無法讀取同行功能，請重新整理。'));
@@ -15677,7 +15758,7 @@ var C1 = class {
         }));
     }
     persist() {
-        if (this.v44Browsing || !this.save) return;
+        if (this.v44Browsing || !this.save || this.mode==='online-plan'||this.exploring45) return;
         this.save.dir = this.dir;
         for (let [e, t] of Object.entries(this.save.items)) t > 0 && !this.save.flags.includes(`seen-item:` + e) && this.save.flags.push(`seen-item:` + e);
         let e = z_(this.save);
@@ -15872,7 +15953,7 @@ var C1 = class {
         this.ui.prompt.innerHTML = `<p>新手教學改為可選閱讀。</p><button data-act="guide-open">閱讀教學</button><button data-act="guide-skip">先去走走</button>`) : this.ui.prompt.textContent = this.promptText();
         this.skillMotion && this.mode === `world` && (this.ui.prompt.hidden = !1, this.ui.prompt.innerHTML = `<p>夥伴正在探索。</p><button data-act="skill-skip">略過演出</button>`), 
         this.paintRunBtn();
-        let o = document.querySelector(`#phoneopen`), s = document.querySelector(`#phonefab`), c = document.querySelector(`#dexopen`), l = Hd(e || t), u = !!this.save && this.mode !== `title` && this.mode !== `single` && this.mode !== `name` && this.mode !== `quiz` && this.mode !== `opening` && this.mode !== `pick` && this.mode !== `battle` && this.mode !== `switch`;
+        let o = document.querySelector(`#phoneopen`), s = document.querySelector(`#phonefab`), c = document.querySelector(`#dexopen`), l = Hd(e || t), u = !!this.save && this.mode !== `online-plan` && this.mode !== `title` && this.mode !== `single` && this.mode !== `name` && this.mode !== `quiz` && this.mode !== `opening` && this.mode !== `pick` && this.mode !== `battle` && this.mode !== `switch`;
         o instanceof HTMLElement && (o.hidden = !u || !l.topPhone), s instanceof HTMLElement && (s.hidden = !l.phoneFab), 
         c instanceof HTMLElement && (c.hidden = !l.topDex || !this.save || this.mode === `title` || this.mode === `battle` || this.mode === `switch`), 
         this.paintSpeedDock();
@@ -17162,3 +17243,12 @@ j1.addEventListener(`click`, e => {
 });
 const map45=new URL(location.href).searchParams.get('world');
 if(/^[WI]\d{2}$/.test(map45))E1.openWorld45(map45);
+
+else {
+ const entry46=new URL(location.href),mode=entry46.searchParams.get('mode');
+ if(['world','single','online'].includes(mode)){
+   entry46.searchParams.delete('mode');
+   try{history.replaceState(null,'',entry46)}catch{}
+   E1.onAct(mode==='world'?'field-v45':mode==='online'?'online-plan':'single')
+ }
+}

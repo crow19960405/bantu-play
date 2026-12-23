@@ -92,7 +92,11 @@ export function lobby(start){
  dlg.onclose=()=>{if(!active)clear();dlg.remove()};
  function add(label,fn,cls=''){
   const b=document.createElement('button');b.textContent=label;b.className=cls;zone.append(b);
-  b.onclick=async()=>{const v=version;b.disabled=true;try{await fn()}catch(e){if(version===v)tell(e.name==='Error'?e.message:'連線未能建立，請重新建立邀請並確認網路環境。')}finally{b.disabled=false}}
+  b.onclick=async()=>{const v=version;b.disabled=true;try{await fn()}catch(e){if(version===v){
+    const message=e.name==='Error'?e.message:'連線未能建立，請重新建立邀請並確認網路環境。';
+    if(!zone.contains(b))render('lan');
+    tell(message+' 也可選擇「同一瀏覽器」測試。')
+   }}finally{b.disabled=false}}
  }
  function showCode(code,label){
    const output=document.createElement('textarea');output.readOnly=true;output.value=code;output.setAttribute('aria-label',label);zone.append(output);

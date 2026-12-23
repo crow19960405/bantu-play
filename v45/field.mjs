@@ -1,3 +1,4 @@
+import {checkpoint} from '../v46/checkpoint.mjs';
 // Editor world, with a separate, disposable location. Story progress is never
 // mutated here. Only an explicit return to a service re-enters the story UI.
 import {getIndex,getMap,media,portrait} from './data.mjs';
@@ -315,11 +316,15 @@ function chrome(){
  const btn=(act,label,ic,cl='')=>'<button class="'+cl+'" data-f="'+act+'">'+(ic?icon(ic):'')+label+'</button>';
  return '<canvas class="explore45" aria-label="世界探索，點地面行走，點人物交談"></canvas>'+
  '<aside class="fh45"><header><div class="floc45">'+icon('compass',33)+'<span><b></b><small></small></span></div><div class="ftime45"></div></header>'+
- '<nav>'+btn('atlas','世界地圖','map')+btn('quit','回旅程','back')+'</nav>'+
+ '<nav>'+btn('settings46','設定','','setting46')+btn('atlas','世界地圖','map')+btn('quit','回旅程','back')+'</nav>'+
  '<div class="steps45">'+['up','left','down','right'].map((d,i)=>'<button class="'+d+'" data-dir="'+d+'" aria-label="'+['向上','向左','向下','向右'][i]+'">'+icon('up',22)+'</button>').join('')+'</div>'+
  '<div class="emotes46">'+btn('gestures','動作','')+'<div hidden role="group" aria-label="旅人動作">'+Object.entries(gestures).map(([k,[name]])=>btn('emote:'+k,name,'')).join('')+btn('emote:stop','收起','')+'</div></div>'+
  '<div class="pad45">'+btn('action','互動','','primary45')+btn('route','導覽','route')+btn('run','跑步','')+'</div>'+
  '<div class="ftell45" role="status"></div><div class="fcoord45"></div></aside>'+
+ '<dialog class="travel46" aria-labelledby="travel46-heading"><header><small></small><h2 id="travel46-heading">設定</h2></header><strong></strong><p></p>'+
+ '<label>畫面大小<select aria-label="畫面大小"><option value="0">80%</option><option value="1">100%</option><option value="2">126%</option></select></label>'+
+ '<label>預設跑步<input aria-label="預設跑步" type="checkbox"></label><div role="alert"></div>'+
+ btn('save46','存檔並回到主選單','','primary45')+btn('cancel46','繼續遊戲','')+'</dialog>'+
  '<section class="fpanel45" hidden><div class="fbook45" role="dialog" aria-modal="true" aria-label="世界地圖"><header><div class="tabs45">'+btn('route','路線','route')+btn('atlas','地區','map')+btn('habitat','棲地','')+'</div><button data-f="dismiss" aria-label="關閉">'+icon('close')+'</button></header><div class="fpbody45"></div></div></section>'+
  '<div class="fload45" role="status"></div>'
 }
@@ -329,20 +334,24 @@ function getGate(m){return m.objects.find(o=>o.id===168)}
 function gateArea(g,p){return Math.abs(g.x-p.x)<=1&&p.y<=g.y&&p.y>=g.y-footprint(g)[1]+1}
 function gaze(dx,dy){return dx===0?dy<0?'up':'down':dx<0?'left':'right'}
 
-export async function openField({game,close,initialMap,frameForDir,onTownNpc,peer=null,previewMinute=null}){
+export async function openField({game,close,initialMap,frameForDir,onTownNpc,peer=null,previewMinute=null,slot=game?.slot??1,solo=false,beforeTitle}){
  if(document.getElementById('bt-field45'))return;
  const app=document.createElement('div');app.id='bt-field45';app.tabIndex=-1;app.innerHTML=chrome();document.body.append(app);app.focus({preventScroll:true});
  const el=s=>app.querySelector(s),button=a=>el('[data-f="'+a+'"]'),hud=el('.fh45'),panel=el('.fpanel45'),body=el('.fpbody45'),load=el('.fload45'),msg=el('.ftell45');
  const cv=el('canvas'),c=cv.getContext('2d'),ac=new AbortController();
  const listen=(o,name,fn,opt)=>o.addEventListener(name,fn,{...opt,signal:ac.signal});
- const previous=!peer&&game&&memory.get(game),save=game?.save||{},look=peer?peer.look:(save.playerAppearance||{});
+ const mode=peer?(peer.host?'host':'guest'):solo?'solo':'world';
+ const record=checkpoint(slot,mode);
+ const session=!peer&&game&&memory.get(game)?.[mode];
+ const previous=(!initialMap||peer)?session||record.value:null;
+ const save=game?.save||{},look=peer?peer.look:(save.playerAppearance||{});
  if(peer)peer.attach(app,ac.signal);
  const pref=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const companion=save.party?.[save.follower||0]??save.party?.[0];
  const follower=peer?peer.pet:companion?.isEgg?null:companion?.speciesId;
  let visitorFrames=null;
  if(peer)heroFrames(peer.remoteLook).then(f=>visitorFrames=f).catch(()=>{});
- const start=Number.isInteger(previewMinute)&&previewMinute>=0&&previewMinute<1440?previewMinute:(Number(save.playMs)||0)/1000+540+(Number(save.npcShift?.localMinute)||0);
+ const start=Number.isInteger(previewMinute)&&previewMinute>=0&&previewMinute<1440?previewMinute:(previous?.minute??((Number(save.playMs)||0)/1000+540+(Number(save.npcShift?.localMinute)||0)));
  const keys=new Set(),zoom=[.8,1,1.26];
  let S,index,frames,illustration,lastTick=0,frameId,request=0,loaded=false,ended=false,inTalk=false,tab='',zoomIndex=1;
  let run=false,sprint=false,elapsed=0,stepWait=0,hideTimer,held='',path=[],guide=null,manual=null,autoTalk=false,viewport=null,oldButton='',oldMinute='';
@@ -357,17 +366,49 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
   p.seq=++seq;p.progressMs=0;
   app.focus({preventScroll:true})
  }
- const gates=new Map();
+ const gates=new Map(previous?.gates||[]);
+ run=previous?.run??false;zoomIndex=previous?.zoom??1;
+ button('run').textContent=run?'步行':'跑步';button('run').setAttribute('aria-pressed',pressed(run));
+ const settings=el('.travel46');
+ const scope=({solo:'單人遊玩',world:'世界探索',host:'雙人同行 · 房主',guest:'雙人同行 · 夥伴'})[mode];
+ const err=settings.querySelector('[role=alert]');
+ function here(){
+  return {id:S.meta.id,position:{x:S.p.x,y:S.p.y},back:S.back,dir:S.p.dir,
+   minute:((start+elapsed*.001)%1440+1440)%1440,run,zoom:zoomIndex,gates:Array.from(gates)}
+ }
+ function showSettings(){
+  if(!active())return;
+  stop();tab='settings46';settings.querySelector('small').textContent=scope;
+  settings.querySelector('strong').textContent=S.meta.name+'　'+S.p.x+'，'+S.p.y;
+  settings.querySelector('p').textContent=peer?'將你的位置和設定存到此瀏覽器，再離開房間。下次以相同身分加入即可接續，仍需重新連線。':'將位置、當地時間、城門與設定存到此瀏覽器。下次從相同入口即可接續。';
+  settings.querySelector('select').value=String(zoomIndex);settings.querySelector('input').checked=run;
+  err.textContent='';settings.showModal()
+ }
+ function dismissSettings(){
+  tab='';settings.close();lastTick=performance.now();button('settings46').focus({preventScroll:true})
+ }
+ function saveAndExit(){
+  if(!settings.open||ended||!loaded||!S)return;
+  const result=record.write(here());
+  if(!result.ok){err.textContent=result.message;return}
+  try{
+   if(beforeTitle&&beforeTitle()!==true)throw Error('story')
+  }catch{err.textContent='已記住探索位置，但無法確認單人旅程的儲存狀態。請檢查其他分頁與儲存空間再試。';return}
+  settings.close();quit(null,true)
+ }
+ listen(settings,'cancel',e=>{e.preventDefault();dismissSettings()});
+ listen(settings.querySelector('select'),'change',e=>{zoomIndex=Number(e.target.value);draw(elapsed)});
+ listen(settings.querySelector('input'),'change',e=>{if(run!==e.target.checked)setRun()});
  function forget(){keys.clear();held='';sprint=false;stepWait=0}
  function stop(){forget();path=[];guide=null;autoTalk=false}
  function tell(s,ms=2450){
   clearTimeout(hideTimer);msg.textContent=s;msg.hidden=!s;
   hideTimer=setTimeout(()=>{msg.hidden=true},ms)
  }
- function quit(service){
+ function quit(service,toTitle=false){
   if(ended)return;
-  if(!peer&&game&&S)memory.set(game,{id:S.meta.id,position:{x:S.p.x,y:S.p.y},back:S.back});
-  ended=true;request++;stop();cancelAnimationFrame(frameId);clearTimeout(hideTimer);ac.abort();S?.people.dispose?.();app.remove();close?.();
+  if(!peer&&game&&S)memory.set(game,{...memory.get(game),[mode]:here()});
+  ended=true;request++;stop();cancelAnimationFrame(frameId);clearTimeout(hideTimer);ac.abort();S?.people.dispose?.();app.remove();close?.(toTitle);
   if(service)onTownNpc?.(service)
  }
  function hideBook(){
@@ -422,7 +463,7 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
    const near=(map.world?.exits||[]).find(q=>q.to===config.from);
    const at=config.position||near||(map.world??map.interior).spawn;
    let spawn=compiled.canWalk(at.x,at.y)&&!people.occupied(at.x,at.y)?at:(map.world??map.interior).spawn;
-   if(peer&&!peer.host&&!S){
+   if(peer&&!peer.host&&!S&&!config.position){
     for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
      const x=spawn.x,y=spawn.y,valid=n=>compiled.canStep(x+dx*(n-1),y+dy*(n-1),x+dx*n,y+dy*n)&&!people.occupied(x+dx*n,y+dy*n);
      if(valid(1)&&valid(2)&&valid(3)){spawn={x:x+dx*3,y:y+dy*3};break}
@@ -437,6 +478,7 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
     S.hd=canvas;S.bg=null;
     if(tab==='route')drawGuide()
    });
+   if(config.dir&&cardinal.includes(config.dir))S.p.dir=config.dir;
    if(near)S.p.dir=({S:'up',W:'right',N:'down',E:'left'})[near.side]||'down';
    oldButton='';oldMinute='';activeRegion=meta.region;
    el('.floc45 b').textContent=meta.name;
@@ -665,6 +707,7 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
  }
  function key(e){
   if(ended||inTalk)return;
+  if(settings.open){e.stopPropagation();return}
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   const d=keyDir[e.code],shift=e.code==='ShiftLeft'||e.code==='ShiftRight';
   e.stopPropagation();
@@ -690,6 +733,10 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
   const cmd=e.target.closest('[data-f]')?.dataset.f;
   if(!cmd)return;
   const [key,arg]=cmd.split(':');
+  if(key==='settings46'){gestureMenu(false);return showSettings()}
+  if(key==='save46')return saveAndExit();
+  if(key==='cancel46')return dismissSettings();
+  if(settings.open)return;
   if(key==='quit')return quit();
   if(key==='retry')return startField(load.dataset.retry);
   if(!S||!loaded)return;
@@ -739,10 +786,13 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
    if(ended)return;
    refreshFaces();
    const chosen=index.maps.some(m=>m.id===id)?id:'W01';
-   await enter(chosen,!initialMap&&chosen===previous?.id?previous:{});
+   const resume=chosen===previous?.id;
+   const target=resume?{...previous,hint:'已接續'+scope+'的探索位置。'}:{};
+   if(target.back&&!index.maps.some(m=>m.id===target.back.id))target.back=null;
+   await enter(chosen,target);
    if(!ended&&!frameId)frameId=requestAnimationFrame(tick)
   }catch(e){console.warn('Field startup',e);if(!ended)failure(id)}
  }
  const nativeId=({'bay-town':'W01','field-route':'W33','cave-ore':'W34'})[save.map]||'W01';
- await startField(initialMap||previous?.id||nativeId)
+ await startField(previous?.id||initialMap||nativeId)
 }
