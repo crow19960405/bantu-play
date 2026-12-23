@@ -1,3 +1,4 @@
+import {jointInk} from './creature-ink.mjs';
 import {anatomy} from './creature-anatomy.mjs';
 // Field, studio, atlas and combat share the same four registered performances.
 // Anchors are authored in the local plate, not estimated from the outline.
@@ -212,7 +213,8 @@ function drawStage(c,a,mode,u,x,y,scale,opts={}){
   }
   function part(z){
     c.save();if(z.link)joint(z.link);joint(z.name);
-    c.drawImage(z.tile,z.x,z.y,z.tile.width/f,z.tile.height/f);c.restore();
+    c.drawImage(z.tile,z.x,z.y,z.tile.width/f,z.tile.height/f);
+    jointInk(c,id,z,side,north,slow,pace,stretch,jab+hit);c.restore();
   }
   parts.filter(p=>p.back).forEach(part);
   c.drawImage(body,0,0,w,w);

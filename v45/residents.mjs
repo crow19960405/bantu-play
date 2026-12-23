@@ -95,8 +95,13 @@ function pose(action,id,u,d){
  const strike=[97,130,131].includes(id),care=[99,101,125].includes(id),gather=[96,98,124,126,127].includes(id),read=[103,132,133,134,183].includes(id);
  const impact=smooth((u-.32)/.17)*(1-smooth((u-.51)/.42)),pulse=Math.sin(Math.PI*u)**2;
  let bend=0,nod=.009*w,bob=.65*(1-cos),tilt=0,squash=0,expression='neutral',motion=false;
+ if(action==='idle'){
+  const pace=(id%7)*.26;
+  nod=.014*Math.sin(q+pace)+.028*pulse*Math.cos(q);tilt=.008*Math.sin(q+pace);
+  squash=.012*pulse;bob=.88*(1-cos)+.55*w
+ }
  switch(action){
- case 'walk':case 'run':motion=true;bob=(action==='run'?5:3)*w*w;tilt=side*(action==='run'?.06:.023)+w*.014;nod=-.018*w;break;
+ case 'walk':case 'run':motion=true;bob=(action==='run'?5:3)*w*w;tilt=side*(action==='run'?.06:.023)+w*.014;nod=-.018*w-.021*Math.sin(2*q+.33);squash=(action==='run'?.029:.014)*w*w;break;
  case 'work':{
   if(strike){bend=impact;tilt=(side||1)*(.13*bend-.018*pulse);nod=.06*bend;bob=1.8*(1-cos);squash=.043*bend}
   else if(care){tilt=.033*w;nod=.045*Math.sin(q-.4);squash=.018*pulse}
@@ -145,7 +150,7 @@ function faceMotion(c,id,d,action,u,p){
  const [l,r,f]=face[id]||face[96],v=vocation[id]||vocation[96],side=p.side;
  const y=side?v[5]:f,eyes=side?[side<0?v[4]:256-v[4]]:[l,r],mid=side?eyes[0]+side*3:(l+r)/2;
  const w=Math.max(3.1,(r-l)*.224),beard=[97,101,102,126,130,131].includes(id);
- const closed=p.expression==='closed'?1:p.expression==='squint'||p.expression==='quiet'?smooth(p.pulse*1.6):smooth(1-Math.abs(u-(.29+(id%9)*.052))*(action==='idle'?28:16));
+ const closed=p.shut|| (p.expression==='closed'?1:p.expression==='squint'||p.expression==='quiet'?smooth(p.pulse*1.6):smooth(1-Math.abs(u-(.29+(id%9)*.052))*(action==='idle'?28:16)));
  const joy=p.expression==='smile'?p.pulse:0,focus=action==='work'||action==='focus'?p.pulse:0;
  c.save();c.globalCompositeOperation='source-atop';
  for(const x of eyes){
@@ -161,6 +166,15 @@ function faceMotion(c,id,d,action,u,p){
    }
    c.globalAlpha=.72*(1-closed);dot(c,x-.8+.65*p.w,y-w*.26+.65*focus,.85,'#fff2cf')
   }
+ }
+ if(side&&id!==98){
+  const smile=joy*1.8,open=p.expression==='speak'?Math.sin(2*p.q+.4)**2:p.expression==='gasp'?p.pulse:0;
+  const x=mid+side*3.5,yy=y+(id===183?14:10);
+  c.globalAlpha=.7;
+  if(open>.07){
+   c.fillStyle='#71352b';c.beginPath();c.ellipse(x,yy,2,.55+2*open,.05,0,TAU);c.fill()
+  }
+  if(joy||p.expression==='quiet')curve(c,x-side*3,yy-smile,x-side,yy+smile,x,yy,1,'#a25c42')
  }
  if(!side&&id!==98){
   const yy=y+(id===183?14:beard?9:10),open=p.expression==='gasp'?p.pulse:p.expression==='speak'?Math.sin(p.q*2+.38*Math.sin(p.q))**2:0;
@@ -206,12 +220,15 @@ function drawBody(c,a,id,d,action,u,p){
    const dx=p.side?phase*(action==='run'?7:4):phase*1.7;
    // Plant the supporting boot. The shin flexes relative to its own knee,
    // while the trailing ankle rolls toward the ground before the next contact.
-   const swing=-(p.side||.35)*phase*(action==='run'?.235:.14),k=hip+23;
+   const swing=-(p.side||.35)*phase*(action==='run'?.29:.18),k=hip+22;
    c.save();c.translate(px+dx*.45,hip-p.bob);c.rotate(swing);c.translate(-px,-hip);
    c.drawImage(a.base,l,hip-4,r-l,32,l,hip-4,r-l,32);
    c.translate(px,k);c.rotate(-swing*.32+(p.side||.26)*lift*.031);
    c.scale(1,1+(p.bob-lift)/Math.max(22,a.b-k));c.translate(-px,-k);
-   c.drawImage(a.base,l,k-4,r-l,260-k,l,k-4,r-l,260-k);c.restore();
+   const toe=Math.max(0,lift-1)*.022*(p.side||.21),ankle=a.b-14;
+   c.drawImage(a.base,l,k-4,r-l,ankle-k+7,l,k-4,r-l,ankle-k+7);
+   c.translate(px,ankle);c.rotate(toe);c.translate(-px,-ankle);
+   c.drawImage(a.base,l,ankle-3,r-l,259-ankle,l,ankle-3,r-l,259-ankle);c.restore();
   }
  }else c.drawImage(a.base,0,hip-3,256,259-hip,0,hip-3,256,259-hip);
  const shift=Math.sin(p.q+(id%5)*.23)*(p.motion?2.7:action==='work'?1.85:.94);
@@ -369,7 +386,7 @@ export function paintResident(c,img,role,dir,action,x,feet,height){
  const ref=imageOf(role,dir)||imageOf(role,0);
  const {top,sole}=actorBounds(ref);
  const moving=action==='walk'||action==='run';
- const dedicated=moving&&action==='walk'&&paintRig.dedicated.has(role);
+ const dedicated=moving&&paintRig.dedicated.has(role)&&(action==='walk'||role===97||role===183);
  const ay=moving?dedicated?249+.92*(top-254):6+top*248/256:top;
  const by=moving?dedicated?249+.92*(sole-254):6+sole*248/256:sole;
  const neck=neckLine[role]||65;
@@ -397,7 +414,7 @@ export function streetPose(id,action,clock,ordinal){
  // The map shows passers-by with hand food or tea. Tables belong indoors.
  const slot=Math.floor((clock+ordinal*3.83+id*.923)/4.7)%6;
  if(id===97||id===183)return (slot===1||slot===5)?'idle':slot===3?'focus':action==='eat'?'snack':'sip';
- return ['idle','focus','idle','talk','idle','greet'][slot]
+ return ['idle','focus',action==='eat'?'snack':'sip','talk','idle','greet'][slot]
 }
 function paintBody(ctx,img,x,y,h){
  if(!img)return;

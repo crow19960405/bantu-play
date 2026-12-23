@@ -16,7 +16,7 @@ export function singlePlay({game,app,canvas,ready,location,remember,rejoin,exit,
  };
  function present(title){
   dialog.replaceChildren();
-  add('small','伴途 · 單人遊玩  V47');add('h2',title);
+  add('small','伴途 · 單人遊玩  V48');add('h2',title);
   if(!dialog.open)dialog.showModal()
  }
  function intro(){

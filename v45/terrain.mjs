@@ -481,7 +481,7 @@ if([25,27,28].includes(o.id)){
  f.addColorStop(0,o.id===25?'#ffc56195':o.id===27?'#b398ff61':'#55f0d46b')
  f.addColorStop(1,'rgba(100,76,60,0)');box(X-radius,Y-h*.4-radius,radius*2,radius*2,f)
 }
-if(o.fx!==false&&casts.has(o.id))canvas.paintedProps.push({id:o.id,x,y,w,h,seed:variation(o)});
+if(o.fx!==false&&casts.has(o.id)&&(!tree||variation(o)<.17))canvas.paintedProps.push({id:o.id,x,y,w,h,seed:variation(o)});
 if(hasBuildingDepth(o.id))im=buildingLight(im).lit;
 
 if(o.id===81){wheels.push({x:x+w/2,y:y+h/2,w,img:im});return}

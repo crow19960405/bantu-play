@@ -3,45 +3,56 @@
 <style>
 *{box-sizing:border-box}body{margin:0;color:#193f36;background:linear-gradient(135deg,#f7f1df,#e6ead9);font:16px/1.6 system-ui,sans-serif;min-height:100vh}main{max-width:1060px;margin:auto;padding:24px}header,nav,.bar,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;padding-bottom:16px}h1,h2{font:700 29px/1.5 serif;margin:0}h1 small{font:13px system-ui;letter-spacing:2px;color:#87632e}h2{font-size:21px;margin-bottom:10px}a{color:#2d5445;text-underline-offset:5px}nav{margin-bottom:18px}button,select,input{cursor:pointer;accent-color:#285746;font:inherit;color:inherit}button,select{border:1px solid #bdaf88;background:#fffced;border-radius:10px;padding:8px 14px;min-height:44px}button:hover{border-color:#345346}button[aria-pressed=true],#play{background:#244d3d;color:#fff9dc;border-color:#244d3d}nav button{flex:1}.grid{display:grid;grid-template-columns:minmax(235px,30%) 1fr;gap:18px}aside,section{padding:18px;background:#fffbef;border:1px solid #c9bb96;border-radius:17px;box-shadow:0 10px 35px #3b432b0b}aside label{display:block;font-size:14px;margin-bottom:15px}select{width:100%;display:block;margin-top:6px;padding:6px;font-size:16px}p{font-size:14px;color:#635e48}#stage{border-radius:12px;position:relative;background:#cecead url(../assets/scenes/battle_bg_valley.webp) center/cover;display:flex;justify-content:center;overflow:hidden}#stage.dark{background:#173435 radial-gradient(ellipse at center,#385349,#162c2b)}#stage.paper{background:#e4dfcc}canvas{display:block;width:100%;max-width:480px;aspect-ratio:8/7;height:auto}#state{position:absolute;background:#17332cdd;color:white;border-radius:8px;top:40%;padding:10px}#state:empty,[hidden]{display:none!important}output{font-variant-numeric:tabular-nums}.row{justify-content:space-between}#seek{width:100%;height:28px;margin:8px 0}#speed{width:auto;margin:0 0 0 auto}section{min-width:0}.bar{gap:6px}.bar button{padding:6px 10px}#desc{border-top:1px solid #dfd7b9;padding-top:14px}#mat{font-size:13px}
 @media(max-width:700px){main{padding:12px}.grid{display:flex;flex-direction:column;gap:10px}h1{font-size:23px}header{padding-bottom:9px}aside{display:grid;grid-template-columns:1fr 1fr;gap:7px}aside label{margin:0;min-width:0}#desc{grid-column:1/-1;padding-top:5px;margin:0}section,aside{padding:10px}nav{gap:5px;margin-bottom:10px}nav button,.bar button{padding:5px 7px;font-size:14px}h2{font-size:17px;margin-bottom:0}output{font-size:14px}#stage{margin-top:8px}canvas{max-width:min(430px,49vh)}a{font-size:14px}#speed{font-size:14px}}
+#strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:10px}
+#strip button{padding:1px;min-width:0;font-size:12px;line-height:1.4;background:#efe8d4;font-variant-numeric:tabular-nums}
+#strip.dark button{background:#27493d;color:#faf5d4}
+#strip button[aria-current=true]{border:1px solid #c88a25;box-shadow:inset 0 0 0 2px #e1b563}
+#strip button:hover{border-color:#bd852a}
+#method{color:#355947;display:inline-block;font-weight:600;background:#e2ecdf;padding:4px 10px;border-radius:6px}
+#method:empty{display:none}#method[data-type=cel]{color:#76521f;background:#f8e8bc}
+@media(max-width:460px){#strip{gap:2px}#strip button{border-radius:6px}#strip canvas{min-height:0}nav button{font-size:14px;padding:5px 3px}.bar button{padding:5px 8px}}
 </style></head>
 <body><main>
-<header><h1>伴途 · 動作圖室 <small>V47</small></h1><div class="bar"><a href="../?v=47">主選單</a><a href="../pokedex250/?v=47">萌伴圖鑑</a></div></header>
+<header><h1>伴途 · 動作圖室 <small>V48</small></h1><div class="bar"><a href="../?v=48">主選單</a><a href="../pokedex250/?v=48">萌伴圖鑑</a></div></header>
 <nav aria-label="動作分類"><button data-kind="pet">萌伴</button><button data-kind="hero">主角</button><button data-kind="npc">村民</button><button data-kind="scene">地圖物件</button></nav>
 <div class="grid"><aside>
 <label>圖稿<select id="subject"></select></label>
 <label id="actrow">動作<select id="act"></select></label>
 <label id="dirrow">朝向<select id="dir"><option>南</option><option>西</option><option>北</option><option>東</option></select></label>
 <label>背景<select id="bg"><option>溪谷</option><option>深綠</option><option>暖灰</option></select></label>
-<p id="desc"></p>
+<small id="method"></small><p id="desc"></p>
 </aside><section><div class="row"><h2 id="caption">載入圖稿</h2><output id="counter"></output></div>
 <div id="stage"><canvas id="view" width="512" height="448" aria-label="動作預覽"></canvas><span id="state" role="status"></span></div>
+<div id="strip" role="group" aria-label="相鄰七幀" hidden></div>
 <input type="range" id="seek" min="0" max="95" value="0" aria-label="畫格">
 <div class="bar"><button id="play">暫停</button><button id="prev">上一幀</button><button id="next">下一幀</button><select aria-label="播放速度" id="speed"><option value=".25">¼ 倍</option><option value=".5">½ 倍</option><option selected value="1">原速</option><option value="2">2 倍</option></select></div>
-</section></div><p id="mat">拖曳時間軸或用左右鍵逐幀查看。幀數表示可檢視的畫面數，實際播放會依裝置更新率取樣。此頁不會寫入旅人存檔。</p>
+</section></div><p id="mat">暫停可比較前後七格，點選縮圖或按左右鍵逐格查看。獨立圖格由 AI 生成並逐格定位，分層繪製以原畫搭配程式動作。此頁不會寫入旅人存檔。</p>
 </main><script type="importmap">{
   "imports": {
-    "../v44/battle.mjs": "../v44/battle.mjs?v=47a",
-    "../v44/core.mjs": "../v44/core.mjs?v=47a",
-    "../v44/day.mjs": "../v44/day.mjs?v=47a",
-    "../v44/npc.mjs": "../v44/npc.mjs?v=47a",
-    "../v44/world.mjs": "../v44/world.mjs?v=47a",
-    "../v45/creatures.mjs": "../v45/creatures.mjs?v=47a",
-    "../v45/residents.mjs": "../v45/residents.mjs?v=47a",
-    "../v45/routines.mjs": "../v45/routines.mjs?v=47a",
-    "../v45/field.mjs": "../v45/field.mjs?v=47a",
-    "../v45/terrain.mjs": "../v45/terrain.mjs?v=47a",
-    "../v45/edge.mjs": "../v45/edge.mjs?v=47a",
-    "../world-studio/creature-atlas.mjs": "../world-studio/creature-atlas.mjs?v=47a",
-    "../world-studio/creature-effects.mjs": "../world-studio/creature-effects.mjs?v=47a",
-    "../world-studio/creature-motion.mjs": "../world-studio/creature-motion.mjs?v=47a",
-    "../world-studio/creature-flight.mjs": "../world-studio/creature-flight.mjs?v=47a",
-    "../world-studio/creature-stage.mjs": "../world-studio/creature-stage.mjs?v=47a",
-    "../world-studio/creature-signatures.mjs": "../world-studio/creature-signatures.mjs?v=47a",
-    "../world-studio/creature-anatomy.mjs": "../world-studio/creature-anatomy.mjs?v=47a",
-    "../v46/link.mjs": "../v46/link.mjs?v=47a",
-    "../v46/checkpoint.mjs": "../v46/checkpoint.mjs?v=47a",
-    "../v47/ink.mjs": "../v47/ink.mjs?v=47a",
-    "../v47/solo.mjs": "../v47/solo.mjs?v=47a"
+    "../v44/battle.mjs": "../v44/battle.mjs?v=48a",
+    "../v44/core.mjs": "../v44/core.mjs?v=48a",
+    "../v44/day.mjs": "../v44/day.mjs?v=48a",
+    "../v44/npc.mjs": "../v44/npc.mjs?v=48a",
+    "../v44/world.mjs": "../v44/world.mjs?v=48a",
+    "../v45/creatures.mjs": "../v45/creatures.mjs?v=48a",
+    "../v45/residents.mjs": "../v45/residents.mjs?v=48a",
+    "../v45/routines.mjs": "../v45/routines.mjs?v=48a",
+    "../v45/field.mjs": "../v45/field.mjs?v=48a",
+    "../v45/terrain.mjs": "../v45/terrain.mjs?v=48a",
+    "../v45/edge.mjs": "../v45/edge.mjs?v=48a",
+    "../world-studio/creature-atlas.mjs": "../world-studio/creature-atlas.mjs?v=48a",
+    "../world-studio/creature-effects.mjs": "../world-studio/creature-effects.mjs?v=48a",
+    "../world-studio/creature-motion.mjs": "../world-studio/creature-motion.mjs?v=48a",
+    "../world-studio/creature-flight.mjs": "../world-studio/creature-flight.mjs?v=48a",
+    "../world-studio/creature-stage.mjs": "../world-studio/creature-stage.mjs?v=48a",
+    "../world-studio/creature-signatures.mjs": "../world-studio/creature-signatures.mjs?v=48a",
+    "../world-studio/creature-anatomy.mjs": "../world-studio/creature-anatomy.mjs?v=48a",
+    "../world-studio/creature-ink.mjs": "../world-studio/creature-ink.mjs?v=48a",
+    "../v46/link.mjs": "../v46/link.mjs?v=48a",
+    "../v46/checkpoint.mjs": "../v46/checkpoint.mjs?v=48a",
+    "../v47/ink.mjs": "../v47/ink.mjs?v=48a",
+    "../v47/solo.mjs": "../v47/solo.mjs?v=48a",
+    "../v48/hero-paint.mjs": "../v48/hero-paint.mjs?v=48a"
   }
 }</script>
-    <script type="module" src="./show.mjs?v=47a"></script></body></html>
+    <script type="module" src="./show.mjs?v=48a"></script></body></html>

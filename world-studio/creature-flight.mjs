@@ -28,8 +28,17 @@ export function tidyCut(canvas,limit=72){
   }
   if(edited){g.save();g.resetTransform();g.putImageData(image,0,0);g.restore()}
 }
+// Each new facing contains 64 individually registered colour cels.
+const cache=new Map();
 let plate;
-export async function flightPose(d,load){
+export function flightPose(d,load){
+ if(!cache.has(d))cache.set(d,load(new URL('../v48/flight-'+'SWNE'[d]+'.webp',import.meta.url).href).then(sheet=>{
+  if(sheet.width!==1280||sheet.height!==1280)throw Error('003 flight dimensions');
+  return {sheet,d};
+ }).catch(()=>legacy(d,load)).catch(e=>{cache.delete(d);throw e}));
+ return cache.get(d)
+}
+async function legacy(d,load){
   plate??=load(new URL('../v46/flight.webp',import.meta.url).href).catch(e=>{plate=null;throw e});
   const img=await plate;
   if(!img||img.width!==1254||img.height!==1254)throw new Error('003 flight key registration');
@@ -84,11 +93,20 @@ function extract(img,[l,t,r,b,cx,cy],k,d){
 }
 const tilt=[-1.02,-.12,.69,1.17,.14,-1.02],keys=[0,1,2,3,1,0],time=[0,.205,.445,.638,.814,1];
 export function paintFlight(c,poses,u,x,y,scale,opts){
-  const t=u*TAU,beat=t-.21*sin(t+.3),lift=.093-.037*cos(beat-.62);
+  if(poses.sheet){
+    const j=Math.floor(u*64)%64,s=scale*1.17;
+    const beat=u*TAU*(poses.d===2?4:8),air=.092-.023*cos(beat-.46);
+    if(!opts.transparent){
+      c.save();c.fillStyle='rgba(42,43,33,.19)';c.beginPath();c.ellipse(x,y,scale*(.224-air*.44),scale*.027,0,0,TAU);c.fill();c.restore()
+    }
+    c.drawImage(poses.sheet,(j%8)*160,(j>>3)*160,160,160,x-s*.5,y-s*.924-air*scale,s,s);
+    return
+  }
+  const t=u*TAU*8,beat=t-.21*sin(t+.3),lift=.093-.037*cos(beat-.62);
   if(!opts.transparent){
     c.save();c.fillStyle='rgba(42,43,33,.19)';c.beginPath();c.ellipse(x,y,scale*(.22-lift*.44),scale*.028,0,0,TAU);c.fill();c.restore();
   }
-  let j=0;while(j<4&&u>=time[j+1])j++;
+  u=u*8%1;let j=0;while(j<4&&u>=time[j+1])j++;
   const v=(u-time[j])/(time[j+1]-time[j]),blend=v*v*(3-2*v);
   const current=tilt[j]+(tilt[j+1]-tilt[j])*blend;
   const key=j+Number(v>.5),pose=poses[keys[key]];

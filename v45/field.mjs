@@ -143,7 +143,7 @@ function breeze(c,S,V,x0,x1,y0,y1,t){
     (contact?contact*walk*(a.x>p.x+.5?.33:-.33):0);
    c.save();c.translate(a.x,a.y);c.rotate(swing);c.scale(a.flip,1-contact*walk*.1);
    c.drawImage(a.img,-a.w*.5,-a.h,a.w,a.h);c.restore()
-   if([19,20,21,36,57,89].includes(a.kind))ink.foliage(c,a.x,a.y,a.w,a.h,swing,a.seed,a.kind)
+   if([8,19,20,21,36,57,89,136,138,139,140,146].includes(a.kind))ink.foliage(c,a.x,a.y,a.w,a.h,swing,a.seed,a.kind,t)
   }
  }
 }
@@ -408,7 +408,7 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
  }
  function showSettings(){
   if(!active())return;
-  stop();tab='settings46';settings.querySelector('small').textContent=scope+' · V47';
+  stop();tab='settings46';settings.querySelector('small').textContent=scope+' · V48';
   settings.querySelector('strong').textContent=S.meta.name+'　'+S.p.x+'，'+S.p.y;
   settings.querySelector('p').textContent=peer?'將你的位置和設定存到此瀏覽器，再離開房間。下次以相同身分加入即可接續，仍需重新連線。':'將位置、當地時間、城門與設定存到此瀏覽器。下次從相同入口即可接續。';
   settings.querySelector('select').value=String(zoomIndex);settings.querySelector('input').checked=run;
@@ -628,7 +628,7 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
   if(oldMinute!==time){
    el('.ftime45').textContent=({dawn:'晨',day:'晝',dusk:'暮',night:'夜'})[V.phase]+' · '+time;oldMinute=time
   }
-  const status=path.length?(guide?.label||'前往目標')+' · '+path.length+' 步':(solo?'V47 · ':'')+S.meta.id+'　'+two(S.p.x)+', '+two(S.p.y);
+  const status=path.length?(guide?.label||'前往目標')+' · '+path.length+' 步':(solo?'V48 · ':'')+S.meta.id+'　'+two(S.p.x)+', '+two(S.p.y);
   if(el('.fcoord45').textContent!==status)el('.fcoord45').textContent=status
  }
  function draw(ms){

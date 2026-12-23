@@ -9,7 +9,7 @@ import {sizeFor} from '../companions/sizes-v40.mjs';
 import {cast,timing,clamp,progress,ramp,glow} from './creature-effects.mjs';
 const {sin,cos,PI,abs,max,min}=Math, TAU=2*PI;
 export const directions=['S','W','N','E'], vectors=[[0,1],[-1,0],[0,-1],[1,0]];
-const versions={'001':38,'002':39,'003':46,'004':39,'005':40,'006':40,'007':41};
+const versions={'001':38,'002':39,'003':48,'004':39,'005':40,'006':40,'007':41};
 export const original=(id,action)=>versions[id] && (id==='003'?action==='fly':id==='006'?action==='mount':['walk','follow'].includes(action))?versions[id]:null;
 export const rideable=(p,size)=>p.id!=='003'&&p.ride==='乘背'&&Array.isArray(p.seat)&&size.length>=1.45&&size.height>=.8&&size.width>=.5;
 export function actions(p,s=sizeFor(p.id)){
@@ -21,6 +21,7 @@ export function actions(p,s=sizeFor(p.id)){
 }
 export const frameCount=seconds=>Math.min(200,Math.max(96,Math.ceil(seconds*60)));
 export function plan(p,act,rival){
+  if(p.id==='003'&&act==='fly')return {duration:3.2,frames:64,events:Array.from({length:8},(_,i)=>({time:(40*i+12)/100,cue:'fly',id:p.id}))};
   const pace=p.pace/1000, duration=({idle:3.5,walk:pace,run:pace/1.55,follow:pace*2,fly:pace,swim:pace*1.6,mount:pace,skill:p.skill.duration,attack:1.07+p.weight*.14,hurt:.8,happy:1.7,sleep:3.6,duel:p.skill.duration+(rival?.skill.duration||0)})[act];
   const events=[];
   const add=(time,cue,id=p.id)=>events.push({time:+time.toFixed(4),cue,id});
@@ -32,6 +33,21 @@ export function plan(p,act,rival){
     const n=act==='follow'?4:2;for(let i=0;i<n;i++)add((i+.15)*duration/n,act==='fly'||p.gait==='飛行'?'fly':act==='swim'||p.gait==='洄游'?'water':act==='mount'?'mount':'walk')
   }
   return {duration:+duration.toFixed(4),frames:frameCount(duration),events}
+}
+// The same traveller as the field. Keep one source image and four cropped
+// views so switching species never rebuilds a duplicate hero sprite sheet.
+const leaders=new Map();
+let traveller;
+function followLeader(d){
+ if(!leaders.has(d))leaders.set(d,Promise.all([
+  import('../v44/world.mjs'),
+  traveller??=loadImage(new URL('../assets/scenes/hero_m_traveler.webp',import.meta.url).href)
+ ]).then(([{hero},im])=>{
+  const tile=document.createElement('canvas');tile.width=tile.height=256;
+  tile.getContext('2d').drawImage(im,0,[0,1,3,2][d]*256,256,256,0,0,256,256);
+  return (c,x,y,u,ms)=>hero(c,tile,{gender:'boy',outfit:'traveler'},x,y,108,['down','left','up','right'][d],true,u*4%1,Math.floor(u*4)%2,false,ms,{action:'walk',progress:u})
+ }).catch(e=>{leaders.delete(d);traveller=null;throw e}));
+ return leaders.get(d)
 }
 export async function prepare(p,act,d,load,size=sizeFor(p.id),custom=false){
   const dir=directions[d],held=keepOriginal(p.id),v=refineView(p,globalThis.BantuRig.choose(p,dir)),version=held||custom&&act==='mount'?null:original(p.id,act);
@@ -65,7 +81,7 @@ export async function prepare(p,act,d,load,size=sizeFor(p.id),custom=false){
       art.anchor=[sx,sy]
     }
   }
-  if(act==='follow')art.leader=await Promise.all([1,4,2,5].map(i=>read('/character-studio/frames/player-'+d+'-'+i+'.webp')));
+  if(act==='follow')art.leader=await followLeader(d);
   return art
 }
 function oval(c,x,y,w,h,color,a){
@@ -144,9 +160,13 @@ export function render(c,art,u,opts={}){
   c.save();c.scale(c.canvas.width/512,c.canvas.height/448);
   if(['duel','attack','skill'].includes(act))fight(c,art,opts.rival,u,opts);
   else if(act==='follow'){
-    const back=dy<0, leader=art.leader[Math.floor(u*8)%4];
+    const back=dy<0;
     const size=clamp(art.size.height/1.70*155,53,166),distance=clamp(86+art.size.followDistance*5,92,126);
-    const human=()=>{const x=256+dx*distance+dy*sin(u*TAU*2)*1.5,y=281+dy*84-3.2*sin(u*TAU*2-.16)**2,h=158,w=h*leader.width/leader.height;if(!opts.transparent)oval(c,x,y,24,6,'#263929',.26);c.drawImage(leader,x-w*.5,y-h,w,h)};
+    const human=()=>{
+     const x=256+dx*distance+dy*sin(u*TAU*2)*1.5,y=281+dy*84;
+     if(!opts.transparent)oval(c,x,y,24,6,'#263929',.26);
+     art.leader(c,x,y,u,u*2*p.pace)
+    };
     // Pace varies gently over the full pursuit cycle: the companion trails
     // during the first stride, then catches up during the return stride.
     const lag=4.6*sin(u*TAU-.48),drift=1.85*cos(u*TAU+.32);
