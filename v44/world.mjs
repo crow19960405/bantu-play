@@ -1,5 +1,6 @@
 import {flightPose,paintFlight} from '../world-studio/creature-flight.mjs';
 import * as paint48 from '../v48/hero-paint.mjs';
+import {studioFrame,studioBody,studioHead,studioBack} from '../v50/avatar.mjs';
 import * as ink47 from '../v47/ink.mjs';
 import {drawField} from '../world-studio/creature-stage.mjs';
 import {cleanSprite} from '../v45/edge.mjs';
@@ -245,9 +246,12 @@ function portrait48(c,j){
  c.restore()
 }
 export function hero(c,img,look,x,y,tile,dir,move,phase,parity,run,ms,opt={}){
- if(!img)return y-HEIGHT*tile;
+ const studio=look?.studio?studioFrame(look.studio,dir):null;
+ if(!img&&!studio)return y-HEIGHT*tile;
  const side=dir==='right'?1:dir==='left'?-1:0,back=dir==='up';
- const girl=look.gender==='girl',name=Object.hasOwn(tailoring,look.outfit)?look.outfit:'traveler';
+ const girl=studio?studio.female:look.gender==='girl';
+ const name=studio?(['vest','linen'].includes(studio.s.top)?'vest':'traveler'):
+  Object.hasOwn(tailoring,look.outfit)?look.outfit:'traveler';
  const cut=tailoring[name][+girl][side<0?1:side>0?2:back?3:0];
  const mounted=!!opt.mounted,reduced=reduce?.matches;
  const amp=move&&!mounted?clamp(opt.gain??1)*(reduced?.56:1):0;
@@ -281,19 +285,23 @@ export function hero(c,img,look,x,y,tile,dir,move,phase,parity,run,ms,opt={}){
  const torsion=turn*.86-amp*(run?.89:.71)*cos(clock-.21)+rest*.19;
  const headX=side?side*amp*(1.2+.86*cos(bounce-1.4)):amp*1.31*sin(clock-.97);
  const headY=amp*(run?2.04:1.12)*sin(bounce-.77)+stop*1.22;
- const t={side,back,amp,girl,name,cut,img:texture(img),mounted,run,hipX,hipY,breath,pose,rest,torsion,headX,headY,stop,lean,shoulderY,kneeX:0,flutter:lag+(pose?.hem||0),nod:nod+(pose?.nod||0),blink:max(blink,pose?.eyes||0),
+ const t={side,back,amp,girl,name,cut,studio,img:studio?studio.head:texture(img),mounted,run,hipX,hipY,breath,pose,rest,torsion,headX,headY,stop,lean,shoulderY,kneeX:0,flutter:lag+(pose?.hem||0),nod:nod+(pose?.nod||0),blink:max(blink,pose?.eyes||0),
   act:pose?opt.action:'',local:pose?.timing||0,tail:cloth*5.2+rest*1.4+secondary*5.4,
   lattice:trail*4.1+turn*3.7+breath*1.13,
   locks:2.36*rest+1.9*breath+7.7*trail-4.4*side*step+secondary*7.6+2.8*turn,
-  sleeveTone:wool[look.shirtColor]||wool.cream};
+  sleeveTone:studio?.sleeves||wool[look.shirtColor]||wool.cream};
  const left=gait(u,-1,run),right=gait(u,1,run);
  const bob=(opt.hop||0)-(opt.blocked||0)*1.8+(opt.settle||0);
- const size=tile*HEIGHT/240;
+ const scale=studio?studio.height/HERO_CM:1,width=studio?.width||1;
+ const size=tile*HEIGHT/240*scale;
+ // A short or slim avatar covers the same cell distance per stride.
+ if(studio&&side){left.x/=scale*width;right.x/=scale*width}
+ const legs=studio?{...t,girl:false,name:studio.s.bottom==='cropped'?'vest':'traveler'}:t;
  c.save();c.lineCap='round';c.lineJoin='round';c.imageSmoothingEnabled=true;
- c.translate(x,y-bob);c.scale(size,size);c.rotate(clamp(opt.fallen||0)*1.08);c.translate(0,-240);
+ c.translate(x,y-bob);c.scale(size*width,size);c.rotate(clamp(opt.fallen||0)*1.08);c.translate(0,-240);
  if(!side&&(back?-1:1)*(left.swing-right.swing)*amp>0){
-  paint48.leg(c,t,1,right);paint48.leg(c,t,-1,left)
- }else{paint48.leg(c,t,-1,left);paint48.leg(c,t,1,right)}
+  paint48.leg(c,legs,1,right);paint48.leg(c,legs,-1,left)
+ }else{paint48.leg(c,legs,-1,left);paint48.leg(c,legs,1,right)}
  c.translate(hipX,hipY);c.rotate(lean);c.translate(0,shoulderY-hipY);
  // Hands sweep *behind* the torso on the return stroke. Swap depth at
  // the outside of the silhouette, never through the coat or the face.
@@ -301,17 +309,17 @@ export function hero(c,img,look,x,y,tile,dir,move,phase,parity,run,ms,opt={}){
  const leftBehind=rear(-1,left),rightBehind=rear(1,right);
  if(leftBehind)paint48.arm(c,t,-1,left);
  if(rightBehind)paint48.arm(c,t,1,right);
- paint48.drape(c,t);
- oval(c,0,-3,9.2,11,'#754329');oval(c,0,-3.5,8.51,10,'#e3b183');
- paint48.torso(c,t);
+ if(studio)studioBack(c,t);else paint48.drape(c,t);
+ oval(c,0,-3,9.2,11,'#754329');oval(c,0,-3.5,8.51,10,studio?.skin[1]||'#e3b183');
+ if(studio)studioBody(c,t);else paint48.torso(c,t);
  if(!leftBehind)paint48.arm(c,t,-1,left);
  const above=!back&&pose&&(opt.action==='greet'||opt.action==='attack')&&pose.right[0]>.51;
  if(!rightBehind&&!above)paint48.arm(c,t,1,right);
- paint48.collar(c,t);
- portrait48(c,t);
+ if(studio)studioHead(c,t);
+ else {paint48.collar(c,t);portrait48(c,t)}
  if(above)paint48.arm(c,t,1,right);
  c.restore();
- return y-bob-(240+(name==='strawhat'?7:0)+lift+1.65*breath+(pose?pose.hop-pose.drop:0))*size
+ return y-bob-(240+(studio?studio.hatRise:name==='strawhat'?7:0)+lift+1.65*breath+(pose?pose.hop-pose.drop:0))*size
 }
 
 // Delayed follow animation only. The save and collision grid always use native coordinates.

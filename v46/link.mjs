@@ -1,6 +1,34 @@
-// Temporary co-exploration channel. Send only a map id, movement and direction.
+// Temporary co-exploration channel. Studio choices travel separately from movement.
 // No account, party, save slot or credentials cross the connection.
+import {clean} from '../v50/model.mjs';
+import {OPTIONS} from '../v50/renderer.mjs';
 const hostLook={gender:'girl',outfit:'traveler'},guestLook={gender:'boy',outfit:'vest'};
+// V50 wire order. Append-only option lists, bump the tag for a new layout.
+// Never serialize a preset object, even when it came from a trusted save.
+const styleTag='look50',styleKeys=[
+ 'gender','body','skin','hair','hairColor','faceShape','eyeShape','eyes','nose','mouth','ears','face',
+ 'suit','top','outfit','bottom','bottomColor','shoes','shoeColor','hat','back','accessory'
+];
+const styleOptions=styleKeys.map(k=>k==='hair'?OPTIONS.hair.map((_,i)=>i):Object.keys(OPTIONS[k]));
+function encodeStyle(s){
+ return s?[styleTag,s.height,...styleKeys.map((k,i)=>styleOptions[i].indexOf(s[k]))]:[styleTag]
+}
+function decodeStyle(packet){
+ if(packet.length===1)return null;
+ const height=packet[1];
+ if(packet.length!==styleKeys.length+2||!Number.isInteger(height)||height<145||height>195)return;
+ const s={height};
+ for(let i=0;i<styleKeys.length;i++){
+  const n=packet[i+2],list=styleOptions[i];
+  if(!Number.isInteger(n)||n<0||n>=list.length)return;
+  s[styleKeys[i]]=list[n]
+ }
+ return clean(s)
+}
+function applyStyle(look,fallback,s){
+ if(s){look.studio=s;look.gender=s.gender==='female'?'girl':'boy'}
+ else{delete look.studio;look.gender=fallback.gender}
+}
 const directions=['up','down','left','right'];
 const key=()=>Array.from(crypto.getRandomValues(new Uint8Array(5)),b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();
 const clock=()=>Math.floor(Date.now()/1000+480)%1440;
@@ -24,6 +52,11 @@ async function gather(pc,sdp){
  return tag+btoa(JSON.stringify({type:pc.localDescription.type,sdp:pc.localDescription.sdp}))
 }
 export function room(host,wire){
+ const own=host?hostLook:guestLook,other=host?guestLook:hostLook;
+ // Keep the two references stable for a field already on screen. Copies
+ // prevent a previous session's clothing leaking into a new room.
+ const look={...own},remoteLook={...other};
+ let localStyle=null,received='';
  let stride=0,shown,last='',sent=0,lastPacket=0,remote,prev,arrival=0,offset=0,closed=false,force='',hint='',label,departed=false;
  const send=p=>{if(!closed)try{wire.send(JSON.stringify(p))}catch{departed=true}};
  wire.ondata=bytes=>{
@@ -31,7 +64,13 @@ export function room(host,wire){
   let data;try{data=JSON.parse(bytes)}catch{return}
   if(!Array.isArray(data))return;
   if(data[0]==='bye'){departed=true;return}
-  if(data[0]==='hello'){last='';return}
+  if(data[0]==='hello'){last='';if(localStyle)send(localStyle);return}
+  if(data[0]===styleTag){
+   if(bytes===received)return;
+   const s=decodeStyle(data);
+   if(s!==undefined){applyStyle(remoteLook,other,s);received=bytes}
+   return
+  }
   const [m,x,y,d,run,minute,px,py,pd,act,seq]=data;
   if(![px,py,seq].every(Number.isSafeInteger)||px<0||py<0||px>159||py>159||!directions.includes(pd)||!['','happy','sleep','hurt','attack','greet'].includes(act))return;
   if(typeof m!=='string'||!(/^[IW]\d\d$/).test(m)||![x,y,minute].every(Number.isInteger)||Math.min(x,y,minute)<0||x>159||y>159||minute>=1440||!directions.includes(d)||typeof run!=='boolean')return;
@@ -45,7 +84,14 @@ export function room(host,wire){
   remote={m,x,y,d,run,pet,pd,act,seq,since:remote?.seq===seq?remote.since:lastPacket};
  };
  wire.lost=()=>departed=true;
- const api={host,look:host?hostLook:guestLook,remoteLook:host?guestLook:hostLook,pet:host?'003':'010',remotePet:host?'010':'003',
+ const api={host,look,remoteLook,pet:host?'003':'010',remotePet:host?'010':'003',
+  setStudio(raw){
+   if(closed)return;
+   const s=raw&&typeof raw==='object'&&!Array.isArray(raw)?clean(raw):null;
+   const packet=encodeStyle(s);
+   if(localStyle&&packet.length===localStyle.length&&packet.every((v,i)=>v===localStyle[i]))return;
+   applyStyle(look,own,s);localStyle=packet;send(localStyle)
+  },
   minute:()=>((clock()+offset)%1440+1440)%1440,
   attach(app,signal){
    label=document.createElement('div');label.className='link46';label.setAttribute('role','status');
@@ -83,7 +129,7 @@ function linkChannel(host,code){
 }
 export function lobby(start){
  const dlg=document.createElement('dialog');
- dlg.className='peer46';dlg.innerHTML='<form method="dialog"><button aria-label="關閉同行視窗">×</button></form><small>伴途　·　雙人同行</small><h2>一起走訪晨露鎮</h2><p>一起看見彼此和跟隨的萌伴。房主帶著墨金總裁，夥伴帶著竹節仔。離開後保留原有旅程。</p><nav><button data-tab="lan">同一網路</button><button data-tab="tab">同一瀏覽器</button></nav><section></section><p role="status"></p>';
+ dlg.className='peer46';dlg.innerHTML='<form method="dialog"><button aria-label="關閉同行視窗">×</button></form><small>伴途　·　雙人同行</small><h2>一起走訪晨露鎮</h2><p>同行時會同步旅人的造型、身高、位置與動作，暱稱和單人存檔留在本機。房主帶著墨金總裁，夥伴帶著竹節仔。</p><nav><button data-tab="lan">同一網路</button><button data-tab="tab">同一瀏覽器</button></nav><section></section><p role="status"></p>';
  document.body.append(dlg);
  const $=s=>dlg.querySelector(s),zone=$('section'),tell=t=>$('[role=status]').textContent=t;
  let pc,bus,channel,active=false,version=0;

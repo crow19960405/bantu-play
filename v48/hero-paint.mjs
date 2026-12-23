@@ -55,16 +55,18 @@ function foot(c,j,s,a,b,roll,far,ax,ay,qx,qy){
  const {side,back}=j,sign=side||s;
  // A tall boot has a soft, bending ankle. The shaft follows the shin,
  // while the sole rocks on the heel and ball of the foot independently.
- const toe=side?20:back?10:13,top=j.girl?-15:-9;
+ const gear=j.studio,shoe=gear?.s.shoes;
+ const toe=side?20:back?10:13,top=gear?({low:-3,cloth:-1,riding:-20,boots:-10})[shoe]:j.girl?-15:-9;
+ const hide=gear?.boots||leather;
  c.save();c.translate(ax,ay);c.scale(sign,1);
  c.rotate(atan2((qx-ax)*sign,ay-qy));
- const boot=wash(c,leather,-9,top,11,2,far);
+ const boot=wash(c,hide,-9,top,11,2,far);
  c.beginPath();c.moveTo(-9,top);c.quadraticCurveTo(-2,top+2,9,top-1);
  c.lineTo(8.4,3);c.quadraticCurveTo(0,11,-8.2,3);c.lineTo(-9,top);
  finish(c,boot,'#39251a',1.54);
  inkLine(c,'#3f2418',4.6,-8.9,top+1,1,top+4,8.7,top);
  inkLine(c,'#bb8a56',1.47,-8.8,top,1,top+3,8.9,top-1);
- if(j.girl)metal(c,sign*2.8,top+5,1.8);
+ if(j.girl||shoe==='riding')metal(c,sign*2.8,top+5,1.8);
  if(back)inkLine(c,'#451f12ad',1.5,0,top+3,0,1);
  c.restore();
  c.save();c.translate(a,b);c.scale(sign,1);c.rotate(roll);
@@ -73,7 +75,7 @@ function foot(c,j,s,a,b,roll,far,ax,ay,qx,qy){
  c.quadraticCurveTo(toe+1,-10,toe,-4);
  c.bezierCurveTo(toe-3,-1,6,-1,-8,-2);
  c.quadraticCurveTo(-10,-6,-8,-12);c.lineTo(-8.7,-16);
- finish(c,wash(c,leather,-9,-19,14,-6,far),'#39251a',1.3);
+ finish(c,wash(c,hide,-9,-19,14,-6,far),'#39251a',1.3);
  c.beginPath();c.moveTo(-9,-5);c.quadraticCurveTo(4,-3,toe,-5);c.lineTo(toe,-2);
  c.quadraticCurveTo(7,1,1,-1);c.lineTo(-2,-2);c.lineTo(-3,0);c.lineTo(-9,0);
  finish(c,'#43291e','#352018',.85);
@@ -83,7 +85,7 @@ function foot(c,j,s,a,b,roll,far,ax,ay,qx,qy){
  }else{
   const cx=side?5:1;
   inkLine(c,shade,2.15,cx-1,-16,cx+1,-11);
-  for(let i=0;i<2;i++)inkLine(c,'#dbaf76bf',1.15,cx-4,-15+i*2.8,cx+2,-14+i*2.8,cx+3,-16+i*2.8);
+  if(shoe!=='cloth')for(let i=0;i<2;i++)inkLine(c,'#dbaf76bf',1.15,cx-4,-15+i*2.8,cx+2,-14+i*2.8,cx+3,-16+i*2.8);
   dart(c,1,-9,toe-2,-8,-3.4,1.65,'#ffd9a56c')
  }
  c.restore()
@@ -117,7 +119,7 @@ export function leg(c,j,s,k){
  const sit=p?.sit||0,dir=side||s;
  const x=hipX+(side?s*2:s*11.4),y=hipY-2;
  const skinOnly=girl||name==='vest';
- const trouser=name==='traveler'?bark:name==='strawhat'?denim:name==='vest'?charcoal:pine;
+ const trouser=j.studio?.pants||(name==='traveler'?bark:name==='strawhat'?denim:name==='vest'?charcoal:pine);
  const settle=k.plant?0:j.stop*.45;
  const toeRoll=side?k.toe*amp+settle*.29:0;
  // Push off the ball of the foot. Its contact point stays at the ground
@@ -153,7 +155,7 @@ export function leg(c,j,s,k){
   const ky=hipY-j.shoulderY+dy*cos(j.lean)-dx*sin(j.lean);
   j.kneeX=max(j.kneeX,kx-.34*max(0,ky-67))
  }
- const low=skinOnly?skin:trouser;
+ const low=skinOnly?(j.studio?.skin||skin):trouser;
  if(!mounted){
   const weight=clamp(1-(k.lift*amp+settle*10+(p?.hop||0)+(s>0?p?.lift||0:0))/13)*(.46+.54*(1-amp+amp*k.weight));
   if(weight>.03){
@@ -183,6 +185,11 @@ export function leg(c,j,s,k){
  if(!skinOnly){
   dart(c,qx-8,qy,qx+6,qy+2.6,4,1.58,'#57311858');
   dart(c,qx-6,qy+1,qx+5,qy+3.25,3.8,1.21,'#ffcb9245')
+ }
+ if(j.studio?.s.bottom==='long'&&!back){
+  const y=qy+1;
+  bead(c,qx,y,7.9,8.4,wash(c,j.studio.pants,qx-7,y,qx+8,y,far));
+  inkLine(c,'#edcb8666',1.06,qx-5,y+4,qx,y+8,qx+5,y+4)
  }
  foot(c,j,s,heel,sole,roll,far,ax,ay,qx,qy)
 }
@@ -439,7 +446,7 @@ function palm(c,j,s,k,side){
  if(side&&!spread)c.scale(.90,1);
  c.beginPath();c.moveTo(-4.6,-1);c.lineTo(4.6,-1);c.bezierCurveTo(4.2,3,width+1,4,width,8);
  c.quadraticCurveTo(width*.6,12,-width+.47,9);c.quadraticCurveTo(-width-1,6,-4.6,-1);
- finish(c,wash(c,skin,-5,2,6,5,!!facing),'#6c3b24',1.25);
+ finish(c,wash(c,j.studio?.skin||skin,-5,2,6,5,!!facing),'#6c3b24',1.25);
  // Curl the fingers around the palm when punching, or open them in order
  // from index to pinky for a greeting. Their tips travel on separate arcs.
  for(let i=3;i>=0;i--){
@@ -450,12 +457,12 @@ function palm(c,j,s,k,side){
   const jointX=x*(1+q*.31),jointY=y0+l*(.61-.27*curl);
   const tipX=x*(1+q*.78)-curl*1.48,tipY=y0+l*(1+.23*q-1.12*curl);
   inkLine(c,'#754126',3.71,x,y0,jointX,jointY,tipX,tipY);
-  inkLine(c,facing?'#dfaa80':'#f0bf91',2.49,x,y0,jointX,jointY,tipX,tipY)
+  inkLine(c,j.studio?.skin[1]||(facing?'#dfaa80':'#f0bf91'),2.49,x,y0,jointX,jointY,tipX,tipY)
  }
- bead(c,0,7.2,width-.68,2.4,side?'#e0ac85':'#eebf96');
+ bead(c,0,7.2,width-.68,2.4,j.studio?.skin[1]||(side?'#e0ac85':'#eebf96'));
  const tx=-4.75-spread*4.88+grip*5.48,ty=7.75+grip*1.1;
  inkLine(c,'#804228',5.3,-4.3,3.2,-7,5.7,tx,ty);
- inkLine(c,'#ffd0a6',3.34,-4.3,3.2,-7,5.7,tx,ty);
+ inkLine(c,j.studio?.skin[2]||'#ffd0a6',3.34,-4.3,3.2,-7,5.7,tx,ty);
  dart(c,-2,6.5,2.43,5.3,1.1,.98,'#b3694778');c.restore()
 }
 function upperSleeve(c,j,ax,ay,ex,ey,dye,far,swing){
@@ -488,7 +495,7 @@ function wrist(c,j,ex,ey,x,y,dye,far,swing){
  if(rolled){
   c.beginPath();c.moveTo(-7,-1);c.quadraticCurveTo(-7,len*.4,-5,len+2);
   c.lineTo(5,len+2);c.quadraticCurveTo(8,len*.18,7,-1);
-  finish(c,wash(c,skin,-7,-1,7,len*.27,far),'#723e24',1.2);
+  finish(c,wash(c,j.studio?.skin||skin,-7,-1,7,len*.27,far),'#723e24',1.2);
   dart(c,-4,len*.2,-3,len*.9,-1,1.68,'#ffe5be69')
  }
  const r=7.23,w=j.girl?7.25:7.48;

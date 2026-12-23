@@ -1,3 +1,5 @@
+import {clean as cleanStudio50} from '../v50/model.mjs';
+import * as studio50 from '../v50/atelier.mjs';
 import {journal49} from '../v49/journal.mjs';
 import {storyActor as npcActor45} from '../v45/residents.mjs';
 import * as C45 from '../v45/creatures.mjs';
@@ -6181,6 +6183,7 @@ function Lc(e) {
     return {
         ...n,
         gender: r,
+        ...(t.studio && typeof t.studio==="object" ? {studio:cleanStudio50(t.studio)} : {}),
         outfit: Ic(t),
         hairColor: Nc(t.hairColor, jc, n.hairColor),
         shirtColor: Nc(t.shirtColor, Mc, n.shirtColor),
@@ -13272,8 +13275,8 @@ var C1 = class {
             let e = this.mode === `opening` ? `<button data-act="skip-open">跳過</button>` : ``;
             return (this.evoUrl ? `<img class="summaryart" ${C45.attr(this.evoUrl)} alt="">` : ``) + `<button data-act="next">繼續</button>` + e;
         }
-        if (this.mode === `title`) return `<div class="brand45"><i aria-hidden="true">伴</i><h1>伴途</h1><b>B A N T U <span class="mark46">V49</span></b><small>與萌伴踏上旅程，發現每一片未知的土地。</small></div><button class="primary" data-act="single">單人遊玩</button><button data-act="field-v45">世界探索</button><button data-act="online-plan">連線遊玩</button>`;
-        if (this.mode === `single`) return [ '<div class="solo46"><small>伴途　·　V49</small><h2>單人遊玩</h2><p>'+(this.save?'繼續旅程會帶著原隊伍進入 V49 地圖。':'從故事開始，或先和墨金總裁一起探索新地圖。')+'</p></div>', this.save ? `<button class="primary" data-act="continue">繼續</button><button data-act="v44-current">下載存檔</button>` : ``, !this.newAsk&&!this.save?'<button data-act="solo46">與墨金總裁同行</button>':'', this.newAsk ? `<div class="card"><p>開始新旅程會覆蓋目前進度。確定要覆蓋嗎？</p></div><button class="primary" data-act="new-ok">確定覆蓋</button><button data-act="new-no">取消</button>` : `<button class="primary" data-act="new">新的旅程</button>`, `<button data-act="title">返回</button>` ].join(``);
+        if (this.mode === `title`) return `<div class="brand45"><i aria-hidden="true">伴</i><h1>伴途</h1><b>B A N T U <span class="mark46">V50</span></b><small>與萌伴踏上旅程，發現每一片未知的土地。</small></div><button class="primary" data-act="single">單人遊玩</button><button data-act="field-v45">世界探索</button><button data-act="online-plan">連線遊玩</button>`;
+        if (this.mode === `single`) return [ '<div class="solo46"><small>伴途　·　V50</small><h2>單人遊玩</h2><p>'+(this.save?'繼續旅程會帶著原隊伍進入 V50 地圖。':'從故事開始，或先和墨金總裁一起探索新地圖。')+'</p></div>', this.save ? `<button class="primary" data-act="continue">繼續</button><button data-act="v44-current">下載存檔</button>` : ``, !this.newAsk&&!this.save?'<button data-act="solo46">與墨金總裁同行</button>':'', this.newAsk ? `<div class="card"><p>開始新旅程會覆蓋目前進度。確定要覆蓋嗎？</p></div><button class="primary" data-act="new-ok">確定覆蓋</button><button data-act="new-no">取消</button>` : `<button class="primary" data-act="new">新的旅程</button>`, `<button data-act="title">返回</button>` ].join(``);
         if (this.mode === `online-plan`) return this.onlinePlanPanel();
         if (this.mode === `settings`) return this.settingsPanel();
         if (this.mode === `save`) return this.savePanel();
@@ -13286,6 +13289,7 @@ var C1 = class {
         return this.mode === `opening` ? `<button data-act="skip-open">跳過</button>` : this.mode === `pick` ? this.pickPanel() : this.mode === `menu` ? this.menuPanel() : this.mode === `switch` ? this.switchButtons() : this.mode === `party` || this.mode === `box` ? this.partyPanel() : this.mode === `summary` ? this.summaryPanel() : this.mode === `phone` ? this.phonePanel() : this.mode === `courier` ? this.courierBody() : this.mode === `bag` ? this.bagPanel() : this.mode === `shop` ? this.shopPanel() : this.mode === `forge` ? this.forgePanel() : this.mode === `daycare` ? this.daycarePanel() : this.mode === `dex` ? this.dexPanel() : this.mode === `quests` ? this.questPanel() : this.mode === `skills` ? this.skillPanel() : this.mode === `map` ? this.mapPanel() : this.mode === `ride` ? this.ridePanel() : this.mode === `learn` ? this.learnPanel() : this.mode === `guide` ? this.guidePanel() : this.mode === `talk` ? this.talkPanel() : this.mode === `ending` ? this.endingPanel() : this.mode === `battle` ? this.presenting ? `` : this.battlePanel() : this.mode === `online` ? this.onlinePanel() : this.mode === `networld` ? this.netPanel() : ``;
     }
     wrapHandbook(e) {
+        if(this.mode==="hero"||this.mode==="name")return e;
         if(this.mode==="talk" && this.closedV44) return N44.closedShell(this.talkNpc,this.save); if(this.mode==="world" && this.lines.length && this.talkNpc && N44.cast[this.talkNpc] && !this.talkReview && !this.settleCard && !this.catchResult && !this.skillAsk && !this.mateAsk && !this.scoutRows && !this.evoUrl) return N44.speech(this.talkNpc,this.lines[0],e);
         return this.mode === `opening` && this.lines[0] ? this.openingShell(e) : this.lines.length ? e : this.handbookMode() ? this.handbook(e) : this.mode === `shop` ? this.tradeShell(`雜貨商`, e) : this.mode === `forge` ? this.tradeShell(`鑄造`, e) : this.mode === `daycare` ? this.tradeShell(`育幼師`, e) : this.mode === `courier` ? `<div class="handbook"><div class="bookhead"><strong>手機聯絡育幼師</strong></div><div class="bookbody">${e}</div><div class="courieracts">${this.courierActions()}</div></div>` : this.mode === `guide` ? this.portraitShell(`mishu`, e) : this.mode === `talk` && fl(this.talkNpc) ? this.portraitShell(this.talkNpc, e) : e;
     }
@@ -13931,19 +13935,10 @@ var C1 = class {
         return travel + n + r + a + s + h + d + f + g + `<button data-act="fullscreen">全螢幕</button>`;
     }
     heroEditor(e) {
-        let t = (e, t, n, r) => `<button class="chip${r ? ` on` : ``}" data-act="${e}" data-arg="${Q(t)}">${Q(n)}</button>`, n = this.heroLook, r = [ `<div class="herorow"><b>性別</b><div>${Tc.map(e => t(`hero-set`, `gender|` + e.id, e.label, n.gender === e.id)).join(``)}</div></div>`, `<div class="herorow"><b>暱稱</b><input id="${e ? `name` : `hero-name`}" maxlength="8" value="${Q(this.heroNick)}" placeholder="旅人"></div>`, `<div class="herorow"><b>造型</b><div class="herochoices">${Ec.map(e => t(`hero-set`, `outfit|` + e.id, e.label, n.outfit === e.id)).join(``)}</div></div>`, `<div class="herorow"><b>髮色</b><div class="dyes">${Dc.map(e => `<button class="dye${n.hairColor === e.id ? ` on` : ``}" data-act="hero-dye" data-arg="hairColor|${e.id}" title="${Q(e.label)}" style="background:${e.hex}"></button>`).join(``)}</div></div>`, `<div class="herorow"><b>衣色</b><div class="dyes">${Oc.map(e => `<button class="dye${n.shirtColor === e.id ? ` on` : ``}" data-act="hero-dye" data-arg="shirtColor|${e.id}" title="${Q(e.label)}" style="background:${e.hex}"></button>`).join(``)}</div></div>` ].join(``), i = e ? `<button class="primary" data-act="name-ok">確認出發</button>` : `<button class="primary" data-act="hero-apply">套用外觀</button>`;
-        return `<div class="herolayout"><div class="heropreview"><h3>${e ? `建立主角` : `主角外觀`}</h3><canvas id="hero-preview" width="280" height="320"></canvas><div class="heroturns"><button data-act="hero-turn" data-arg="left">向左轉</button><button data-act="hero-turn" data-arg="right">向右轉</button><button data-act="hero-walk">${this.heroWalk ? `停止走路` : `走路預覽`}</button><button data-act="hero-random">隨機搭配</button></div></div><div class="heroopts">${r}<div class="heroconfirm">${i}</div></div></div>`;
+        return studio50.editor(this,e);
     }
     paintHeroPreview() {
-        let e = this.ui.panel.querySelector(`#hero-preview`);
-        if (!(e instanceof HTMLCanvasElement)) return;
-        let t = e.getContext(`2d`);
-        if (!t) return;
-        t.clearRect(0, 0, e.width, e.height), t.fillStyle = `#6f9a62`, t.fillRect(0, 0, e.width, e.height), 
-        t.fillStyle = `#d7c08a`, t.beginPath(), t.ellipse(e.width / 2, e.height - 36, 78, 16, 0, 0, Math.PI * 2), 
-        t.fill();
-        let n = this.heroWalk ? qo(!0, this.timeMs % 285 / 285, Math.floor(this.timeMs / 285) % 2, !1) : 0;
-        Kl(t, this.heroLook, this.heroDir, n, e.width / 2, e.height - 36, 248);
+        if(this.mode==="hero"||this.mode==="name") studio50.paint(this);
     }
     runAct(e, t = ``) {
         this.onAct(e, t);
@@ -13993,6 +13988,7 @@ var C1 = class {
     }
     onAct(e, t) {
         if(this.exploring45)return;
+        if((e==='hero-apply'||e==='name-ok')&&this.ui?.panel?.querySelector?.('#atelier50 .a50-save:disabled'))return;
         if(e==='save-title-46'&&this.mode==='settings')return this.saveToTitle46();
         if(this.overlay47&&(e==='map'||e==='field-v45')){this.mode='world';this.overlay47.atlas();return}
         if(e==='field-v45')return this.openWorld45();
@@ -14009,7 +14005,7 @@ var C1 = class {
             this.mode = `settings`, this.render(); else if (e === `rebind`) this.rebind = this.rebind === t ? null : t, 
             this.keyNote = ``, this.render(); else if (e === `keys-reset`) this.binds = eg(), 
             Qh(localStorage, this.binds), this.rebind = null, this.keyNote = `已恢復預設按鍵`, this.render(); else if (e === `hero`) this.save && (this.heroLook = Rc(Lc(this.save.playerAppearance)), 
-            this.heroNick = S1(this.save.playerNickname || this.save.playerName)), this.mode = `hero`, 
+            this.heroNick = S1(this.save.playerNickname || this.save.playerName)), this.mode = `hero`, this.heroDir="down",this.heroWalk=false,
             this.render(); else if (e === `hero-set`) {
                 let [e, n] = t.split(`|`);
                 this.heroLook = Lc({
@@ -14028,8 +14024,17 @@ var C1 = class {
             } else if (e === `hero-walk`) this.heroWalk = !this.heroWalk, this.render(); else if (e === `hero-random`) this.heroLook = Bc(), 
             this.render(); else if (e === `hero-apply` && this.save) {
                 let e = this.ui.panel.querySelector(`#hero-name`), t = Fc(e instanceof HTMLInputElement ? e.value : this.heroNick);
-                this.heroNick = t, this.save.playerNickname = t, this.save.playerName = t, this.save.playerAppearance = Rc(this.heroLook), 
-                this.persist(), this.notice = `外觀已套用`, this.noticeMs = 1800, this.render();
+                const before={playerNickname:this.save.playerNickname,playerName:this.save.playerName,playerAppearance:this.save.playerAppearance};
+                this.heroNick=t;
+                Object.assign(this.save,{playerNickname:t,playerName:t,playerAppearance:Rc(this.heroLook)});
+                this.persist();
+                if(this.saveFault||this.v44Browsing){
+                    Object.assign(this.save,before);
+                    const msg=this.ui.panel.querySelector('.a50-note');
+                    if(msg)msg.textContent=this.saveFault||'請先繼續原旅程再套用外觀。';
+                    return;
+                }
+                this.notice='外觀已套用';this.noticeMs=1800;this.onAct('close');
             } else if (e === `bag-select`) this.bagSel = t, this.render(); else if (e === `party-select`) this.partySel = t, 
             this.render(); else if (e === `fullscreen`) document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); else if (e === `hot`) this.useHot(t); else if (e === `new`) {
                 if (this.save) {

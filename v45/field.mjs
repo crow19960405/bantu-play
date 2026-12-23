@@ -1,3 +1,4 @@
+import {loadAvatar} from '../v50/outfit.mjs';
 import {prepareWildlife,wildlife,layerName,levelAt,climb} from '../v49/relief.mjs';
 import {mapFor,singlePlay} from '../v47/solo.mjs';
 import * as ink from '../v47/ink.mjs';
@@ -370,7 +371,8 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
  const record=checkpoint(slot,mode);
  const session=!peer&&game&&memory.get(game)?.[mode];
  const previous=(!initialMap||peer)?session||record.value:null;
- const save=game?.save||{};let look=peer?peer.look:(save.playerAppearance||{});
+ const save=game?.save||{};let look=save.playerAppearance?.studio?save.playerAppearance:peer?peer.look:(save.playerAppearance||{});
+ if(peer)peer.setStudio?.(look.studio||null);
  if(peer)peer.attach(app,ac.signal);
  const pref=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const companion=save.party?.[save.follower||0]??save.party?.[0];
@@ -405,6 +407,7 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
    const chosen=game.save?.party?.[game.save.follower||0]||game.save?.party?.[0];
    follower=chosen?.isEgg?null:chosen?.speciesId;illustration=null;refreshFaces();
    look=game.save.playerAppearance||look;
+   if(look.studio)loadAvatar().catch(()=>{});
    heroFrames(look,frameForDir).then(next=>{if(!ended)frames=next}).catch(()=>{});
    stop();lastTick=performance.now()
   }
@@ -416,7 +419,7 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
  }
  function showSettings(){
   if(!active())return;
-  stop();tab='settings46';settings.querySelector('small').textContent=scope+' · V49';
+  stop();tab='settings46';settings.querySelector('small').textContent=scope+' · V50';
   settings.querySelector('strong').textContent=S.meta.name+'　'+S.p.x+'，'+S.p.y;
   settings.querySelector('p').textContent=peer?'將你的位置和設定存到此瀏覽器，再離開房間。下次以相同身分加入即可接續，仍需重新連線。':'將位置、當地時間、城門與設定存到此瀏覽器。下次從相同入口即可接續。';
   settings.querySelector('select').value=String(zoomIndex);settings.querySelector('input').checked=run;
@@ -648,7 +651,7 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
   if(oldMinute!==time){
    el('.ftime45').textContent=({dawn:'晨',day:'晝',dusk:'暮',night:'夜'})[V.phase]+' · '+time;oldMinute=time
   }
-  const status=path.length?(guide?.label||'前往目標')+' · '+path.length+' 步':(solo?'V49 · ':'')+S.meta.id+'　'+two(S.p.x)+', '+two(S.p.y);
+  const status=path.length?(guide?.label||'前往目標')+' · '+path.length+' 步':(solo?'V50 · ':'')+S.meta.id+'　'+two(S.p.x)+', '+two(S.p.y);
   if(el('.fcoord45').textContent!==status)el('.fcoord45').textContent=status
  }
  function draw(ms){
@@ -839,7 +842,7 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
  async function startField(id){
   setBusy(true,'展開旅人地圖…');
   try{
-   [index,frames]=await Promise.all([getIndex(),heroFrames(look,peer?undefined:frameForDir)]);
+   [index,frames]=await Promise.all([getIndex(),heroFrames(look,peer?undefined:frameForDir),look.studio||peer?loadAvatar():null]);
    if(ended)return;
    refreshFaces();
    const chosen=index.maps.some(m=>m.id===id)?id:'W01';

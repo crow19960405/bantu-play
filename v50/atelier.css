@@ -1,0 +1,93 @@
+/* The dressing room belongs to both the title sequence and the in-world journal. */
+#app:has(#atelier50), #app #stage:is([data-mode=name],[data-mode=hero]):has(#atelier50){
+ position:fixed!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
+ transform:none!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;aspect-ratio:auto!important;
+ background:linear-gradient(#0a3029bb,#10241fe3),url(../v45/art/cover.webp) center/cover!important;
+}
+#app #stage:has(#atelier50) :is(#view,.hud>:not(#panel),#log,#speeddock){display:none!important}
+#app #stage:has(#atelier50) #panel:has(>#atelier50){
+ position:fixed!important;inset:50% auto auto 50%!important;transform:translate(-50%,-50%)!important;
+ display:block!important;box-sizing:border-box!important;margin:0!important;padding:0!important;
+ width:min(95vw,1010px)!important;height:min(91dvh,670px)!important;max-width:none!important;max-height:none!important;
+ background:#f8f2df!important;border:1px solid #dfc286!important;border-radius:20px!important;
+ overflow:hidden!important;box-shadow:0 20px 70px #07191285,0 0 0 5px #c8bd8152!important;
+}
+#app #panel #atelier50{
+ --pine:#184a3d;--dark:#1a372c;--line:#cec3a4;--g:clamp(14px,2vw,30px);
+ display:grid;grid-template-columns:40% minmax(0,1fr);height:100%;width:100%;min-height:0;
+ background:radial-gradient(ellipse at 80% 8%,#fffcf4,#f5ecd6);pointer-events:auto;isolation:isolate;
+ font:500 16px/1.5 system-ui,'Microsoft JhengHei',sans-serif;color:var(--dark);text-align:left;text-shadow:none;letter-spacing:.02em;
+}
+#atelier50 *{box-sizing:border-box;min-width:0}
+#app #panel #atelier50 :is(button,select,input){
+ margin:0!important;font:inherit;letter-spacing:.02em;line-height:1.35;color:inherit;min-height:40px;height:auto;width:auto;max-width:none;
+ border:1px solid var(--line);border-radius:9px;padding:8px 12px;box-shadow:none;outline:none;
+ background:#fffdf4;text-shadow:none;cursor:pointer;transform:none;white-space:normal;touch-action:manipulation;
+}
+#app #panel #atelier50 button:is(:hover,:focus-visible),#app #panel #atelier50 :is(input,select):focus-visible{outline:2px solid #ba8d4b;outline-offset:1px}
+#app #panel #atelier50 button:is([aria-pressed=true],.a50-save){color:#fff8da;background:var(--pine);border-color:var(--pine)}
+#app #panel #atelier50 button[disabled]{opacity:.55;cursor:wait}
+#atelier50 .a50-scene{
+ position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;
+ background:linear-gradient(#0c2e29d6 0%,#21473645 21%,#fff5c333 60%,#152f1f0f 75%,#0b241dd9),url(../v45/art/battle.webp) center/cover;
+ color:#fff3ce;padding:var(--g) 14px 16px;
+}
+#atelier50 .a50-heading{padding:0 12px;text-shadow:0 2px 7px #30261d}
+#atelier50 .a50-heading span{font-size:13px;letter-spacing:.18em;color:#ffe5b0}
+#app #panel #atelier50 h2{font:700 clamp(25px,3.2vw,36px)/1.4 'Noto Serif TC','Songti TC',PMingLiU,serif;letter-spacing:.12em;margin:3px 0;color:#fff7db}
+#atelier50 .a50-land{display:grid;place-items:center;min-height:0;position:relative;overflow:hidden}
+#app #panel #atelier50 canvas{display:block!important;position:absolute;inset:0;width:100%!important;height:100%!important;background:none!important;object-fit:contain;object-position:center 75%;image-rendering:auto;filter:drop-shadow(1px 4px 3px #2c1d1533)}
+#app #panel #atelier50 .a50-zoom{position:absolute;right:3px;top:4px;font-size:14px;background:#183b32d9;color:#ffefca;min-height:34px;border-radius:30px}
+#atelier50 .a50-tools{display:grid;grid-template-columns:repeat(5,1fr);background:#fff8e8f0;padding:4px;border-radius:12px;color:var(--pine)}
+#app #panel #atelier50 .a50-tools button,#app #panel #atelier50 nav button{font-size:15px;font-weight:650;border:0;padding:8px 1px}
+#app #panel #atelier50 :is(.a50-tools,nav) button:not([aria-pressed=true]){background:none}
+#atelier50 .a50-state:not([hidden]){position:relative;z-index:1;border-radius:14px;padding:12px;background:#183b32e6;color:#fff5d7}
+#app #panel #atelier50 .a50-state button{color:#183b32}
+#atelier50 .a50-edit{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;min-height:0;padding:var(--g) var(--g) 14px;gap:14px}
+#atelier50 .a50-name,#atelier50 .a50-choice,#atelier50 .a50-swatches,#atelier50 .a50-height{display:grid;align-items:center;grid-template-columns:6.3em minmax(0,1fr);gap:8px;padding:7px 0}
+#atelier50 .a50-name{padding:0;font-weight:650}
+#app #panel #atelier50 :is(.a50-name input,select){width:100%;color:#244537;cursor:pointer;font-size:16px}
+#app #panel #atelier50 .a50-name input{cursor:text;user-select:text}
+#atelier50 nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;background:#e9e4ce;padding:4px;border-radius:12px}
+#atelier50 .a50-parts{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#bcb496 transparent;margin:0 -6px;padding:0 6px}
+#atelier50 .a50-parts>*+*{border-top:1px solid #ddd4b866}
+#atelier50 .a50-height{grid-template-columns:6.3em minmax(0,1fr) auto}
+#app #panel #atelier50 input[type=range]{width:100%;padding:0;accent-color:var(--pine);background:none;touch-action:pan-y}
+#atelier50 output{font-weight:650;font-variant-numeric:tabular-nums;color:var(--pine)}
+#atelier50 .a50-swatches>div{display:flex;flex-wrap:wrap;gap:3px}
+#atelier50 .a50-swatches small{display:block;font-size:.81em;color:#6c634d}
+#app #panel #atelier50 .a50-swatches button{display:grid;place-items:center;flex:none;min-height:39px;width:39px;height:39px;padding:3px;border-radius:50%;background:transparent;border:2px solid transparent}
+#app #panel #atelier50 .a50-swatches button[aria-pressed=true]{border-color:#164733}
+#atelier50 .a50-swatches i{display:block;width:100%;height:100%;border-radius:50%;background:var(--tint);box-shadow:inset 0 0 0 1px #54320f40,inset 0 3px 6px #ffe9bb35}
+#atelier50 footer{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:8px;padding:9px 0 0;border-top:1px solid var(--line)}
+#atelier50 .a50-note{grid-column:1/-1;font-size:14px;color:#72552d}
+#atelier50 .a50-note:empty{display:none}
+#app #panel #atelier50 .a50-save{font-weight:700;letter-spacing:.09em;min-height:45px}
+@media(max-width:735px) and (orientation:portrait){
+ #app #stage:has(#atelier50) #panel:has(>#atelier50){height:96dvh!important;border-radius:14px!important}
+ #app #panel #atelier50{--g:12px;grid-template-columns:1fr;grid-template-rows:min(38dvh,330px) minmax(0,1fr);font-size:15px}
+ #atelier50 .a50-scene{padding:4px 10px 8px;grid-template-rows:minmax(0,1fr) auto}
+ #atelier50 .a50-heading{position:absolute;top:10px;left:0;max-width:32%}
+ #atelier50 .a50-heading span{display:none}
+ #app #panel #atelier50 h2{font-size:18px;letter-spacing:0}
+ #atelier50 .a50-tools{padding:2px}
+ #atelier50 .a50-edit{gap:7px;padding:10px 12px}
+ #atelier50 :is(.a50-name,.a50-choice,.a50-swatches,.a50-height){grid-template-columns:4.6em minmax(0,1fr)}
+ #atelier50 .a50-height{grid-template-columns:4.6em minmax(0,1fr) auto}
+ #app #panel #atelier50 footer button{padding:6px 7px}
+ #atelier50 footer{gap:5px;padding-top:6px}
+ #app #panel #atelier50 nav button,#app #panel #atelier50 .a50-tools button{min-height:36px;padding:4px 1px}
+}
+@media(max-height:565px) and (orientation:landscape){
+ #app #panel #atelier50{--g:9px;grid-template-columns:36% 64%;font-size:14px}
+ #app #stage:has(#atelier50) #panel:has(>#atelier50){height:97dvh!important;width:97vw!important}
+ #atelier50 .a50-scene{grid-template-rows:minmax(0,1fr) auto;padding:5px}
+ #atelier50 .a50-heading{position:absolute;top:5px;left:0}
+ #atelier50 .a50-heading span{display:none}
+ #app #panel #atelier50 h2{font-size:17px}
+ #atelier50 .a50-edit, #atelier50 footer{gap:4px;padding:6px 9px}
+ #app #panel #atelier50 :is(button,select,input){min-height:33px;padding:4px 6px;font-size:14px}
+ #app #panel #atelier50 :is(.a50-tools,nav) button{padding:2px 0;font-size:13px}
+ #app #panel #atelier50 .a50-save{min-height:36px}
+ #atelier50 .a50-note{font-size:12px}
+}
