@@ -7,6 +7,20 @@
     <title>《伴途》旅人試玩 · V45</title>
     <link rel="icon" href="./favicon.svg" />
     <style>@font-face{font-family:Cubic11;src:url(./fonts/Cubic_11.ttf)format("truetype");font-weight:400 800;font-display:swap}</style>
+    <!-- Pin patched modules for returning players without clearing origin storage. -->
+    <script type="importmap">
+      {
+        "imports": {
+          "./v44/battle.mjs": "./v44/battle.mjs?v=45",
+          "./v44/core.mjs": "./v44/core.mjs?v=45",
+          "./v44/world.mjs": "./v44/world.mjs?v=45",
+          "./world-studio/creature-motion.mjs": "./world-studio/creature-motion.mjs?v=45",
+          "./v45/field.mjs": "./v45/field.mjs?v=84e8120",
+          "./v45/terrain.mjs": "./v45/terrain.mjs?v=84e8120",
+          "./v45/residents.mjs": "./v45/residents.mjs?v=84e8120"
+        }
+      }
+    </script>
     <script type="module" crossorigin src="./assets/entry-v45.mjs"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-59RKJl5y.css">
   <link rel="stylesheet" href="./v44/core.css">
@@ -14,7 +28,7 @@
     <link rel="stylesheet" href="./v44/npc.css">
     <link rel="stylesheet" href="./v44/battle.css">
   <link rel="stylesheet" href="./v45/creatures.css">
-    <link rel="stylesheet" href="./v45/residents.css">
+    <link rel="stylesheet" href="./v45/residents.css?v=84e8120">
     <link rel="stylesheet" href="./v45/field.css">
     <link rel="stylesheet" href="./v45/screens.css">
     <link rel="preload" as="image" href="./v45/art/cover.webp">
