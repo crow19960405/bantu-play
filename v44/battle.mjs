@@ -249,7 +249,7 @@ function displayActor(c,a,side,t,l,engine,now,actionT){
    const phase=hit?t.hitFlash.t:moving&&mode==='run'?actionT*1.9%1:(now/3200+side*.27)%1;
    const scale=size/(flight?301:333);
    c.scale(scale,scale);c.translate(-256,-363);c.scale(512/l.w,448/l.h);
-   if(active&&lib.motion.specialActor(art))lib.motion.renderCombat(c,art,actionT,{skill:fx.name44===art.p.skill.name||fx.kind==='buff'});
+   if(active&&!hit)lib.motion.renderCombat(c,art,actionT,{skill:fx.name44===art.p.skill.name||fx.kind==='buff'});
    else lib.motion.render(c,{...art,act:mode},phase,{transparent:true,fx:false})
  }else engine.fallback(c,a.spec,a.imageUrl,0,-size*.44,size,!side,undefined,alpha);
  c.restore();

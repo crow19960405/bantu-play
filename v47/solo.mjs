@@ -1,0 +1,86 @@
+// Bind current field maps to story events. Story positions remain in story
+// coordinates. Only the separate per-slot travel checkpoint uses editor tiles.
+const regions={W01:'bay-town',W33:'field-route',W34:'cave-ore',W09:'coast-route',W10:'coral-town',W08:'lantern-town',W03:'lantern-road',W07:'temple-town',W16:'forest-path',W14:'high-pass',W32:'capital',W23:'salt-isle',W11:'sea-lane',W28:'under-shelf'};
+export function mapFor(region){return Object.keys(regions).find(k=>regions[k]===region)||'W01'}
+export function singlePlay({game,app,canvas,ready,location,remember,rejoin,exit,story,signal}){
+ const stage=game.ui.stage;
+ const dialog=document.createElement('dialog');
+ dialog.className='travel46 story47';dialog.setAttribute('aria-label','單人旅程');app.append(dialog);
+ let scene=null,epoch=0;
+ const close=()=>{epoch++;if(dialog.open)dialog.close();app.focus({preventScroll:true})};
+ const add=(tag,text)=>{
+  const item=document.createElement(tag);item.textContent=text;dialog.append(item);return item
+ };
+ const button=(name,handler)=>{
+  const b=add('button',name);b.type='button';b.onclick=handler;return b
+ };
+ function present(title){
+  dialog.replaceChildren();
+  add('small','伴途 · 單人遊玩  V47');add('h2',title);
+  if(!dialog.open)dialog.showModal()
+ }
+ function intro(){
+  const lines=game.db.meta.intro;
+  let i=0;
+  const page=()=>{
+   present('初抵晨露鎮');
+   add('p',lines[i]);
+   const next=button(i+1<lines.length?'繼續':'開始探索',()=>{
+    if(++i<lines.length)return page();
+    close()
+   });
+   next.className='primary45';next.focus();
+   button('略過導覽',close)
+  };
+  if(lines?.length)page()
+ }
+ function launch(fn){
+  if(game.overlay47||!ready())return;
+  close();
+  app.hidden=true;app.style.display='none';stage.inert=false;
+  game.clearAllMovementInput();game.exploring45=false;game.lastTs=0;
+  const restore=()=>{
+   if(!game.overlay47)return;
+   game.overlay47=null;stage.inert=true;game.exploring45=true;
+   game.clearAllMovementInput();app.hidden=false;app.style.display='';
+   rejoin();app.focus({preventScroll:true})
+  };
+  game.overlay47={canvas,resume:restore,checkpoint:remember,end:()=>{restore();exit()}};
+  try{fn();game.draw()}catch(e){restore();console.error(e);present('暫時無法開啟');button('回到地圖',close)}
+ }
+ async function localEvents(){
+  const place=location(),key=regions[place]||({I02:'bay-town',I03:'bay-town',I04:'bay-town'})[place];
+  scene=key?await story(key):null;
+  return scene
+ }
+ function open(){
+  if(!ready())return;
+  const serial=++epoch;
+  present('旅人手帖');
+  const grid=add('div','');grid.className='items47';
+  for(const [key,label] of [['party','隊伍'],['bag','背包'],['dex','圖鑑'],['quests','委託'],['phone','手機'],['guide-replay','新手教學'],['hero','外觀'],['menu','更多功能']]){
+    grid.append(button(label,()=>launch(()=>game.onAct(key))))
+  }
+  const list=add('div','');
+  button('回到地圖',close).className='primary45';
+  localEvents().then(area=>{
+   if(!area||serial!==epoch||!dialog.open)return;
+   if(area.npcs.length||area.encounters.length)list.append(add('p','當地人物與遭遇'));
+   for(const person of area.npcs)list.append(button(person.name,()=>launch(()=>game.talk(person))));
+   const candidates=area.encounters.flatMap(x=>x.table||[]).filter(x=>game.db.speciesById.get(x.speciesId)?.implemented);
+   if(candidates.length)list.append(button('尋找野生萌伴',()=>{
+    let roll=Math.random()*candidates.reduce((s,x)=>s+x.weight,0);
+    const m=candidates.find(x=>(roll-=x.weight)<0)||candidates[0];
+    launch(()=>game.startWild(m.speciesId,Math.floor(m.min+Math.random()*(m.max-m.min+1))))
+   }))
+  }).catch(()=>{if(serial===epoch)list.textContent='此處的事件暫時無法讀取。'})
+ }
+ async function service(id){
+  const place=location();
+  const people=(await localEvents())?.npcs||[];
+  if(signal.aborted||place!==location())return;
+  const person=people.find(p=>p.id===id);
+  if(person)launch(()=>game.talk(person));else open()
+ }
+ return {intro,open,service,dialog}
+}

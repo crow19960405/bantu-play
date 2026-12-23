@@ -6433,13 +6433,7 @@ function hl(e, t = !1) {
     } ];
 }
 
-var gl = `好了，大家的體力都回來了，異常狀態也清除了。路上小心，累了再來找我。`, _l = {
-    "bay-town": `./assets/scenes/map_chenlu_town.webp`,
-    "field-route": `./assets/scenes/map_tiangeng_route.webp`,
-    "cave-ore": `./assets/scenes/map_cave_ore.webp`
-}, vl = {
-    "cave-ore": `./assets/scenes/map_cave_ore_front.webp`
-}, yl = {
+var gl = `好了，大家的體力都回來了，異常狀態也清除了。路上小心，累了再來找我。`, _l = {}, vl = {}, yl = {
     lake: `./assets/scenes/battle_bg_lake.webp`,
     valley: `./v45/art/battle.webp`,
     cave: `./v45/art/cave-battle.webp`,
@@ -12916,8 +12910,7 @@ var C1 = class {
                 return;
             }
             let e = this.pendingScene;
-            e && (this.worldWanted = !0, this.sceneTask = this.enter(e.map, e.x, e.y).then(e => (e && this.mode !== `networld` && (this.mode = this.save?.pendingOverflow ? this.mode : `world`, 
-            this.save?.pendingOverflow ? this.openCourier() : this.render()), e)));
+            e && (this.worldWanted = !0, this.sceneTask = this.enter(e.map, e.x, e.y).then(e => (e && this.mode !== `networld` && this.startSolo47(this.freshPending47===true), e)));
         }), this.mode = `title`, this.render(), document.fonts?.load(`700 24px Cubic11`);
         let t = e => {
             let n = this.lastTs ? e - this.lastTs : 1e3 / 60;
@@ -12927,6 +12920,17 @@ var C1 = class {
     }
     tick(e) {
         if(this.exploring45)return;
+        if(this.soloAfterDelivery47&&!this.save?.pendingOverflow&&this.mode==='world'&&!this.lines.length){
+            this.soloAfterDelivery47=false;this.startSolo47(false);return;
+        }
+        if(this.overlay47){
+            if(this.mode==='title'){this.overlay47.end();return}
+            if(this.mode==='world'&&!this.battle&&!this.lines.length&&!this.busy&&!this.guideOffer&&
+              !this.challengeAsk&&!this.mineAsk&&!this.catchResult&&!this.skillAsk&&!this.mateAsk&&
+              !this.scoutRows&&!this.settleCard&&!this.evoUrl&&!this.rideMotion&&!this.skillMotion&&!this.defeatShow){
+                this.overlay47.resume();return;
+            }
+        }
         if (this.syncBattleCanvas(), this.paused) this.draw(); else {
             if (this.frame++, this.timeMs += e, this.save && this.mode !== `online-plan` && this.mode !== `title` && this.mode !== `single` && this.mode !== `name` && this.mode !== `quiz` && this.mode !== `pick` && this.mode !== `opening` && (this.save.playMs = (this.save.playMs ?? 0) + e),
             this.pollPads(), this.pumpClips(), this.fx = yg(this.fx, e / 1e3), this.stepWalk(e), 
@@ -12970,6 +12974,10 @@ var C1 = class {
         if (this.paintHeroPreview(), this.paintItemGain(), this.syncBattleCanvas(), this.ctx.imageSmoothingEnabled = this.quality !== `標準`, 
         this.loadGate !== `off` && !this.region || (this.mode === `world` || this.mode === `networld`) && !this.sceneReady && !this.region) {
             this.ctx.fillStyle = `#f3e2c0`, this.ctx.fillRect(0, 0, this.ui.canvas.width, this.ui.canvas.height);
+            return;
+        }
+        if(this.overlay47&&!['battle','switch','online','networld'].includes(this.mode)){
+            this.ctx.drawImage(this.overlay47.canvas,0,0,this.ui.canvas.width,this.ui.canvas.height);
             return;
         }
         let e = this.db.stats[0]?.name ?? ``;
@@ -13261,8 +13269,8 @@ var C1 = class {
             let e = this.mode === `opening` ? `<button data-act="skip-open">跳過</button>` : ``;
             return (this.evoUrl ? `<img class="summaryart" ${C45.attr(this.evoUrl)} alt="">` : ``) + `<button data-act="next">繼續</button>` + e;
         }
-        if (this.mode === `title`) return `<div class="brand45"><i aria-hidden="true">伴</i><h1>伴途</h1><b>B A N T U <span class="mark46">V46</span></b><small>與萌伴踏上旅程，發現每一片未知的土地。</small></div><button class="primary" data-act="single">單人遊玩</button><button data-act="field-v45">世界探索</button><button data-act="online-plan">連線遊玩</button>`;
-        if (this.mode === `single`) return [ '<div class="solo46"><small>伴途　·　V46</small><h2>單人遊玩</h2><p>'+(this.save?'繼續原有的旅程，或帶著隊伍踏進新地圖。':'從故事開始，或先和墨金總裁一起探索新地圖。')+'</p></div>', this.save ? `<button class="primary" data-act="continue">繼續</button><button data-act="v44-current">下載存檔</button>` : ``, !this.newAsk?'<button data-act="solo46">'+(this.save?'帶隊探索世界':'與墨金總裁同行')+'</button>':'', this.newAsk ? `<div class="card"><p>開始新旅程會覆蓋目前進度。確定要覆蓋嗎？</p></div><button class="primary" data-act="new-ok">確定覆蓋</button><button data-act="new-no">取消</button>` : `<button class="primary" data-act="new">新的旅程</button>`, `<button data-act="title">返回</button>` ].join(``);
+        if (this.mode === `title`) return `<div class="brand45"><i aria-hidden="true">伴</i><h1>伴途</h1><b>B A N T U <span class="mark46">V47</span></b><small>與萌伴踏上旅程，發現每一片未知的土地。</small></div><button class="primary" data-act="single">單人遊玩</button><button data-act="field-v45">世界探索</button><button data-act="online-plan">連線遊玩</button>`;
+        if (this.mode === `single`) return [ '<div class="solo46"><small>伴途　·　V47</small><h2>單人遊玩</h2><p>'+(this.save?'繼續旅程會帶著原隊伍進入 V47 地圖。':'從故事開始，或先和墨金總裁一起探索新地圖。')+'</p></div>', this.save ? `<button class="primary" data-act="continue">繼續</button><button data-act="v44-current">下載存檔</button>` : ``, !this.newAsk&&!this.save?'<button data-act="solo46">與墨金總裁同行</button>':'', this.newAsk ? `<div class="card"><p>開始新旅程會覆蓋目前進度。確定要覆蓋嗎？</p></div><button class="primary" data-act="new-ok">確定覆蓋</button><button data-act="new-no">取消</button>` : `<button class="primary" data-act="new">新的旅程</button>`, `<button data-act="title">返回</button>` ].join(``);
         if (this.mode === `online-plan`) return this.onlinePlanPanel();
         if (this.mode === `settings`) return this.settingsPanel();
         if (this.mode === `save`) return this.savePanel();
@@ -13839,6 +13847,7 @@ var C1 = class {
             if (!this.exploring45) this.render();
             return false;
         };
+        if(this.overlay47&&!this.overlay47.checkpoint())return fail('探索位置未能寫入，旅程仍保留在此頁。');
         if (!this.canSaveToTitle46() || String(this.save.slot) !== String(this.slot)) {
             return fail('此處沒有可安全寫入的單人旅程。請回到原畫面確認存檔欄位。');
         }
@@ -13936,8 +13945,18 @@ var C1 = class {
     runAct(e, t = ``) {
         this.onAct(e, t);
     }
-    async openWorld45(initialMap,peer=null,solo=false){
-        if(this.exploring45||this.battle||this.mode==='networld')return;
+    startSolo47(fresh=false){
+        if(!this.save||this.exploring45||this.battle||this.mode==='networld')return;
+        this.freshPending47=false;
+        this.v44Browsing=false;
+        if(this.save.pendingOverflow){this.soloAfterDelivery47=true;this.openCourier();return}
+        this.mode='world';
+        this.lines=[];this.after=null;this.talkNpc='';
+        this.render();
+        return this.openWorld45(fresh?'W01':undefined,null,true,fresh);
+    }
+    async openWorld45(initialMap,peer=null,solo=false,welcome47=false){
+        if(this.exploring45||this.overlay47||this.battle||this.mode==='networld')return;
         const game=this,stage=game.ui.stage,previous=stage.inert;
         game.clearAllMovementInput();
         game.exploring45=true;
@@ -13963,17 +13982,18 @@ var C1 = class {
           const mins=new URLSearchParams(location.search).get('time');
           const previewMinute=/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(mins||'')?Number(mins.slice(0,2))*60+Number(mins.slice(3)):null;
           const guest=solo&&!game.save?{save:{party:[{speciesId:'003'}],playerAppearance:{gender:'girl',outfit:'traveler'}}}:game;
-          await openField({game:guest,slot:game.slot,solo,peer,beforeTitle:story?()=>game.saveToTitle46():undefined,previewMinute,close,initialMap,onTownNpc,frameForDir:guest!==game?undefined:dir=>Wl(Lc(game.save?.playerAppearance),jl[dir]??0,0)});
+          await openField({game:guest,slot:game.slot,solo,peer,welcome47,story47:id=>be(id),beforeTitle:story?()=>game.saveToTitle46():undefined,previewMinute,close,initialMap,onTownNpc,frameForDir:guest!==game?undefined:dir=>Wl(Lc(game.save?.playerAppearance),jl[dir]??0,0)});
         }catch(error){
-          peer?.close();document.getElementById('bt-field45')?.remove();close();
+          peer?.close();document.getElementById('bt-field45')?.remove();close(!!solo);
           console.error(error);alert('暫時無法開啟世界地圖，請稍後再試。');
         }
     }
     onAct(e, t) {
         if(this.exploring45)return;
         if(e==='save-title-46'&&this.mode==='settings')return this.saveToTitle46();
+        if(this.overlay47&&(e==='map'||e==='field-v45')){this.mode='world';this.render();return}
         if(e==='field-v45')return this.openWorld45();
-        if(e==='solo46')return this.openWorld45(undefined,null,true);
+        if(e==='solo46')return this.save?this.onAct('continue'):this.openWorld45(undefined,null,true);
         if(e==='duo46')return import('../v46/link.mjs').then(({lobby})=>lobby(peer=>this.openWorld45('W01',peer))).catch(()=>alert('無法讀取同行功能，請重新整理。'));
         if (e === "art45-tab") return C45.changeTab(this,t);
         if(e==="phone"||e==="v44-address")pn("open"); if(handleV44(this,e,t))return;
@@ -14026,7 +14046,7 @@ var C1 = class {
             } else if (e === `track-skip` && this.save) this.save.tutorialSkip = !0, this.persist(), 
             this.render(); else if (e === `continue` && this.save) this.v44Browsing = false, this.save.riding = !1, 
             this.worldWanted = !0, this.revealWhenReady(() => {
-                this.save?.pendingOverflow ? this.openCourier() : (this.mode = `world`, this.render());
+                this.startSolo47(false);
             }); else if (e === `name-ok`) {
                 let e = this.ui.panel.querySelector(`#name`);
                 this.confirmName(e instanceof HTMLInputElement ? e.value : this.heroNick);
@@ -14393,7 +14413,7 @@ var C1 = class {
         t && (this.after = t), this.render();
     }
     beginNewJourney() {
-        this.v44Browsing=false;
+        this.soloAfterDelivery47=false;this.freshPending47=false;this.v44Browsing=false;
         this.save = null, this.heroLook = Rc(kc), this.heroNick = b1, this.heroDir = `down`, 
         this.heroWalk = !1, this.mode = `name`, this.render();
     }
@@ -14544,10 +14564,12 @@ var C1 = class {
             kind: `flag`,
             id: `partner_ready`
         }, this.db), this.persist(), this.worldWanted = !0, this.paintLoadGate(0, 1, `正在更新遊戲資源…`), 
-        await this.enter(t.map, t.x, t.y) && (this.mode = `world`, this.say(this.db.meta.intro, () => {
-            this.save && !this.save.flags.includes(`guide_intro_seen`) && !this.save.tutorialSkip && (this.save.flags.push(`guide_intro_seen`), 
-            this.guidePage = ``, this.mode = `guide`, this.persist(), this.render());
-        }), this.persist());
+        this.freshPending47=true;
+        if(await this.enter(t.map,t.x,t.y)){
+            this.freshPending47=false;
+            this.persist();
+            await this.startSolo47(true);
+        }
     }
     paintLoadGate(e, t, n, r = !1) {
         let i = this.ui.stage.querySelector(`#loadgate`);

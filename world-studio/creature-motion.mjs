@@ -1,3 +1,4 @@
+import {anatomy} from './creature-anatomy.mjs';
 import {drawStage,specialActor} from './creature-stage.mjs';
 import {flightPose} from './creature-flight.mjs';
 import {loadImage} from '../v45/creatures.mjs';
@@ -90,85 +91,19 @@ function renderRider(c,a,pose,offset,pin,front){
   if(front&&pin){c.restore();c.save();c.translate(x,y);c.strokeStyle='#ffe493';c.lineWidth=3;c.beginPath();c.arc(0,0,9,0,TAU);c.stroke();c.beginPath();c.moveTo(-15,0);c.lineTo(15,0);c.moveTo(0,-15);c.lineTo(0,15);c.stroke()}
   c.restore()
 }
-function eyelids(c,R,blink,happy){
-  if(blink<.1)return;
-  if(!R.eyes){const source=R.original.getContext('2d');R.eyes=(R.v.eyes||[]).map(([u,v])=>{
-    let x=u*R.W,y=v*R.H,r=R.W*.014,rgba=source.getImageData(Math.round(x),Math.round(y-r*2.3),1,1).data;
-    return {x,y,r,color:'rgb('+[...rgba].slice(0,3).join(',')+')',visible:rgba[3]>160}
-  })}
-  for(let {x,y,r,color,visible} of R.eyes){if(!visible)continue;c.save();c.globalAlpha*=blink;oval(c,x,y,r*1.32,r,color,1);c.strokeStyle='#473931';c.lineWidth=R.W*.0037;c.beginPath();c.moveTo(x-r,y);c.quadraticCurveTo(x,y+(happy?-.82:.63)*r,x+r,y);c.stroke();c.restore()}
-}
 function body(c,a,mode,u,x,y,scale,opts={}){
   if(specialActor(a)&&drawStage(c,a,mode,u,x,y,scale,opts))return;
-  const {p,d,v,rig:R,frames}=a,[dx,dy]=vectors[d],fast=mode==='run',move=['walk','run','follow','mount','fly','swim'].includes(mode);
-  const flight=mode==='fly'||p.gait==='飛行'&&mode!=='sleep',water=mode==='swim'||p.gait==='洄游',float=p.gait==='浮游';
-  const jumping=p.gait==='跳躍'&&move, heavy=p.gait==='重踏', stride=mode==='follow'?2:1,theta=u*TAU*stride;
-  const start=mode==='skill'?p.skill.release:.29,thrust=['attack','skill'].includes(mode)?progress(u,.14,start,start+.09,.8):0;
-  const wind=mode==='hurt'?progress(u,0,.13,.18,.76):0,hover=flight||float||water;
-  // A quick downstroke lifts the torso just after the wings reverse.
-  const soaring=mode==='fly',beat=theta+.32*sin(theta+.3),bank=soaring?sin(beat-.58):0;
-  const coiling=['attack','skill'].includes(mode)?progress(u,0,start*.69,start*.83,start+.01):0;
-  const release=mode==='skill'?progress(u,start-.024,start+.035,start+.054,start+.17):0;
-  // Smooth support and recovery phases. The body peaks after foot contact,
-  // while ears and tail follow a little later, especially for heavier builds.
-  const foot=sin(theta-.23),rise=foot*foot;
-  const lift=soaring?.101+.044*bank:flight?.054+.017*sin(beat-.35):float?.052+.022*sin(theta):water?.012+.012*sin(theta):jumping?.11*(1-cos(theta))*.5:mode==='happy'?.055*rise:move?(fast?.034:heavy?.008:.014)*rise:0;
-  const lean=(move?(water?.044:fast?.025:.011)*sin(theta):0)+dx*(thrust*.073-wind*.12-coiling*.065+bank*.059)+soaring*.015*cos(beat)+(mode==='happy'?.033*sin(theta*2):0);
-  // Weight transfer continues through recovery, quiet holds and sleep.
-  // The ribs expand as the shoulders settle slightly toward the resting foot.
-  const rest=mode==='sleep',calm=rest||mode==='idle';
-  const breathe=sin(theta-.3), settle=cos(theta-.25)+.24*sin(theta*2);
-  const sway=(calm?rest?.005:.009:move?.0027:.006)*settle;
-  const px=x+sway*scale+(water||float?cos(theta)*scale*.018:move&&!flight?sin(theta-.35)*scale*(d%2?.003:.011):0)+dx*(.026*bank-wind*.08)*scale,py=y-(lift+.035*thrust+.03*wind)*scale-dy*wind*scale*.05;
-  if(soaring&&opts.fx!==false){
-    for(let i=0;i<6;i++){
-      const side=i%2?1:-1,t=(u+i*.173)%1,lateral=side*(.19+.028*i),trail=(t-.46)*scale;
-      const wx=px+dy*lateral*scale-dx*trail,wy=py-.37*scale+dx*lateral*scale*.75-dy*trail*.51;
-      c.save();c.globalAlpha*=sin(PI*t)**2*.57;c.strokeStyle='#edfffa';c.lineWidth=1.3+i*.19;c.lineCap='round';
-      c.beginPath();c.moveTo(wx,wy);c.quadraticCurveTo(wx-dx*18+dy*side*4,wy-dy*14+dx*side*4,wx-dx*36,wy-dy*28);c.stroke();c.restore()
-    }
+  const theta=u*TAU,lean=.014*sin(theta-.2);
+  const rider=a.rider?(front,dx,dy)=>{
+    c.save();c.translate(dx,dy);renderRider(c,a,{theta,lean},opts.offset||[0,0],front&&opts.pin,front);c.restore()
+  }:null;
+  anatomy(c,a,mode,u,x,y,scale,{...opts,rider});
+  if(opts.fx===false)return;
+  if(mode==='hurt')glow(c,x,y-.34*scale,scale*.27,'#ff916d',progress(u,0,.13,.18,.76)*.57);
+  if(mode==='swim')for(let i=0;i<5;i++){
+    let q=(u+i/5)%1,ox=x+cos(i*3)*scale*.26-vectors[a.d][0]*q*scale*.22;
+    oval(c,ox,y-scale*(.06+q*.26),2+q*2,2+q*2,'#d4f7fc',sin(PI*q)*.85)
   }
-  if(!opts.transparent)oval(c,x,y,scale*(.20-lift*.28),scale*.037,'#283722',.28-lift*.8);
-  c.save();c.translate(px,py);c.rotate(lean+sway*.75);
-  c.scale(1+.036*coiling-.016*release-(rest?.011:.004)*breathe,1-.075*coiling+.029*release+.004*breathe);
-  if(frames){
-    const step=(u*stride+.125)%1*4,index=[0,1,2,1][Math.floor(step)];
-    const ankle=sin(theta*2-.33),roll=cos(theta-.3);
-    c.translate(scale*(d%2?.005:.011)*roll,scale*.009*ankle);
-    c.rotate(.015*sin(theta-.62));c.scale(1-.008*ankle,1+.014*ankle);
-    c.drawImage(frames[index],-scale/2,-scale*.891,scale,scale);c.restore();return
-  }
-  const breath=1+(mode==='sleep'?.024:move?.004:.01)*sin(theta);
-  c.scale(scale/R.W*(v.flip?-1:1),scale/R.H*breath);c.translate(-R.W/2,-R.H*v.bounds[3]);
-  const limb=(part,index)=>{
-    let {kind,px,py,l,t,img,phase}=part,side=px<R.W*.5?-1:1,angle=0,translate=0;
-    const a=theta+phase+(p.anatomy.arthropod?index*.37:0);
-    if(kind==='leg'&&move&&!hover){
-      const bend=max(0,cos(a)),swing=bend*bend*(3-2*bend);
-      const reach=fast?.34:heavy?.16:.21,off=jumping?.45*sin(theta):sin(a+.11*sin(a*2));
-      angle=off*reach*(d%2?1:.43)*(v.flip?-1:1);
-      translate=-swing*(fast?.043:.028)*R.H;
-      // Keep a load-bearing foot close to the floor instead of lifting both.
-      if(!jumping)translate+=(1-swing)*lift*R.H*.58;
-    }else if(kind==='leg'&&soaring){
-      angle=(d%2?.27:side*.14)+.07*bank;translate=-R.H*(.031+.013*bank)
-    }else if(kind==='wing'){
-      angle=side*(soaring?.31*sin(beat-.15)+.049*sin(beat*2):flight?.078*sin(beat-.13):(.043+.04*thrust)*sin(theta));
-      angle+=side*(release*.13-coiling*.06);
-    }else if(kind==='fin')angle=side*sin(theta-.54)*(water?.24:.1);
-    else if(kind==='ear')angle=(mode==='sleep'?.11:.037*sin(theta*2+side*.24-.55)+.026*sin(theta-.4)+.08*thrust)*side;
-    else if(kind==='tail')angle=sin(theta-.78)*(mode==='happy'?.31:water?.24:fast?.19:.13);
-    c.save();c.translate(px,py+translate*(part.lift??1));c.rotate(angle*(part.gain??1));c.drawImage(img,l-px,t-py);c.restore()
-  };
-  if(a.rider)renderRider(c,a,{theta,lean},opts.offset||[0,0],false,false);
-  R.parts.forEach((part,i)=>{if(['tail','wing','fin'].includes(part.kind))limb(part,i)});
-  c.drawImage(R.body,0,0);
-  R.parts.forEach((part,i)=>{if(['leg','ear'].includes(part.kind))limb(part,i)});
-  eyelids(c,R,mode==='sleep'?1:mode==='happy'?.84:mode==='idle'?progress(u,.68,.699,.71,.75):0,mode==='happy');
-  if(a.rider)renderRider(c,a,{theta,lean},opts.offset||[0,0],opts.pin,true);
-  c.restore();
-  if(mode==='hurt')glow(c,px,py-.34*scale,scale*.27,'#ff916d',wind*.59);
-  if(water&&move)for(let i=0;i<5;i++){let q=(u+i/5)%1;let ox=px+cos(i*3)*scale*.26-dx*q*scale*.22;oval(c,ox,py-scale*(.06+q*.26),2+q*2,2+q*2,'#d4f7fc',sin(PI*q)*.85)}
 }
 function fight(c,a,rival,u,opts){
   const {p,d,act}=a,[dx,dy]=vectors[d],pair=act==='duel',normal=act==='attack';
@@ -200,7 +135,7 @@ function fight(c,a,rival,u,opts){
   const ax=sx+ux*surge,ay=sy+uy*surge*.704-lift;
   const size=pair?clamp(143*Math.pow(att.size.height/def.size.height,.11),93,155):160,defSize=pair?clamp(143*Math.pow(def.size.height/att.size.height,.11),93,155):0;
   const drawAtt=()=>body(c,att,normal?'attack':'skill',t,ax,ay,size,opts);
-  const drawDef=()=>{if(pair)body(c,def,impact>0?'hurt':'idle',clamp((t-hit)/(.98-hit)),tx+ux*impact*12,ty+uy*impact*10,defSize,opts)};
+  const drawDef=()=>{if(pair)body(c,def,impact>0?'hurt':'idle',impact>0?clamp((t-hit)/(.98-hit)):t,tx+ux*impact*12,ty+uy*impact*10,defSize,opts)};
   if(uy>0){drawAtt();drawDef()}else{drawDef();drawAtt()}
   if(opts.fx!==false)cast(c,att.p,t,[ax,ay-size*.40],[tx,ty-(pair?defSize*.39:58)],normal)
 }

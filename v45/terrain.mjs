@@ -1,3 +1,4 @@
+import {casts} from '../v47/ink.mjs';
 // The released workshop maps use the same artwork, height and fence rules as the editor.
 import {media} from './data.mjs';
 import {cleanSprite} from './edge.mjs';
@@ -427,6 +428,7 @@ canvas.roofs=[];
 // Moving plants are kept in row order, with roots in map coordinates. They
 // are not painted into the base a second time. Plants underneath roofs or
 // tree canopies stay in the original layer so the canopy always wins.
+canvas.paintedProps=[];
 canvas.growth=Array.from({length:m.h},()=>[]);
 canvas.lavaFlow=lavaLayout;
 const behind=new Uint8Array(m.w*m.h);
@@ -463,7 +465,7 @@ const stem=plant(o.id)||groundDetail(o.id)&&![142,143,144,145].includes(o.id)||[
 const push=player&&stem?displacement(o):0
 if(windPlant(o.id)&&o.fx!==false&&!behind[idx(o.x,o.y)]&&!has(o.x,o.y)){
  const seed=variation(o);
- canvas.growth[o.y].push({x:x+w*.5,y:y+h,w,h,img:stemArt(im),seed,
+ canvas.growth[o.y].push({kind:o.id,x:x+w*.5,y:y+h,w,h,img:stemArt(im),seed,
   flip:plant(o.id)&&(o.x*3+o.y*7+o.d)%2?-1:1,
   sway:o.id===57||o.id===89?.18:o.id===36||groundDetail(o.id)?.065:.119});
  return
@@ -479,6 +481,7 @@ if([25,27,28].includes(o.id)){
  f.addColorStop(0,o.id===25?'#ffc56195':o.id===27?'#b398ff61':'#55f0d46b')
  f.addColorStop(1,'rgba(100,76,60,0)');box(X-radius,Y-h*.4-radius,radius*2,radius*2,f)
 }
+if(o.fx!==false&&casts.has(o.id))canvas.paintedProps.push({id:o.id,x,y,w,h,seed:variation(o)});
 if(hasBuildingDepth(o.id))im=buildingLight(im).lit;
 
 if(o.id===81){wheels.push({x:x+w/2,y:y+h/2,w,img:im});return}

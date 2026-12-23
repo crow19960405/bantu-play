@@ -38,3 +38,7 @@ dialog.peer46{border:1px solid #ba995f;color:#294339;width:min(94vw,472px);max-h
 #bt-field45 .travel46 button{display:flex;width:100%;margin-top:9px;min-height:44px}
 #bt-field45 .travel46 [role=alert]{color:#952d20;font-weight:650}
 @media(max-width:620px){#bt-field45 .fh45>nav button.setting46{position:absolute;top:48px;right:0;min-width:60px}#bt-field45 .link46{top:calc(var(--y) + 104px)}}
+#bt-field45 .story47 {width:min(92vw,430px);max-height:82dvh;overflow:auto;overscroll-behavior:contain}
+#bt-field45 .story47 .items47 {display:grid;grid-template-columns:1fr 1fr;column-gap:9px;margin:0 0 16px}
+#bt-field45 .story47 button {justify-content:center}
+#bt-field45 .story47 p {margin:12px 0;line-height:1.85}

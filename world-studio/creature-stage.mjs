@@ -1,3 +1,4 @@
+import {anatomy} from './creature-anatomy.mjs';
 // Field, studio, atlas and combat share the same four registered performances.
 // Anchors are authored in the local plate, not estimated from the outline.
 import {paintFlight,tidyCut} from './creature-flight.mjs';
@@ -230,17 +231,22 @@ function drawStage(c,a,mode,u,x,y,scale,opts={}){
 }
 export {drawStage};
 export function drawField(c,r,x,y,side,clock,amp,phase,run,up,flip,fade,cheer){
-  if(!specialActor(r)||!r.R?.original)return null;
+  if(!r.R?.original)return null;
   const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const moving=amp>.012,d=r.v.key==='W'?flip?3:1:r.v.key==='N'?2:0;
   const act=moving?(run?'run':'walk'):cheer>.01?'happy':'idle';
   const cycle=moving?phase:clock/(cheer>.01?1.7:3.5);
   c.save();c.globalAlpha*=fade;
+  if(!specialActor(r)){
+    const seat=anatomy(c,{p:r.p,rig:r.R,v:r.v,d},act,(reduced?.075:cycle)%1,x,y-side*cheer,side,{flip,reduced,transparent:true,gain:amp,time:reduced?.075:clock/3.5,anchor:r.anchor});
+    c.restore();return seat;
+  }
   drawStage(c,{p:r.p,rig:r.R,v:r.v,d},act,reduced?.075:cycle%1,x,y-side*cheer,side,{transparent:true,gain:amp,time:reduced?.075:clock/3.5});
   c.restore();return [x,y-side*.5];
 }
 export function renderCombat(c,art,u,{skill=false}={}){
   c.save();c.scale(c.canvas.width/512,c.canvas.height/448);
-  drawStage(c,art,skill?'skill':'attack',u,256,363,333,{transparent:true});
+  const perform=specialActor(art)?drawStage:anatomy;
+  perform(c,art,skill?'skill':'attack',u,256,363,art.p.gait==='飛行'?301:333,{transparent:true});
   c.restore();
 }

@@ -49,6 +49,8 @@ function trimBacking(src,d,w,h){
 // Only clear neutral remnants inside the measured pockets of negative space.
 // Bright white coats and all unregistered illustrations are left untouched.
 const pockets={
+ '232,288,273,182,147':[[0,0,400,400,138,238,109]], // 085 S
+ '232,275,271,174,132':[[0,0,400,400,138,238,109]], // 085 N
  '256,259,241,145,77':[[87,179,161,219],[241,178,313,218]], // 039 S
  '251,251,238,143,86':[[91,180,161,220],[240,179,311,218]], // 039 N
  '200,235,310,227,56':[[55,174,269,256,163],[65,88,230,163,154],[174,265,286,315,154]], // 039 W

@@ -15,7 +15,7 @@ export function onlineURL(){
 }
 export function liveCard(){
  const hosted=!!onlineURL();
- return '<div class="solo46"><small>伴途　·　V46</small><h2>連線遊玩</h2><p>'+(hosted?'建立八人房相約切磋，或在同一網路進入雙人探索。':'和身邊的朋友在同一網路探索 34 個地區與 6 處室內。每次同行獨立於單人存檔。')+'</p></div>'+
+ return '<div class="solo46"><small>伴途　·　V47</small><h2>連線遊玩</h2><p>'+(hosted?'建立八人房相約切磋，或在同一網路進入雙人探索。':'和身邊的朋友在同一網路探索 34 個地區與 6 處室內。每次同行獨立於單人存檔。')+'</p></div>'+
  (hosted?'<button class="primary" data-act="v44-live">進入八人房</button>':'')+
  '<button class="'+(hosted?'':'primary')+'" data-act="duo46">雙人同行</button><button data-act="v44-atlas">會館與委託</button><button data-act="title">返回</button>'
 }

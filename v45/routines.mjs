@@ -58,7 +58,7 @@ function stride(c,r,t,u,rig){
   const im=local(base,t,action,d,id,rig);
   cropPose(c,im,128,6,248);return
  }
- const im=frames[Math.floor(u*frames.length)%frames.length];
+ const im=frames[Math.floor(u*frames.length)%frames.length],accent=rig?.pose?.(action,id,u,d);
  const side=d===1?-1:d===3?1:0,lead=side||1;
  const w=256*im.width/im.height;
  c.save();c.translate(128,249);c.scale(.92,.92);c.translate(-128,-254);
@@ -77,11 +77,13 @@ function stride(c,r,t,u,rig){
  }
  c.save();c.translate(128+co*1.2,hip-rise);c.rotate(co*.018+side*(run?.038:.01));
  c.translate(-128,-hip);slice(0,neck-2,256,hip-neck+7);
- c.translate(128,neck);c.rotate(-s*.021);c.translate(-128,-neck);slice(0,0,256,neck+2);c.restore();c.restore()
+ if(accent)rig.tailoring(c,id,d,action,u,accent);
+ c.translate(128,neck);c.rotate(-s*.021);c.translate(-128,-neck);slice(0,0,256,neck+2);if(accent)rig.faceMotion(c,id,d,action,u,accent);c.restore();c.restore()
 }
 function door(c,r,t,u,rig){
  const {base,dir:d,role:id}=r,closing=sweep(.08,.69,u),latched=sweep(.67,.90,u);
  const flip=d===1?-1:1;
+ const [, ,sleeve,trim]=rig.vocation?.[id]||[0,0,'#805737','#dba968'];
  c.save();c.translate(128,0);c.scale(flip,1);
  panel(c,-78,13,156,221,13,wash(c,13,220,'#674830','#2e2b2a','#403025'),walnut);
  for(const x of [-78,62]){
@@ -92,6 +94,17 @@ function door(c,r,t,u,rig){
  plank(c,-84,8,168,15);plank(c,-87,230,174,15);
  c.save();c.beginPath();c.rect(-62,23,124,207);c.clip();
  c.scale(flip,1);const body=local(base,t,'focus',d,id,rig);cropPose(c,body,0,34,196);
+ // Curl the near hand around the inner handle, then withdraw it
+ // behind the moving edge before the outside bolt is engaged.
+ c.scale(flip,1);
+ const edge=-62+124*Math.cos((1-closing)*1.5),reach=1-sweep(.38,.83,closing);
+ const x=mix(-15,edge+2,reach),y=146+Math.sin(u*TAU)*4;
+ if(reach>0){
+  c.globalAlpha*=reach;
+  stroke(c,-20,116,x+4,y,16,walnut);stroke(c,-20,116,x+4,y,13,sleeve);
+  stroke(c,x+3,y-6,x+8,y,4,trim);
+  for(let i=0;i<3;i++)stroke(c,x+3,y+3*i,x-2+i*.5,y-1+3*i,3,'#e7b27d')
+ }
  c.restore();
  // A hinged door presents a narrower face as it swings away. The frame, jamb
  // and the character behind it remain orthographic and retain their own depth.
@@ -136,11 +149,21 @@ function eyelids(c,id,d,closed){
  }
  c.restore()
 }
+function restContour(c,id,d){
+ if(d!==0)return;
+ const mask={
+  102:[76,166,147],126:[105,177,176],128:[99,181,176],130:[76,169,153],131:[69,165,151],135:[82,174,168]
+ }[id];
+ if(!mask)return;
+ const [x,R,b]=mask;
+ c.beginPath();c.moveTo(x,0);c.lineTo(R,0);c.lineTo(b,68);c.lineTo(R,92);c.lineTo(252,156);c.lineTo(252,256);c.lineTo(0,256);c.lineTo(0,138);c.lineTo(x,66);c.closePath();c.clip()
+}
 function sleeper(c,r,t,u,rig){
  const {base,dir:d,role:id,tool,action}=r;
  const a=action==='sleep'?1:u,slide=sweep(.05,.49,a),settle=sweep(.32,.75,a);
  const breathe=Math.sin(Math.PI*2*t/4),tuck=sweep(.48,.92,a);
- const quilt=mix(199,98,tuck)-breathe*tuck*1.55;
+ const quilt=mix(199,98,tuck)-breathe*tuck*2.4;
+ const [,,fabric,thread]=rig.vocation?.[id]||[0,0,'#617f56','#efe0ac'];
  const seat=d===1?1:-1;
  // Carved headboard, goose-down pillow, then actual actor, then the quilt.
  panel(c,61,17,134,215,12,wash(c,17,215,'#a16b3f','#895432','#714227'),walnut);
@@ -155,6 +178,9 @@ function sleeper(c,r,t,u,rig){
  const h=mix(206,190,settle);
  const im=local(base,t,'idle',d,id,rig);
  c.save();c.translate(center,top);c.scale(h/256,h/256);c.translate(-128,0);
+ // Leave the guard's pike and the fisherman's catch outside the pillow.
+ // Clip these silhouettes only against their own measured registrations.
+ restContour(c,id,d);
  const hip=169;
  c.save();c.translate(128,hip);c.rotate(seat*chirp(slide)*.35);c.translate(-128,-hip);
  c.beginPath();c.rect(-5,hip-3,266,95);c.clip();cropPose(c,im,128,0,256);c.restore();
@@ -162,7 +188,7 @@ function sleeper(c,r,t,u,rig){
  c.beginPath();c.rect(-5,0,266,hip+1);c.clip();cropPose(c,im,128,0,256);
  eyelids(c,id,d,sweep(.5,.81,a));c.restore();c.restore();
  c.save();c.beginPath();c.rect(62,quilt-6,132,229-quilt);c.clip();
- panel(c,62,quilt,132,229-quilt,10,wash(c,quilt,129,'#99a66a','#617f56','#3d5942'),'#463e29');
+ panel(c,62,quilt,132,229-quilt,10,wash(c,quilt,129,thread,fabric,'#3d3942'),'#463e29');
  c.strokeStyle='#d3c79091';c.lineWidth=1;
  for(let i=-8;i<=8;i++){
   const x=128+i*25;
@@ -175,10 +201,27 @@ function sleeper(c,r,t,u,rig){
  }
  panel(c,62,quilt-2,132,16,6,wash(c,quilt,13,'#fff8dd','#e0c497','#c49d72'),'#9e7550');
  stroke(c,66,quilt+9,190,quilt+9,1,'#ffefcc');c.restore();
+ if(tuck>.03&&d!==2){
+  c.save();c.globalAlpha*=sweep(.03,.35,tuck);
+  // Each wrist settles at its own pace against the embroidered edge.
+  for(const side of [-1,1]){
+   const x=128+side*(32-8*tuck+1.6*Math.sin(t*TAU/4+side)),y=quilt+3+side*breathe*.8;
+   oval(c,x,y+2,8,3,'#63362b66');
+   for(let i=0;i<4;i++){
+    const sx=x+side*(i-2)*3,end=y+4+(i===1?1:0)-i*.35;
+    stroke(c,sx,y-3,sx+side,end,4.1,'#9b6645');stroke(c,sx-.35,y-3,sx+side-.6,end-.5,3.1,'#efc49c')
+   }
+  }
+  c.restore()
+ }
  plank(c,55,216,146,18);for(const x of [64,192])pin(c,x,225);
  const table=seat===1?31:225;
  panel(c,table-14,161,28,38,2,'#845031',walnut);plank(c,table-20,152,40,11);
- lamp(c,table,151,t,1-.58*settle);drawTool(c,tool,table,219,50);
+ lamp(c,table,151,t,1-.58*settle);
+ // A drawer and a recessed ring pull replace a second miniature bed under the
+ // lamp. The small bedside cabinet stays anchored independently of the quilt.
+ panel(c,table-11,168,22,18,2,'#8d5836',walnut,1.15);
+ pin(c,table,176,3);stroke(c,table-11,200,table-11,205,4,walnut);stroke(c,table+11,200,table+11,205,4,walnut);
  if(a>.72){
   c.save();c.globalAlpha*=sweep(.72,.95,a);
   for(let i=0;i<3;i++){
@@ -204,6 +247,7 @@ function table(c,r,t,u,rig){
  const lift=sweep(.12,.44,u)*(1-sweep(.55,.91,u));
  const front=d!==2,seat=128-hand*17;
  const raised=lift*(tea?1:.98);
+ const [,,fabric,thread]=rig.vocation?.[id]||[0,0,'#8d633e','#e4c386'];
  panel(c,seat-41,77,82,130,12,'#925934',walnut);
  for(let j=0;j<3;j++)plank(c,seat-39,85+j*19,78,13);
  const im=local(base,t,'idle',d,id,rig);
@@ -218,7 +262,11 @@ function table(c,r,t,u,rig){
   // Apron and upper sleeves replace the folded arms baked into the standing
   // illustration. Each hand is now connected to a shoulder and elbow.
   const span=side?23:wide?45:33;
-  panel(c,128-span,neck+9,span*2,100,10,wash(c,neck+9,90,'#835837','#a77751','#75482d'),walnut);
+  panel(c,128-span,neck+9,span*2,100,10,wash(c,neck+9,90,fabric,thread,fabric),walnut);
+  // Register the original neckline, buttons and woven center panel below the
+  // chin. Hide the folded hands in the source under the lower apron.
+  c.save();c.beginPath();c.roundRect(130-span,neck+6,span*2-4,Math.min(43,(rig.vocation?.[id]?.[1]??113)-neck-13),7);c.clip();
+  cropPose(c,im,128,0,256);c.restore();
   for(const s of [-1,1]){
    stroke(c,128+s*span*.56,neck+7,128+s*span*.7,neck+36,7,'#72462b');
    stroke(c,128+s*span*.56,neck+7,128+s*span*.7,neck+36,3,'#be8e62');
@@ -227,15 +275,16 @@ function table(c,r,t,u,rig){
   stroke(c,128-span+5,neck+43,128+span-5,neck+43,1,'#e5bc84');
  }
  c.save();c.translate(128,neck);c.rotate(.07*lift*hand);c.translate(-128,-neck+lift*2);
- c.beginPath();c.rect(0,-12,256,neck+14);c.clip();cropPose(c,im,128,0,256);
+ restContour(c,id,d);c.beginPath();c.rect(0,-12,256,neck+14);c.clip();cropPose(c,im,128,0,256);
  if(tea)eyelids(c,id,d,lift);c.restore();c.restore();
  const seatY=-13;
  const skin=[97,101,102,126,130,131].includes(id)?'#d99c68':'#efbf91';
  const shoulderY=29+(neck+18)*.81;
- const elbowX=side?14:38+7*lift,elbowY=119+7*lift;
+ const elbowX=(side?14:38+7*lift)+Math.sin(u*TAU)*2.7,elbowY=119+7*lift+Math.cos(u*TAU)*2.35;
  function sleeve(x,y,X,Y){
-  stroke(c,x,y,X,Y,24,'#6e452e');stroke(c,x,y,X,Y,21,'#d4af7f');
-  stroke(c,x-3,y-3,X-3,Y-5,12,'#f4dcaf');
+  stroke(c,x,y,X,Y,24,'#6e452e');stroke(c,x,y,X,Y,21,fabric);
+  stroke(c,x-3,y-3,X-3,Y-5,10,thread);
+  for(let j=0;j<3;j++)stroke(c,X-6,Y-12-j*4,X+5,Y-7-j*4,1.65,'#62412883');
   stroke(c,x-4,y-2,X-4,Y-7,2.2,'#fff2d4');
   stroke(c,X-9,Y+2,X+9,Y+2,8,'#ae8358');stroke(c,X-9,Y,X+9,Y,5,'#eed0a1')
  }
@@ -289,6 +338,9 @@ function table(c,r,t,u,rig){
    oval(c,tipX,tipY,7,3.3,'#c48b4a','#754b26');if(u<.45)oval(c,tipX,tipY-2,5,2.8,'#ffd38c')
   }
   oval(c,wristX,wristY,7.3,7.1,skin,'#84513b');
+  const curl=lift*1.5+Math.sin(u*TAU)*.55;
+  stroke(c,wristX-3,wristY-4,wristX-7+curl,wristY+2,5,'#915336');
+  stroke(c,wristX-3,wristY-4,wristX-7+curl,wristY+2,3.4,skin);
   for(let k=0;k<3;k++)stroke(c,wristX+4,wristY-3+k*3,wristX+1,wristY-4+k*3,1.2,'#b4754e')
  }else{
   if(tea)drawTool(c,tool,37,180,33);
@@ -416,6 +468,8 @@ function artisan(c,r,t,u,rig){
  }else cut(c,body,0,chestY-7,256,(smith?116:173)-chestY+7);
  c.save();c.translate(128,chestY);c.rotate((hand*(active?.085:.045)*nod)+sway*.016);c.translate(-128,-chestY+nod*1.5);
  cut(c,body,0,0,256,chestY+6);
+ const mood=rig.pose?.(a,id,u,d);
+ if(mood)rig.faceMotion(c,id,d,a,u,mood);
  const closed=Math.max(0,1-Math.abs(u-.72)*22);
  eyelids(c,id,d,Math.max(closed,feeding?raised*.94:a==='happy'?pulse:0));
  if(!smith&&!d&&['talk','greet','happy'].includes(a)){
