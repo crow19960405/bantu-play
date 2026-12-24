@@ -9,7 +9,11 @@ export function validGrid({cols,rows,count}={}) {
   return [cols,rows,count].every(n=>Number.isInteger(n)&&n>0) &&
     count>=minFrames && count<=rows*cols && count>cols*(rows-1);
 }
-export function validRecord(r){
+export function validRecord(r,key){
+  if(key&&/^(hero|npc|pet)\//.test(key)){
+    const check=r?.faceReview;
+    if(check?.version!==1||check.key!==key||check.sha256!==r.sha256||check.count!==r.count)return false
+  }
   return !!r && validGrid(r) && r.medium==='hand-drawn' && r.reviewed===true &&
     r.unique===r.count && /^[0-9a-f]{64}$/.test(r.sha256) &&
     /^art\/[a-z0-9_-]+\.(webp|png)$/i.test(r.file) &&
@@ -18,7 +22,7 @@ export function validRecord(r){
     [r.ax,r.ay,r.reference].every(Number.isFinite) &&
     r.ax>=0&&r.ax<=r.w&&r.ay>=0&&r.ay<=r.h&&r.reference>0&&r.reference<=r.h;
 }
-export const hasCel51=(kind,id,action,d)=>Object.hasOwn(approved,key51(kind,id,action,d))&&validRecord(approved[key51(kind,id,action,d)]);
+export const hasCel51=(kind,id,action,d)=>Object.hasOwn(approved,key51(kind,id,action,d))&&validRecord(approved[key51(kind,id,action,d)],key51(kind,id,action,d));
 export function paintSheet(c,im,r,u,x,y,h,width){
   if(!Number.isFinite(u)||!validPositive(h)||!Number.isFinite(x+y)||
      im.width!==r.cols*r.w||im.height!==r.rows*r.h)return false;
@@ -68,9 +72,9 @@ const any=Object.keys(approved).length>0;
 export function drawCel51(c,kind,id,action,d,u,x,feet,height,width) {
   if(!any)return false;
   const key=key51(kind,id,action,d),r=approved[key];
-  if(!r)return false;
+  if(!r||!validRecord(r,key))return false;
   const im=sheets.get(key);
-  if(!im){if(validRecord(r))void request(key,r);return false}
+  if(!im){void request(key,r);return false}
   sheets.delete(key);sheets.set(key,im);
   return paintSheet(c,im,r,u,x,feet,height,width);
 }

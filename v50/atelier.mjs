@@ -1,3 +1,10 @@
+import {isF3,chooseF3} from '../v52/f3-choice.mjs';
+import {paintF3Preview} from '../v52/f3-render.mjs';
+export function commitLook(g){
+ const state=g.ui?.panel?.querySelector('#atelier50')?._view;
+ return !state||chooseF3(state.tab===-1)
+}
+import {showGuides} from './proportions.mjs';
 import {OPTIONS} from './renderer.mjs';
 import {fromLook,change} from './model.mjs';
 import {hero,HEIGHT} from '../v44/world.mjs';
@@ -42,24 +49,37 @@ export function editor(g,fresh){
  <div class="a50-heading"><span>伴 途　／　旅人衣裝室</span><h2>${fresh?'建立主角':'主角外觀'}</h2></div>
  <div class="a50-land"><canvas width="640" height="720" aria-label="旅人外觀預覽"></canvas><div class="a50-state" role="status">正在準備衣櫥…</div>
  <div class="a50-fit" aria-hidden="true"></div>
+ <button type="button" class="a50-zoom a50-ruler" data-ruler aria-pressed="false" aria-describedby="guide52">三庭五眼</button>
  <button type="button" class="a50-zoom" data-zoom>看五官</button></div>
  <div class="a50-tools">${dirs.map(([d,label])=>'<button data-dir="'+d+'">'+label+'</button>').join('')}<button data-walk>走路</button><button data-wave>揮手</button></div>
  </div>
  <div class="a50-edit">
  <label class="a50-name"><span>旅人暱稱</span><input id="${fresh?'name':'hero-name'}" maxlength="8" value="${esc(g.heroNick)}" autocomplete="off" placeholder="旅人"></label>
- <nav aria-label="外觀部位">${groups.map(([label],i)=>'<button data-tab="'+i+'">'+label+'</button>').join('')}</nav>
+ <nav aria-label="外觀部位"><button type="button" data-tab="-1">F3</button>${groups.map(([label],i)=>'<button data-tab="'+i+'">'+label+'</button>').join('')}</nav>
  <div class="a50-parts"></div>
- <footer><div class="a50-note" role="status"></div><button class="a50-cancel" data-act="${fresh?'single':'close'}">${fresh?'返回':'取消'}</button><button data-reset>還原造型</button><button class="a50-save" data-act="${fresh?'name-ok':'hero-apply'}" disabled>${fresh?'確認出發':'套用外觀'}</button></footer>
+ <footer><div id="guide52" hidden role="status"></div><div class="a50-note" role="status"></div><button class="a50-cancel" data-act="${fresh?'single':'close'}">${fresh?'返回':'取消'}</button><button data-reset>還原造型</button><button class="a50-save" data-act="${fresh?'name-ok':'hero-apply'}" disabled>${fresh?'確認出發':'套用外觀'}</button></footer>
  </div></section>`;
 }
 function bind(g,root){
  const $=sel=>root.querySelector(sel);
- const state=root._view={tab:0,closeup:false,wave:null,initial:g.heroLook.studio};
+ const state=root._view={tab:isF3()?-1:0,f3Action:'idle',closeup:false,ruler:false,wave:null,initial:g.heroLook.studio};
  const notice=$('.a50-note'),status=$('.a50-state'),parts=$('.a50-parts');
  function tools(){
   const s=g.heroLook.studio;
   const text=state.tab===1?OPTIONS.hair[s.hair]:state.tab===2?OPTIONS.faceShape[s.faceShape]:state.tab===3?OPTIONS.suit[s.suit]:state.tab===4&&g.heroDir==='up'?OPTIONS.back[s.back]:s.height+' cm';
-  $('.a50-fit').textContent=text;
+  const active=state.tab===-1;
+  root.classList.toggle('using-f3',active);
+  $('.a50-fit').textContent=active?'F3 · 170 cm':text;
+  $('[data-ruler]').disabled=active;
+  $('[data-reset]').disabled=active;
+  for(const b of root.querySelectorAll('[data-f3-act]'))b.setAttribute('aria-pressed',String(b.dataset.f3Act===state.f3Action));
+  const guide=$('#guide52'),toggle=$('[data-ruler]');
+  guide.hidden=!state.ruler;
+  toggle.setAttribute('aria-pressed',String(state.ruler));
+  toggle.textContent=state.ruler?'隱藏比例線':'三庭五眼';
+  guide.textContent=!state.ruler?'':g.heroDir==='down'?
+   '金線將髮際、眉線、鼻底至下巴分為三庭。青線將臉寬分成五份，僅供正面對照。':
+   g.heroDir==='up'?'背面不顯示五官與比例線。轉至正面可繼續對照。':'側面保留原畫透視。轉至正面可繼續對照。';
   $('[data-wave]').setAttribute('aria-pressed',String(state.wave!==null));
   for(const b of root.querySelectorAll('[data-dir]'))b.setAttribute('aria-pressed',String(b.dataset.dir===g.heroDir));
   $('[data-walk]').setAttribute('aria-pressed',String(g.heroWalk));
@@ -70,7 +90,14 @@ function bind(g,root){
   const i=state.tab,scroll=reset?0:parts.scrollTop;
   for(const b of root.querySelectorAll('[data-tab]'))b.setAttribute('aria-pressed',String(+b.dataset.tab===i));
   const s=g.heroLook.studio;
-  parts.innerHTML=groups[i][1].map(k=>field(s,k)).join('');
+  parts.innerHTML=i===-1?`<section class="outfit524">
+   <small>F3　／　星月引路人</small>
+   <h3>銀紫長辮與梅紫披風</h3>
+   <div role="group" aria-label="F3 動作">${[['idle','待機'],['walk','行走'],['run','奔跑'],['ride','騎姿']].map(([k,t])=>'<button type="button" data-f3-act="'+k+'">'+t+'</button>').join('')}</div>
+   <p>用預覽下方的按鈕轉身。騎姿只展示人物，旅途中須有可騎乘的萌伴。</p>
+   <p>確認後，地圖上的旅人會穿上這套固定造型。選擇任一其他分頁並確認，即可換回原本的自訂外觀。</p>
+
+  </section>`:groups[i][1].map(k=>field(s,k)).join('');
   parts.scrollTop=scroll;
   tools();
  }
@@ -106,18 +133,29 @@ function bind(g,root){
   e.stopPropagation();
   if(b.hasAttribute('data-piece'))return update(b);
   if(b.hasAttribute('data-tab')){
+   if(state.tab===-1||+b.dataset.tab===-1){
+    state.ruler=false;state.wave=null;state.f3Action='idle';g.heroWalk=false;g.heroDir='down';
+   }
    state.tab=+b.dataset.tab;state.closeup=[1,2].includes(state.tab);
    if(state.closeup||state.tab===3){g.heroDir='down';g.heroWalk=false;state.wave=null}
-   notice.textContent=state.tab===3?'套服可拆開搭配，單改一件會保留其他部位。':'';
+   notice.textContent=state.tab===-1?'確認後使用 F3 固定造型。':isF3()?'確認後將切回自訂旅人。':state.tab===3?'套服可拆開搭配，單改一件會保留其他部位。':'';
    panel(true);return;
   }
+  if(state.tab===-1&&b.hasAttribute('data-f3-act')){
+   state.f3Action=b.dataset.f3Act;
+   state.closeup=false;g.heroWalk=state.f3Action==='walk';tools();return;
+  }
   if(b.hasAttribute('data-dir'))g.heroDir=b.dataset.dir;
-  if(b.hasAttribute('data-walk')){g.heroWalk=!g.heroWalk;state.closeup=false;state.wave=null}
+  if(b.hasAttribute('data-ruler')){
+   state.ruler=!state.ruler;
+   if(state.ruler){state.closeup=true;g.heroDir='down'}
+  }
+  if(b.hasAttribute('data-walk')){g.heroWalk=!g.heroWalk;if(!state.ruler)state.closeup=false;state.wave=null}
   if(b.hasAttribute('data-wave')){
    state.wave=state.wave===null?(g.timeMs||0):null;
-   g.heroWalk=false;state.closeup=false
+   g.heroWalk=false;if(!state.ruler)state.closeup=false
   }
-  if(b.hasAttribute('data-zoom')){state.closeup=!state.closeup;if(state.closeup){g.heroWalk=false;state.wave=null}}
+  if(b.hasAttribute('data-zoom')){state.closeup=!state.closeup;if(state.closeup){g.heroWalk=false;state.wave=null;state.f3Action='idle'}}
   if(b.hasAttribute('data-reset')){
    setLook(g,state.initial);g.heroDir='down';state.wave=null;g.heroWalk=false;panel();notice.textContent='已還原進入衣裝室時的造型。';
   }
@@ -149,6 +187,15 @@ export function paint(g){
   shade.addColorStop(0,'#211c0fa1');shade.addColorStop(1,'#33291500');c.fillStyle=shade;
   c.fillRect(-164,-164,328,328);c.restore();
  }
+ if(view.tab===-1){
+  const ready=paintF3Preview(c,320,z?1220:665,z?1170:508,g.heroDir,view.f3Action,matchMedia('(prefers-reduced-motion: reduce)').matches?0:ms);
+  if(!ready){
+   c.fillStyle='#fff4da';c.font='24px system-ui';c.textAlign='center';
+   c.fillText('準備 F3 造型中…',320,360);
+  }
+  return;
+ }
  const scale=z?1140*170/g.heroLook.studio.height:508;
+ showGuides(c,view.ruler&&g.heroDir==='down');
  hero(c,null,g.heroLook,320,z?1270:665,scale/HEIGHT,g.heroDir,!!g.heroWalk,t%1,Math.floor(t)%2,false,ms,gesture);
 }

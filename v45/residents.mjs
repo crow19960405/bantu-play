@@ -1,6 +1,7 @@
 import {drawCel51} from '../v51/cels.mjs';
 // NPC data, props and four-way art adapted directly from the management centre.
-import {routineFrame,routineProp,routineDuration} from './routines.mjs';
+import {bootMark,stepAt,weight,guideCoat,guideReach,changeHeading,turnSeconds} from '../v52/npc-motion.mjs';
+import {brushArm,routineFrame,routineProp,routineDuration} from './routines.mjs';
 import {HEIGHT,FOOT,stature,peopleCm} from '../v49/measure.mjs';
 import {media} from './data.mjs';
 import {cleanSprite} from './edge.mjs';
@@ -13,7 +14,7 @@ export const npcActions=[
  ['idle','待機與呼吸'],['walk','行走'],['run','奔跑'],['work','職業動作'],['greet','招呼'],['talk','交談'],['focus','專注'],['happy','開心'],['surprise','驚訝'],['sad','失落'],['hurt','受擊'],['eat','用餐'],['rest','喝茶小憩'],['sleep','睡眠']
 ];
 const cycles={idle:4,walk:1,run:2/3,work:2,greet:2,talk:2,focus:2,happy:1.5,surprise:1.5,sad:3,hurt:1,eat:3,rest:4,sleep:4};
-export const npcDuration=action=>cycles[action]??2;
+export const npcDuration=action=>action==='turn'?turnSeconds:cycles[action]??2;
 export const directions=['南','西','北','東'];
 // Ids belong to the map catalog. A profession's activity, anchored prop and lines
 // belong together. In particular, the furnace and the repoussé artist differ.
@@ -138,7 +139,8 @@ function pose(action,id,u,d){
  const effort=Math.sin(q+.24*(id%7))*pulse;
  if(action==='work'){nod+=.032*effort;tilt+=.019*effort*(side||1);bob+=.94*effort}
  else if(!motion){nod+=.013*effort;tilt+=.009*effort;bob+=.63*effort}
- return {bend,nod,bob,tilt,squash,expression,motion,side,impact,pulse,q,w,cos};
+ const p={bend,nod,bob,tilt,squash,expression,motion,side,impact,pulse,q,w,cos};
+ weight(p,id,action,u);return p;
 }
 // V47. Front wrist, sleeve palette, profile eye and weight transfer are keyed
 // against the actual watercolor sheets in their 256 unit registration space.
@@ -158,15 +160,54 @@ const reverseWest=[127,128,129,130,131,132,135];
 function curve(c,x,y,b,h,X,Y,w,col){
  c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(b,h,X,Y);c.lineWidth=w;c.strokeStyle=col;c.lineCap='round';c.stroke()
 }
+// Front eyes and lip, west eye and lip, east eye and lip. Each view was
+// measured separately on the centred 256-unit source, including the seven
+// west plates that are stored facing east. A profile is not a mirrored front.
+const features={
+ 96:[123,47,140,47,132,57,106,47,103,56,149,46,152,56],
+ 97:[124,30,138,30,131,39,124,29,119,40,127,30,132,40],
+ 98:[120,41,139,41,129,52,114,41,110,52,137,41,141,52],
+ 99:[123,50,143,49,134,59,113,48,109,59,144,44,150,55],
+ 100:[122,46,138,45,131,55,108,46,104,56,146,45,150,55],
+ 101:[123,32,137,32,130,42,110,33,107,43,139,33,143,43],
+ 102:[118,44,134,44,126,55,104,44,102,55,148,43,151,55],
+ 103:[125,33,140,33,132,44,114,33,111,43,140,33,143,43],
+ 124:[114,45,133,45,124,56,110,42,106,54,146,42,149,54],
+ 125:[125,39,143,39,134,50,115,39,112,50,141,38,144,50],
+ 126:[123,29,138,29,131,40,113,29,108,40,133,29,138,40],
+ 127:[120,46,138,46,129,57,117,44,113,55,136,42,140,55],
+ 128:[127,33,143,33,135,43,106,33,103,44,150,31,154,43],
+ 129:[122,38,140,38,131,49,113,37,109,49,136,37,140,49],
+ 130:[117,49,136,49,127,59,104,48,101,59,153,48,156,59],
+ 131:[123,28,137,28,130,38,120,28,115,39,127,28,132,39],
+ 132:[122,44,138,42,132,53,109,43,104,51,144,42,149,51],
+ 133:[124,37,142,37,133,49,107,37,103,49,150,37,154,49],
+ 134:[128,33,143,33,136,45,120,33,116,45,133,33,137,45],
+ 135:[135,45,150,45,142,55,108,43,104,55,149,43,153,55],
+ 183:[114,56,140,56,127,71,108,54,103,70,150,54,153,70]
+};
+// The three dedicated walk cycles have their own changing head registration.
+// Only eyes move independently during a stride, so lips use the base artwork.
+const walkEyes={
+ 97:[[125,29,140,29,118,30,137,29],[122,33,138,33,122,34,142,33],[125,33,141,33,119,34,142,33]],
+ 99:[[123,48,141,48,112,48,146,43],[121,54,140,53,120,52,144,50],[124,53,143,52,120,51,139,50]],
+ 183:[[118,56,143,56,112,55,141,55],[114,56,140,56,110,55,151,55]]
+};
+function landmarks(id,d,frame=0,normalised=false){
+ const f=features[id]||features[96],walk=walkEyes[id]?.[frame-1];
+ if(d!==1&&d!==3)return {eyes:[[walk?.[0]??f[0],walk?.[1]??f[1]],[walk?.[2]??f[2],walk?.[3]??f[3]]],lip:[f[4],f[5]]};
+ const k=d===1?6:10,j=d===1?4:6,orient=x=>normalised&&d===1?256-x:x;
+ return {eyes:[[orient(walk?.[j]??f[k]),walk?.[j+1]??f[k+1]]],lip:[orient(f[k+2]),f[k+3]]}
+}
 function faceMotion(c,id,d,action,u,p){
  if(d===2)return;
- const [l,r,f]=face[id]||face[96],v=vocation[id]||vocation[96],side=p.side;
- const y=side?v[5]:f,eyes=side?[side<0?v[4]:256-v[4]]:[l,r],mid=side?eyes[0]+side*3:(l+r)/2;
+ const [l,r]=face[id]||face[96],side=p.side;
+ const {eyes,lip:[mid,lipY]}=landmarks(id,p.sourceDir??d,p.plate,p.sourceDir===1);
  const w=Math.max(3.1,(r-l)*.224),beard=[97,101,102,126,130,131].includes(id);
  const closed=p.shut|| (p.expression==='closed'?1:p.expression==='squint'||p.expression==='quiet'?smooth(p.pulse*1.6):smooth(1-Math.abs(u-(.29+(id%9)*.052))*(action==='idle'?28:16)));
  const joy=p.expression==='smile'?p.pulse:0,focus=action==='work'||action==='focus'?p.pulse:0;
  c.save();c.globalCompositeOperation='source-atop';
- for(const x of eyes){
+ for(const [x,y] of eyes){
   const s=x<128?-1:1,blush=.12+joy*.42;
   c.globalAlpha=blush;curve(c,x+s*2,y+w,x+s*3,y+w+1,x+s*5,y+w-.5,2.2,'#d45236');
   if(![103,134,98].includes(id)){
@@ -182,7 +223,7 @@ function faceMotion(c,id,d,action,u,p){
  }
  if(side&&id!==98){
   const smile=joy*1.8,open=p.expression==='speak'?Math.sin(2*p.q+.4)**2:p.expression==='gasp'?p.pulse:0;
-  const x=mid+side*3.5,yy=y+(id===183?14:10);
+  const x=mid,yy=lipY;
   c.globalAlpha=.7;
   if(open>.07){
    c.fillStyle='#71352b';c.beginPath();c.ellipse(x,yy,2,.55+2*open,.05,0,TAU);c.fill()
@@ -190,7 +231,7 @@ function faceMotion(c,id,d,action,u,p){
   if(joy||p.expression==='quiet')curve(c,x-side*3,yy-smile,x-side,yy+smile,x,yy,1,'#a25c42')
  }
  if(!side&&id!==98){
-  const yy=y+(id===183?14:beard?9:10),open=p.expression==='gasp'?p.pulse:p.expression==='speak'?Math.sin(p.q*2+.38*Math.sin(p.q))**2:0;
+  const yy=lipY,open=p.expression==='gasp'?p.pulse:p.expression==='speak'?Math.sin(p.q*2+.38*Math.sin(p.q))**2:0;
   c.globalAlpha=beard?.66:.83;
   if(open>.1){c.beginPath();c.ellipse(mid,yy,2.55,.55+2*open,0,0,TAU);c.fillStyle='#74392b';c.fill()}
   if(joy||p.expression==='quiet')curve(c,mid-3,yy,mid,yy+2.6*joy-p.pulse*.85,mid+3,yy,1.15,'#a05140')
@@ -228,43 +269,57 @@ function tailoring(c,id,d,action,u,p){
 // stays flat during support; the ankle peels away on the returning leg.
 function profileStride(c,a,id,p,run){
  const long=[96,98,103,125,127,129,133,134,135].includes(id);
- const cuff=({96:25,98:13,99:18,100:35,101:33,102:34,103:27,124:36,125:23,126:36,127:24,128:33,129:26,130:36,131:35,132:35,133:34,134:23,135:28})[id]||31;
- const top=a.b-cuff,knee=a.b-45,sign=p.side,reach=run?48:long?35:41;
- if(id===135){const edge=sign<0?84:163;c.drawImage(a.base,edge,a.hip-7,12,256-a.hip,edge,a.hip-7,12,256-a.hip)}
- const center=a.ankle,left=center-(sign===1?20:id===135?30:36),width=id===135?49:56;
+ const sign=p.side,reach=run?37:long?27:32;
+ const {top,center,left,width}=bootMark(id,sign);
+ const knee=Math.min(a.b-42,top-3);
+ if(id===135){const edge=sign<0?83:161;c.drawImage(a.base,edge,a.hip-7,12,256-a.hip,edge,a.hip-7,12,256-a.hip)}
  for(const leg of [-1,1]){
   // While weight is on this foot its world position advances only with
   // the ground. The free foot clears the floor, passes, and decelerates.
-  const q=((p.q/TAU+(leg===1?.75:.25))%1)*2;
-  const phase=q<1?1-2*q:-1+2*smooth(q-1);
-  const swing=q<1?0:Math.sin(Math.PI*(q-1));
-  const lift=swing*(run?16:10),roll=swing*(.19-.18*phase);
+  const {travel:phase,lift,roll,knee:drive}=stepAt(p.q/TAU,leg,run);
   const ankle=128+sign*phase*reach,ay=a.b-12-lift;
-  const joint=128+sign*(phase*reach*.58+swing*(run?15:9)),jy=knee-lift*.38;
+  const joint=128+sign*(phase*reach*.58+drive),jy=knee-lift*.38;
   // The joint, outline and cuff disappear beneath the original hem.
-  for(const [width,col] of [[22,'#543626'],[18,long?'#977055':'#825438']]){
+  const dark=id===183;
+  for(const [width,col] of [[23,dark?'#312227':'#543626'],[19,dark?'#533b36':long?'#977055':'#825438']]){
    stroke(c,128,a.hip-6,joint,jy,width,col);
    stroke(c,joint,jy,ankle,ay-3,width-2,col)
   }
-  curve(c,joint-4,jy,joint-4,jy+4,ankle-5,ay-5,2,'#d4ae7b');
+  curve(c,joint-4,jy,joint-4,jy+4,ankle-5,ay-5,2,dark?'#7a5846':'#d4ae7b');
   c.save();
   c.translate(ankle,ay);c.rotate(roll*sign);c.translate(-center,-a.b+12);
+  const shift=sign*(phase*reach*.48-drive*.45);
+  c.translate(center,a.b-12);c.transform(1,0,shift/Math.max(15,a.b-top),1,0,0);c.translate(-center,12-a.b);
+  if(id===97&&sign===-1){
+   // On this profile the other boot touches the toe. Follow the painted
+   // contour instead of duplicating the strip of the second ankle.
+   c.beginPath();c.moveTo(133,top);c.lineTo(132,230);c.lineTo(122,238);
+   c.lineTo(122,256);c.lineTo(170,256);c.lineTo(170,top);c.closePath();c.clip()
+  }
   c.drawImage(a.base,left,top,width,256-top,left,top,width,256-top);
   if(leg<0){c.globalCompositeOperation='source-atop';c.fillStyle='#30171343';c.fillRect(left,top,width,256-top)}
   c.restore()
  }
  // Restore uncut skirt, belt and trouser creases. Only the cloth sways.
- c.save();c.translate(128,a.hip-p.bob*.65);c.rotate(p.w*.034);c.translate(-128,-a.hip);
+ c.save();c.translate(128+(p.hem||0)*.54,a.hip-p.bob*.65);c.rotate(.011*(p.hem||0));c.translate(-128,-a.hip);
  c.drawImage(a.base,0,a.hip-8,256,top-a.hip+9,0,a.hip-8,256,top-a.hip+9);c.restore()
 }
+function guideArm(c,src,d,p,far){
+ const g=guideReach(p,d,far),side=!!p.side;
+ const palette={id:183,side,image:src,cloth:'#655f3b',trim:'#be9359',skin:far?'#be8869':'#f2be99',neck:79};
+ brushArm(c,palette,g.sx,g.sy,g.x,g.y,side?p.side:1,p.q,{open:g.open,turn:g.turn,elbow:[g.ex,g.ey]})
+}
 function drawBody(c,a,id,d,action,u,p){
+ const src=a.base,guide=id===183&&(action==='idle'||action==='greet'||p.motion);
+ if(guide)a={...a,base:guideCoat(src,d)};
  const hip=a.hip,mid=a.mid,neck=(face[id]?.[2]||44)+24;
  c.save();
  if(p.motion&&p.side)profileStride(c,a,id,p,action==='run');
  else if(p.motion){
   for(let leg=0;leg<2;leg++){
    const l=leg?mid:0,r=leg?256:mid,px=mid+(leg?13:-13);
-   const phase=leg?-p.w:p.w,lift=Math.max(0,(leg?-1:1)*p.cos)*(action==='run'?12:7);
+   const foot=stepAt(u,leg?1:-1,action==='run');
+   const phase=foot.travel,lift=foot.lift;
    const dx=phase*1.8,depth=phase*(d===2?-1:1);
    // Plant the supporting boot. The shin flexes relative to its own knee,
    // while the trailing ankle rolls toward the ground before the next contact.
@@ -279,16 +334,23 @@ function drawBody(c,a,id,d,action,u,p){
    c.drawImage(a.base,l,ankle-3,r-l,259-ankle,l,ankle-3,r-l,259-ankle);c.restore();
   }
  }else c.drawImage(a.base,0,hip-3,256,259-hip,0,hip-3,256,259-hip);
- const shift=Math.sin(p.q+(id%5)*.23)*(p.motion?3.2:action==='work'?1.85:1.95);
+ if(guide&&p.side&&p.motion)guideArm(c,src,d,p,true);
+ const shift=p.shift??Math.sin(p.q+(id%5)*.23)*(p.motion?3.2:action==='work'?1.85:1.95);
  c.translate(mid+shift,hip-p.bob);c.rotate(p.tilt);c.scale(1,1-p.squash);c.translate(-mid,-hip);
  // Shoulder leads the ribcage. Overlapping garment slices preserve
  // apron ties, carried baskets and fitted cuffs through the weight shift.
  const ribs=neck+Math.round((hip-neck)*.50);
  const breath=p.motion?(p.side||1)*p.w*2.5:1.5*Math.sin(p.q-.63);
+ c.save();
+ // The belt stays with the pelvis. Fabric lags shoulder rotation.
+ const bias=(p.hem||0)/(hip-ribs);
+ c.transform(1,0,bias*.68,1,-bias*.68*ribs,0);
  c.drawImage(a.base,0,ribs-3,256,hip-ribs+9,0,ribs-3,256,hip-ribs+9);
+ c.restore();
  c.drawImage(a.base,0,neck-4,256,ribs-neck+8,breath*.55,neck-4-breath*.74,256,ribs-neck+8+breath*.74);
  tailoring(c,id,d,action,u,p);
- c.save();c.translate(mid+breath*.55,neck-breath*.74);c.rotate(p.nod);c.translate(-mid,-neck);c.drawImage(a.base,0,0,256,neck+3,0,0,256,neck+3);faceMotion(c,id,d,action,u,p);c.restore();c.restore();
+ c.save();c.translate(mid+breath*.55,neck-breath*.74);c.rotate(p.nod);c.translate(-mid,-neck);c.drawImage(a.base,0,0,256,neck+3,0,0,256,neck+3);faceMotion(c,id,d,action,u,p);c.restore();
+ if(guide)guideArm(c,src,d,p,false);c.restore();
 }
 function cues(c,act,dir,p,u){
  const x=dir===1?58:192,y=44-6*p.pulse,r=6+3*p.pulse;c.save();c.globalAlpha=Math.min(1,p.pulse*3);
@@ -346,7 +408,7 @@ function draw(im,time,action='walk',dir=0,id=0){
 
  a.frames.set(code,out);return out;
 }
-return {ids,dedicated,draw,duration,propFor,propURL,ensureProp,vocation,tailoring,faceMotion,pose,registerProp:(key,im)=>props.set(key,im)};
+return {ids,dedicated,draw,duration,propFor,propURL,ensureProp,vocation,tailoring,faceMotion,landmarks,pose,registerProp:(key,im)=>props.set(key,im)};
 })();
 
 export function buildPatrols(map,blocked){
@@ -405,10 +467,21 @@ export async function prepareResident(id){
  const result=await Promise.all([...art,paintRig.ensureProp(id),paintRig.ensureProp('meal')]);
  return result.every(Boolean)
 }
-export function poseImage(id,d,action,t){
+const turnPlates=new WeakMap();
+export function poseImage(id,d,action,t,fromDir=(d+3)%4){
+ if(action==='turn'){
+  const ref=imageOf(id,d)||imageOf(id,fromDir)||imageOf(id,0);if(!ref)return;
+  let plate=turnPlates.get(ref);
+  if(!plate){plate=document.createElement('canvas');plate.width=plate.height=256;turnPlates.set(ref,plate)}
+  const c=plate.getContext('2d');c.clearRect(0,0,256,256);c.save();
+  const face=changeHeading(c,t,fromDir,d),base=imageOf(id,face)||ref;
+  c.drawImage(paintRig.draw(base,t,'idle',face,id),0,0,256,256);c.restore();return plate
+ }
  const im=imageOf(id,d);
  if(!im)return imageOf(id,0);
- const frames=paintRig.dedicated.has(id)&&(action==='walk'||id===97||id===183)?(id===183?[1,0,2,0]:[2,1,3,1]).map(f=>imageOf(id,d,f)??im):null;
+ // Continuous gait uses one registered costume. Avoid switching to freshly
+ // loaded contact plates mid-step, which moved the eyes and hands abruptly.
+ const frames=null;
  const key=routineProp(action,id),path=key?'npc/props/'+key+'.webp':null;
  if(key&&!paintings.has(path))paintRig.ensureProp(key);
  return routineFrame({base:im,frames,role:id,dir:d,action,tool:paintings.get(path)},t,paintRig)
@@ -452,28 +525,19 @@ export function paintResident(c,img,role,dir,action,x,feet,height){
  const ref=imageOf(role,dir)||imageOf(role,0);
  const {top,sole}=actorBounds(ref);
  const moving=action==='walk'||action==='run';
- const dedicated=moving&&paintRig.dedicated.has(role)&&(action==='walk'||role===97||role===183);
- const ay=moving?dedicated?249+.92*(top-254):6+top*248/256:top;
- const by=moving?dedicated?249+.92*(sole-254):6+sole*248/256:sole;
+ const ay=moving?6+top*248/256:top;
+ const by=moving?6+sole*248/256:sole;
  const neck=neckLine[role]||65;
- const seam=moving?dedicated?249+.92*(neck-254):6+neck*248/256:neck;
+ const seam=moving?6+neck*248/256:neck;
  const portion=Math.max(.27,Math.min(.312,(seam-ay)/(by-ay)*.61+.3*.39));
  const body=height*(1-portion)/(by-seam);
  const skull=height*portion/(seam-ay);
  const y=feet-height*(1-portion);
  const w=img.width,h=img.height,z=seam/256*h;
- // Draw one overlapping registration unit at the collar to avoid a seam
- // under fractional zoom. Whole-frame sizing never depends on the prop.
+ // Whole source width remains continuous across the neck. In particular
+ // a held spear or curled hair must not split at the skull's side boundary.
  c.drawImage(img,0,z-1,w,h-z+1,x-128*body,y-body,256*body,(257-seam)*body);
- // Raised tools (including the smith's hammer and the guard's spear) cross
- // the collar line. Keep them in the arm's coordinate system, not the head's.
- if(role===97||role===135){
-  const [left,right]=role===97?[[90,161],[94,171],[89,169],[82,161]][dir]??[89,166]:[76,172];
-  const srcUnit=w/256;
-  c.drawImage(img,0,0,left*srcUnit,z+1,x-128*body,y-seam*body,left*body,(seam+1)*body);
-  c.drawImage(img,right*srcUnit,0,(256-right)*srcUnit,z+1,x+(right-128)*body,y-seam*body,(256-right)*body,(seam+1)*body);
-  c.drawImage(img,left*srcUnit,0,(right-left)*srcUnit,z+1,x+(left-128)*skull,y-seam*skull,(right-left)*skull,(seam+1)*skull)
- }else c.drawImage(img,0,0,w,z+1,x-128*skull,y-seam*skull,256*skull,(seam+1)*skull)
+ c.drawImage(img,0,0,w,z+1,x-128*body,y-seam*skull,256*body,(seam+1)*skull)
 }
 export function streetPose(id,action,clock,ordinal){
  if(action!=='eat'&&action!=='rest')return action;
@@ -589,6 +653,7 @@ function resetPosition(n,point){
  n.x=n.rx=point.x;n.y=n.ry=point.y;n.index=0;n.step=null;n.turn=0;n.sign=1
 }
 function simulate(n,dt,hour,player){
+ if(n.trainer52){n.clock+=dt;n.d=distance(n,player)<=4?dirTo(n,player,n.d):0;n.action=distance(n,player)<4?'greet':'idle';return}
  const life=n.status=lifeFor(n.assetId,hour),nearby=distance(n,player)<=1;
  const guard=n.assetId===135,until=(guard?7+40/60:20+40/60)-life.hour;
  const returning=!n.inside&&until>0&&until<(15+n.seed%9)/60;
@@ -640,8 +705,9 @@ function simulate(n,dt,hour,player){
    if(heading!==n.d&&dt>0){
     // Let residents face the next block and settle their weight before
     // departing. A half turn goes through a profile, never a single flip.
+    n.fromDir=n.d;
     n.d=Math.abs(n.d-heading)===2?(n.d+(n.seed%2?3:1))%4:heading;
-    n.turn=.095;n.action='idle';n.clock=0;
+    n.turn=turnSeconds;n.action='turn';n.clock=0;imageOf(n.assetId,n.d);
     return
    }
    n.step={x:next.x,y:next.y,u:0};n.d=heading
@@ -655,7 +721,7 @@ function simulate(n,dt,hour,player){
   next.u=Math.min(1,next.u+dt*(guard?1.34:1.02+(n.seed%9)*.036));
   const travel=next.u-.007*Math.sin(next.u*4*Math.PI);
   n.rx=n.x+(next.x-n.x)*travel;n.ry=n.y+(next.y-n.y)*travel;
-  n.clock=next.u+(paintRig.dedicated.has(n.assetId)?.25:0);
+  n.clock=next.u;
   n.action='walk';n.activity=n.commute?returning?'回家':'上工':'巡視';
   if(next.u>=1){
    n.index+=n.sign;n.x=next.x;n.y=next.y;n.step=null;
@@ -665,7 +731,7 @@ function simulate(n,dt,hour,player){
  }else{
   n.action=life.action;n.activity=life.activity;
   if(nearby&&life.active&&!n.watching&&n.t>=(n.nextGreet??0)){
-   n.greeting=1.95;n.nextGreet=n.t+8
+   n.greeting=npcDuration('greet')+dt;n.nextGreet=n.t+8
   }
   n.watching=nearby&&life.active;
   n.greeting=Math.max(0,n.greeting-dt);
@@ -781,6 +847,7 @@ function chatView(n,onDone,onService,host){
  frame=requestAnimationFrame(face);
  return ()=>cleanup(false)
 }
+export function loadVisitor52(id){fetchArt(actorFile(id,0));paintRig.ensureProp(id)}
 export async function residents({map,blocked,returnToTown,host,location,minute=540}){
  const people=initResidents(map,blocked,location,minute),guide=people.find(n=>n.id==='mishu')??null;
  let now=null,chat=null,closeDialog=null,disposed=false;
@@ -838,7 +905,7 @@ export async function residents({map,blocked,returnToTown,host,location,minute=5
     const feet=py-(climbing?.09*size*Math.sin(Math.PI*n.step.u):0);
     oval(c,px,py-.018*size,.29*size,.076*size,'#34281550');
     if(!drawResidentCel(c,n.assetId,d,action,time,px,feet,extent)){
-     const face=poseImage(n.assetId,d,action,time);
+     const face=poseImage(n.assetId,d,action,time,n.fromDir);
      if(face){
       if(sleeping||action==='eat'||action==='rest')paintBody(c,face,px,feet,extent);
       else paintResident(c,face,n.assetId,d,action,px,feet,extent);
@@ -848,7 +915,7 @@ export async function residents({map,blocked,returnToTown,host,location,minute=5
     view.occlude?.(c,n.rx,n.ry,'npc',focused)
    };
    if(view.actors)view.actors.push({foot:py,draw});else draw();
-   if(!chat&&(focused||n===guide&&distance(n,player)<6||map.interior&&distance(n,player)<=4))labels.push([n.role+(sleeping?'・'+n.status.activity:''),px,py-extent<34?py+35:py-extent-4,focused]);
+   if(!chat&&(focused||n.trainer52&&distance(n,player)<12||n===guide&&distance(n,player)<6||map.interior&&distance(n,player)<=4))labels.push([n.role+(sleeping?'・'+n.status.activity:''),px,py-extent<34?py+35:py-extent-4,focused]);
   }
   const paintLabels=()=>{for(const [text,l,t,hi] of labels)label(c,text,l,t,size,w,h,hi)};
   if(view.labels)view.labels.push(paintLabels);else paintLabels();

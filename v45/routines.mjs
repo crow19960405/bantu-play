@@ -54,11 +54,13 @@ function local(base,t,action,d,id,rig){
 function stride(c,r,t,u,rig){
  const {base,frames,action,dir:d,role:id}=r,run=action==='run';
  const phase=TAU*u,s=Math.sin(phase),co=Math.cos(phase);
- if(!frames?.length){
+ if(!frames?.length||rig?.draw){
   const im=local(base,t,action,d,id,rig);
   cropPose(c,im,128,6,248);return
  }
- const im=frames[Math.floor(u*frames.length+.5)%frames.length],accent=rig?.pose?.(action,id,u,d);
+ const phaseIndex=Math.floor(u*frames.length+.5)%frames.length;
+ const im=frames[phaseIndex],accent=rig?.pose?.(action,id,u,d);
+ if(accent)accent.plate=im===base?0:(id===183?[1,0,2,0]:[2,1,3,1])[phaseIndex];
  const side=d===1?-1:d===3?1:0,lead=side||1;
  const w=256*im.width/im.height;
  c.save();c.translate(128,249);c.scale(.92,.92);c.translate(-128,-254);
@@ -265,7 +267,7 @@ function costume(r,rig){
  const [l,h,f]=faces[id]||faces[96],y=side?ey:f;
  const p={image,id,d,side,back,broad,fur,cloth,trim,skin,
   shoulder:y+(broad?39:37),span:side?21:broad?37:30,neck:y+23,
-  lip:[side?256-ex+6:(l+h)/2,y+(id===183?14:11)]};
+  lip:rig.landmarks?.(id,d,0,true).lip??[side?256-ex+6:(l+h)/2,y+(id===183?14:11)]};
  group.set(key,p);return p
 }
 function arcStroke(c,x,y,a,b,u,v,w,color){
@@ -277,7 +279,7 @@ function shape(c,fill,line,w=1){
 // Sleeve, wrist, knuckles and opposing thumb are painted independently.
 // The elbow is the outside intersection of the two arm circles. A near-straight
 // reach follows its own continuous arc instead of swapping bend direction.
-function brushArm(c,p,sx,sy,wx,wy,bend,q,{open=0,turn=0,glove=false,cuff=true}={}){
+export function brushArm(c,p,sx,sy,wx,wy,bend,q,{open=0,turn=0,glove=false,cuff=true,elbow}={}){
  const {cloth,trim,skin,broad,fur,side,image}=p;
  const dx=wx-sx,dy=wy-sy,reach=Math.max(1,Math.hypot(dx,dy)),bone=broad?41:36;
  const h=Math.sqrt(Math.max(3,bone*bone-reach*reach*.25));
@@ -285,11 +287,11 @@ function brushArm(c,p,sx,sy,wx,wy,bend,q,{open=0,turn=0,glove=false,cuff=true}={
  // The visible length shortens in depth instead of flipping across the eyes.
  const sideBend=side?-1:bend;
  const raised=sweep(17,-19,dy);
- const ex=side?mix(sx,wx,.40)-Math.min(16,4+Math.max(dy,0)*.17):
+ const ex=elbow?elbow[0]:side?mix(sx,wx,.40)-Math.min(16,4+Math.max(dy,0)*.17):
    mix(mix(sx,wx,.45),sx+sideBend*(17+8*raised),.48)+sideBend*(Math.min(9,h*.31)+Math.cos(q+.18)*1.5);
- const ey=side?mix(sy,wy,.52)+Math.min(29,11+h*.51):
+ const ey=elbow?elbow[1]:side?mix(sy,wy,.52)+Math.min(29,11+h*.51):
    Math.max(sy+8,mix(sy,wy,.49)+Math.max(3,h*.61)+3.8*Math.sin(q));
- const radius=(broad?11.6:8.9)+(fur?1.8:0);
+ const radius=elbow?11:(broad?11.6:8.9)+(fur?1.8:0);
  const lower=glove?'#714a33':skin;
  const sleeves={96:['#c19870','#fdf2cb'],97:['#b9916b','#f6e7c0'],99:['#cea678','#fff1cc'],101:['#574937','#d7bf8f'],102:['#d99765','#ffd5a1'],124:['#b58f61','#f5deb4'],128:['#6a5638','#e8d5a3'],130:['#d59b72','#f0bf85'],131:['#b1835d','#ebd2a2'],134:['#bc9671','#fff1bb'],135:['#aa824d','#f7db98'],183:['#4b4933','#93815d']};
  const [sleeve,hem]=sleeves[p.id]||[cloth,trim];
@@ -404,7 +406,7 @@ function crown(c,p,rig,action,u,nod,drop=0,eyes=0){
  c.lineTo(128+collar,n+5);c.quadraticCurveTo(128,n+17,128-collar,n+5);c.lineTo(l,n-14);c.closePath();c.clip();
  c.drawImage(image,0,0);
  if(!back&&rig.pose){
-  const a=rig.pose(action,id,u,side?3:0);a.shut=eyes;
+  const a=rig.pose(action,id,u,side?3:0);a.shut=eyes;a.sourceDir=d;
   rig.faceMotion(c,id,side?3:0,action,u,a)
  }
  c.restore()
@@ -693,6 +695,7 @@ export function routineFrame(input,time=0,rig=globalThis.BantuNpcArt){
  const duration=routineDuration(action)??rig?.duration?.(action)??2;
  const t=((time%duration)+duration)%duration,u=t/duration;
  const expressive=['greet','talk','focus','happy','surprise','sad','hurt'].includes(action);
+ if(role===183&&action==='greet'&&rig?.draw)return local(base,t,action,dir,role,rig);
  if(!expressive&&!['work','walk','run','lock','bed','sleep','wake','eat','rest','snack','sip'].includes(action))return local(base,t,action,dir,role,rig);
  // Reuse a private scratch surface per base. Consumers draw synchronously,
  // so even four-direction sheet export retains a bounded memory footprint.

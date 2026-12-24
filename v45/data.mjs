@@ -23,12 +23,15 @@ export function getDex(){
 async function template(id){
  if(id!=='index'&&!/^[WI]\d\d$/.test(id))throw Error('地區代碼無效');
  if(studio)return read('/workshop/world-v24/'+id+'.json?v=49a');
+ if(!globalThis.DecompressionStream)return read(url('regions/'+id+'.json'));
  world??=fetch(url('world.gz?v=49a')).then(check).then(async r=>{
-  const stream=r.body.pipeThrough(new DecompressionStream('gzip'));
-  return new Response(stream).json()
+  const data=new Uint8Array(await r.arrayBuffer());
+  if(data[0]!==31||data[1]!==139)return JSON.parse(new TextDecoder().decode(data));
+  if(!globalThis.DecompressionStream)throw Error('此瀏覽器無法解壓地圖');
+  return new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
  }).catch(e=>{world=null;throw e});
  const data=(await world)[id];if(!data)throw Error('地圖尚未開放');
- return structuredClone(data)
+ return globalThis.structuredClone?structuredClone(data):JSON.parse(JSON.stringify(data))
 }
 export const getIndex=()=>template('index'),getMap=id=>template(id);
 const redrawn=new Set(['010','011','012','019','020','029','030','031','213','214','215','216','248']);

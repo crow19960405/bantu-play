@@ -1,8 +1,10 @@
+import {reference,register} from './proportions.mjs';
+import {paintExpression} from './expression.mjs';
 export const PRESET_KEY='bantu-character-preset-v1';
-export const DEFAULT={version:3,name:'旅人',gender:'male',body:'standard',hair:0,hairColor:'chestnut',skin:'warm',eyes:'amber',face:'natural',faceShape:'natural',eyeShape:'natural',nose:'natural',mouth:'natural',ears:'natural',top:'vest',outfit:'sage',bottom:'breeches',bottomColor:'brown',shoes:'boots',shoeColor:'brown',suit:'none',hat:'none',back:'none',accessory:'none'};
+export const DEFAULT={version:3,name:'旅人',gender:'male',body:'standard',hair:10,hairColor:'chestnut',skin:'warm',eyes:'amber',face:'natural',faceShape:'natural',eyeShape:'natural',nose:'natural',mouth:'natural',ears:'natural',top:'vest',outfit:'teal',bottom:'long',bottomColor:'brown',shoes:'boots',shoeColor:'brown',suit:'none',hat:'none',back:'trailPack',accessory:'none'};
 export const OPTIONS={
  gender:{male:'男性',female:'女性'},body:{standard:'標準',slim:'纖細',sturdy:'健壯',petite:'嬌小',tall:'高挑'},
- hair:['原型髮型','雙束長髮','鮑伯短髮','編髮','波浪中長髮','高馬尾','俐落後梳','低髮髻','直順長髮','蓬鬆捲髮'],
+ hair:['原型髮型','雙束長髮','鮑伯短髮','編髮','波浪中長髮','高馬尾','俐落後梳','低髮髻','直順長髮','蓬鬆捲髮','曦原旅人'],
  faceShape:{natural:'自然臉型',round:'圓臉',oval:'鵝蛋臉',angular:'方下顎',heart:'心形臉',long:'長臉'},
  eyeShape:{natural:'自然眼',round:'圓眼',narrow:'細長眼',wide:'明亮大眼',sleepy:'柔和垂眼',sharp:'俐落上揚眼'},
  nose:{natural:'自然鼻',button:'小巧鼻',defined:'立體鼻',straight:'直鼻',upturned:'微翹鼻'},
@@ -13,7 +15,7 @@ export const OPTIONS={
  shoes:{boots:'旅行靴',low:'繫帶皮鞋',cloth:'布面短鞋',riding:'高筒騎行靴'},
  suit:{none:'自由搭配',traveler:'旅人套服',herbalist:'藥草師套服',guard:'暖陶守衛套服',sailor:'蒼瀾水手套服',woodsman:'林地採集套服',courier:'郵差旅行套服'},
  hat:{none:'不戴帽',straw:'編織草帽',cap:'暖陶布帽',hood:'森林風帽',beret:'蒼藍貝雷帽'},
- back:{none:'無背部配飾',pack:'旅行背包',cape:'葉紋披風',satchel:'皮革旅行挎包',cloak:'深青旅行披風'},
+ back:{none:'無背部配飾',pack:'旅行背包',cape:'葉紋披風',satchel:'皮革旅行挎包',cloak:'深青旅行披風',trailPack:'探索背包',groveCape:'翠綠披風',sprout:'芽光生態瓶'},
  bottomColor:{brown:['原色',[125,93,61]],olive:['橄欖綠',[97,110,69]],navy:['靛藍',[69,88,120]],charcoal:['炭灰',[69,65,61]],sand:['亞麻色',[177,149,105]],wine:['莓紅',[134,74,74]]},
  shoeColor:{brown:['原色',[120,83,55]],ink:['深棕',[73,52,41]],sand:['砂岩色',[166,132,84]],olive:['橄欖綠',[96,105,66]],navy:['深藍',[68,83,106]]},
  hairColor:{chestnut:['栗棕',[130,86,59]],ink:['墨黑',[60,51,48]],gold:['蜂蜜金',[182,136,73]],silver:['霜灰',[144,141,136]],auburn:['紅棕',[149,72,51]],ash:['霧棕',[113,105,91]],sand:['亞麻金',[196,167,115]],copper:['赤銅',[159,92,57]]},
@@ -37,23 +39,65 @@ export async function loadArt({createCanvas=cv,loadImage=load,manifest}={}){
  return {catalog,images,createCanvas};
 }
 // Eye centres, nose, lips and near ear registered on a 120-unit plate.
-// Western/eastern heads use mirrored coordinates, except the hand-painted native head.
+// Left and right landmarks use the actual painting for each direction.
 const FRONT=[
- [45,75,84,60,94,60,102,98,88],[48,79,64,63,76,63,85,94,74],
- [46,80,76,63,89,63,101,95,84],[44,80,77,62,88,62,96,96,84],
+ [45,75,84,60,94,60,102,98,88],[48,77,64,63,76,63,84,94,74],
+ [48,79,77,63,90,63,101,95,84],[45,79,77,62,88,62,96,96,84],
  [44,79,76,62,87,62,96,94,83],[43,75,80,59,90,59,99,95,85],
  [44,81,66,63,76,63,84,100,73],[43,79,64,61,75,61,83,96,73],
- [42,80,62,62,73,62,82,98,72],[45,77,68,61,78,61,86,96,76]
+ [44,79,62,62,73,62,82,98,72],[46,77,68,61,78,61,86,96,76]
 ];
-const PROFILE=[
- [38,0,78,23,88,30,97,66,89],[33,0,61,18,73,25,83,67,72],
- [30,0,74,15,85,20,98,62,86],[29,0,61,16,70,24,79,65,69],
- [28,0,73,16,81,23,94,61,82],[31,0,77,16,86,23,98,62,86],
- [26,0,62,9,72,17,81,64,69],[33,0,58,17,68,24,80,65,68],
- [28,0,57,14,67,21,77,62,65],[36,0,63,21,73,28,83,68,73]
+const LEFT=[
+ [76,155,45,174,64,195,133,177],[64,122,34,140,50,165,134,142],
+ [56,149,28,171,43,199,124,174],[53,122,30,138,46,155,131,136],
+ [55,146,31,164,47,188,122,162],[56,154,32,173,49,196,124,170],
+ [52,124,18,143,41,162,129,139],[62,116,33,138,52,158,130,136],
+ [54,114,22,134,43,155,125,131],[69,126,41,146,61,166,135,143]
 ];
+const RIGHT=[
+ [179,155,203,174,184,193,124,177],[180,122,209,140,197,165,113,142],
+ [187,149,216,171,200,199,116,174],[182,122,208,138,189,155,103,136],
+ [189,143,211,161,196,183,116,159],[185,151,210,171,194,196,115,168],
+ [185,124,214,143,195,162,108,139],[181,116,210,138,190,158,108,136],
+ [184,114,211,134,195,155,112,131],[183,126,211,146,193,166,114,143]
+];
+// Registration points use the unscaled directional paintings. Both profiles
+// are individually measured to keep the eyes and ear jewellery aligned.
+const original52={
+ male:[
+  [413,407,160,263,235,211,293,212,322,318,273,212,380],
+  [440,405,115,null,225,63,279,101,312,255,257,185,375],
+  [417,410,0,null,0,0,0,0,0,0,0,192,387],
+  [432,411,328,null,224,379,277,339,312,184,257,269,375]
+ ],
+ female:[
+  [428,418,170,282,231,226,282,227,315,327,278,226,375],
+  [436,416,115,null,220,64,270,100,303,248,249,181,361],
+  [415,411,0,null,0,0,0,0,0,0,0,205,383],
+  [429,419,326,null,223,379,273,343,310,188,248,255,362]
+ ]
+};
 export function features(s,d){
- const [a,b,y,n,z,m,t,e,r]=(d===0?FRONT:PROFILE)[s.hair],flip=x=>d===3?1-x/120:x/120;
+ const f=paintedMarks(s,d);
+ if(d===2)f.eyes=[];
+ if(d===0)f.grid=reference(s,f);
+ return f
+}
+function paintedMarks(s,d){
+ if(s.hair===10){
+  const [w,h,a,b,y,n,z,m,t,e,r,neck,chin]=original52[s.gender][d];
+  return {eyes:(b==null?[a]:[a,b]).map(v=>v/w),y:y/h,n:n/w,z:z/h,m:m/w,t:t/h,ear:e/w,r:r/h,neck:neck/w,chin:chin/h}
+ }
+ // The old profile plates are independently drawn, not reflections.
+ // Measure their visible eye and near ear on the actual right/left plates.
+ if(d===1||d===3){
+  const female=s.gender==='female'&&s.hair===0;
+  const [eye,cy,nose,nY,lip,lY,ear,earY]=female?
+   (d===1?[61,160,36,182,49,201,123,183]:[189,160,211,180,200,201,131,182]):
+   (d===1?LEFT:RIGHT)[s.hair];
+  return {eyes:[eye/240],y:cy/240,n:nose/240,z:nY/240,m:lip/240,t:lY/240,ear:ear/240,r:earY/240}
+ }
+ const [a,b,y,n,z,m,t,e,r]=FRONT[s.hair],flip=x=>x/120;
  return {eyes:d===0?[a/120,b/120]:[flip(a)],y:y/120,n:flip(n),z:z/120,m:flip(m),t:t/120,ear:flip(e),r:r/120};
 }
 function colorize(art,img,settings,{head=false,direction=0,style=0,bodyFull=false,cut=0}={}){
@@ -77,7 +121,7 @@ function colorize(art,img,settings,{head=false,direction=0,style=0,bodyFull=fals
   // Grade the painted chestnut midtone against a fixed reference. Subtracting the
   // selected dye's own luminance would make all the neutral shades nearly equal.
   const front=direction===0;
-  const centre=front?.5:direction===1?marks.eyes[0]:1-marks.eyes[0];
+  const centre=front?marks.grid.center:direction===2?0:direction===1?marks.eyes[0]:1-marks.eyes[0];
   const dr=front?nx-centre:near-centre;
   const zone=(dr/(front?.32:.23))**2+((faceY-marks.y-.066)/.21)**2;
   const earX=front?marks.ear-.5:direction===1?marks.ear:1-marks.ear;
@@ -104,7 +148,7 @@ function faceDetails(q,box,d,s){if(d===2)return;const {x,y,w,h}=box,f=features(s
  const eyes=f.eyes.map(v=>x+w*v);
  // Tiny painted noses have few source pixels. Add a style-specific bridge and tip
  // inside the front-facing plate, keeping profile silhouette work in headWarp.
- if(d===0&&s.nose!=='natural'){
+ if(d===0&&s.nose!=='natural'&&s.hair!==10){
   const [rise,span,bend,offset]={
    button:[.005,.018,.019,.004],defined:[.052,.029,.023,.003],
    straight:[.046,.014,.009,0],upturned:[.007,.025,-.018,-.009]
@@ -114,7 +158,7 @@ function faceDetails(q,box,d,s){if(d===2)return;const {x,y,w,h}=box,f=features(s
   q.beginPath();q.moveTo(-w*span*.32,-h*rise);q.quadraticCurveTo(-w*span*.56,-h*rise*.34,-w*span,0);
   q.quadraticCurveTo(0,h*bend,w*span,0);q.stroke();q.restore();
  }
- if(s.mouth!=='natural'&&d===0){
+ if(s.mouth!=='natural'&&d===0&&s.hair!==10){
   const [length,arc,thickness]={smile:[.054,.028,.011],small:[.024,.007,.009],wide:[.070,.011,.010],soft:[.038,.004,.008],pout:[.033,.016,.018]}[s.mouth];
   const mx=x+w*f.m,my=y+h*f.t;
   q.save();q.lineCap='round';q.lineWidth=Math.max(.87,w*thickness);
@@ -124,7 +168,7 @@ function faceDetails(q,box,d,s){if(d===2)return;const {x,y,w,h}=box,f=features(s
  }
  if(s.face==='freckles'||s.face==='rosy'||s.face==='sun'||s.face==='beauty'){q.save();q.fillStyle=s.face==='freckles'?'#a96c496f':'#d97b644e';
  for(const a of eyes){const xx=a+(d===1?.03:d===3?-.03:0)*w;if(s.face==='beauty'){if(a===eyes[0]){q.fillStyle='#795741';q.beginPath();q.arc(xx+w*.055,ey+h*.09,Math.max(1,w*.016),0,6.283);q.fill()}}else if(s.face==='rosy'||s.face==='sun'){q.beginPath();q.ellipse(xx,ey+h*.12,w*(s.face==='sun'?.085:.052),h*.032,0,0,Math.PI*2);q.fill()}else for(let k=0;k<3;k++){q.beginPath();q.arc(xx+(k-1)*w*.024,ey+h*.11+(k%2)*h*.018,Math.max(.6,w*.006),0,Math.PI*2);q.fill()}}q.restore()}
- if(s.accessory==='glasses'){q.save();q.strokeStyle='#735b45';q.lineWidth=Math.max(1,w*.017);for(const ex of eyes){q.beginPath();q.ellipse(ex,ey,w*.092,h*.065,0,0,Math.PI*2);q.stroke()}if(d===0){q.beginPath();q.moveTo(eyes[0]+w*.092,ey);q.quadraticCurveTo((eyes[0]+eyes[1])/2,ey-h*.026,eyes[1]-w*.092,ey);q.stroke()}q.restore()}
+
 }
 function neckAccessory(q,x,y,w,d,s){if(s.accessory==='scarf'){q.save();q.fillStyle='#8f4d3d';q.strokeStyle='#583a2f';q.lineWidth=1;let k=w*.24;q.beginPath();q.ellipse(x,y+1,k,w*.075,.03,0,Math.PI*2);q.fill();q.stroke();q.fillStyle='#bb7657';q.beginPath();q.ellipse(x,y-1,k*.92,w*.036,0,0,Math.PI*2);q.fill();if(d!==2){q.fillStyle='#a95d47';q.beginPath();q.moveTo(x+w*.14,y);q.lineTo(x+w*.23,y+w*.30);q.lineTo(x+w*.04,y+w*.24);q.closePath();q.fill();q.stroke()}q.restore()}else if(s.accessory==='brooch'&&d!==2){q.save();const dx=d===0?w*.12:d===1?-w*.04:w*.04;let r=w*.065;q.fillStyle='#684831';q.beginPath();q.arc(x+dx,y+w*.14,r,0,Math.PI*2);q.fill();q.fillStyle='#d3aa60';q.beginPath();q.arc(x+dx,y+w*.14,r*.75,0,Math.PI*2);q.fill();q.fillStyle='#fff1bb';q.beginPath();q.arc(x+dx-r*.23,y+w*.14-r*.21,r*.25,0,Math.PI*2);q.fill();q.restore()}}
 const buildCanvas=(art,w,h)=>{const c=art.createCanvas(w,h);c.width=w;c.height=h;return c};
@@ -151,7 +195,7 @@ function headWarp(art,im,s,d,blink=false){
  }
  if(s.faceShape!=='natural'){
   const [a,b]={heart:[.74,.99],long:[.91,1.18],oval:[.86,1.07],angular:[1.26,1],round:[1.21,.94]}[s.faceShape];
-  fields.push([front?.5:f.m,f.t,.42,.22,a,b,0]);
+  fields.push([front?f.grid.center:f.m,f.t+.012,front?f.grid.fifth*2.83:.36,Math.min(.203,f.t-f.y+.017),a,b,0]);
  }
  // Sub-pixel displacement keeps small facial changes visible. Sample premultiplied
  // colours so that translucent outlines cannot pull black into a painted edge.
@@ -193,39 +237,29 @@ function composeModular(art,input,d,pose){
  if(art.catalog.mirrorTorso?.[s.gender]?.[d]?.includes(pose)){
   const c=buildCanvas(art,im.width,im.height),cq=c.getContext('2d');cq.drawImage(body,0,0);cq.clearRect(0,cut-1,im.width,im.height-cut+1);cq.save();cq.translate(im.width,0);cq.scale(-1,1);cq.drawImage(body,0,cut-1,im.width,im.height-cut+1,0,cut-1,im.width,im.height-cut+1);cq.restore();body=c;
  }
- const skinShape=['faceShape','eyeShape','nose','mouth','ears'].some(k=>s[k]!=='natural'),newHead=s.hair!==0||skinShape||s.skin!=='warm'||s.eyes!=='amber'||s.face!=='natural'||['glasses','leafpin','earring'].includes(s.accessory);
- let hw=p.headWidth*sc*sx,hh=cut*sc*sy,hx=hc-hw/2,hy=top,head=null;const hl=Math.max(0,Math.floor(p.headCenter-p.headWidth*.62)),hr=Math.min(im.width,Math.ceil(p.headCenter+p.headWidth*.62)),headCropW=hr-hl;
- if(newHead){
- let hi;if(s.hair===0){hi=buildCanvas(art,headCropW,cut+4);hi.getContext('2d').drawImage(im,hl,0,headCropW,cut+4,0,0,headCropW,cut+4)}else hi=art.images['head-'+s.hair+'-'+d+'.webp'];
- if(!hi)throw Error('髮型素材缺失');
- head=headWarp(art,colorize(art,hi,s,{head:true,direction:d,style:s.hair}),s,d,(blink||pose===15)&&s.hair!==0);
- const shape={natural:1,round:1.09,oval:.93,angular:1.06,heart:.97,long:.89}[s.faceShape];if(s.hair===0){hw=headCropW*sc*sx*shape;hh=(cut+4)*sc*sy;hx=hc-((p.headCenter-hl)*sc*sx*shape);hy=cy-hh+4*sc*sy}
- else{
-  const side=d===1||d===3;
-  // Match painted chin to the neck and allow braids to overlap the shoulders.
-  const neck=[0,.77,.92,.86,.93,.94,.88,.88,.85,.87][s.hair];
-  hw=p.headWidth*sc*sx*(s.hair>=3?1.09:1.04)*shape;
-  hh=Math.min(hw*head.height/head.width/shape,(cy-1)/neck);
-  hw=Math.min(hw,hh*head.width/head.height*shape*1.10);
-  hy=cy-hh*neck+5;
-  hx=hc-hw*(side?(d===1?.535:.465):.5);
- }
- }
+ const plate=headPlate(art,s,d),head=plate.head;
+ const hl=Math.max(0,Math.floor(p.headCenter-p.headWidth*.62)),hr=Math.min(im.width,Math.ceil(p.headCenter+p.headWidth*.62)),headCropW=hr-hl;
+ const scale=(cut*sc*sy)/(s.hair===10?72:74);
+ const hw=plate.headW*scale,hh=plate.headH*scale,hx=hc+plate.headX*scale,hy=cy-plate.headH*scale*(s.hair===10?features(s,d).chin:74/plate.headH)+3;
  const bw=Math.max(45,p.headWidth*sc*sx*.79),moving=[1,2,3,4,5,6,8,9,10,11].includes(pose),phase=[1,4,8,9].includes(pose)?1:[2,5,10,11].includes(pose)?-1:0,headSway=moving?phase*.024:0;
  function pivot(x,y,angle,draw){q.save();q.translate(x,y);q.rotate(angle);q.translate(-x,-y);draw();q.restore()}
- function backLayer(){if(s.back==='none')return;const a=art.images['back-'+s.back+'-'+d+'.webp'];if(!a)return;const cape=['cape','cloak'].includes(s.back);let w=bw*(s.back==='cloak'?1.49:cape?1.38:s.back==='satchel'?.91:1.04)*(d===1||d===3?.78:1),h=w*a.height/a.width;const x=hc-w/2+(d===1?bw*.36:d===3?-bw*.36:0);let y=cy+5;if(cape){h=Math.min(306-cy,Math.max(h,(309-cy)*.55));y-=4}pivot(hc,cy+4,cape?headSway*3.1:headSway*.45,()=>q.drawImage(a,x,y,w,h));}
+ function backLayer(){if(s.back==='none')return;const a=art.images[s.back+'-'+d+'.webp']||art.images['back-'+s.back+'-'+d+'.webp'];if(!a)return;const cape=['cape','cloak','groveCape'].includes(s.back);let w=bw*(s.back==='cloak'?1.49:cape?1.38:s.back==='satchel'?.91:1.04)*(d===1||d===3?.78:1),h=w*a.height/a.width;const x=hc-w/2+(d===1?bw*.36:d===3?-bw*.36:0);let y=cy+5;if(cape){h=Math.min(306-cy,Math.max(h,(309-cy)*.55));y-=4}pivot(hc,cy+4,cape?headSway*3.1:headSway*.45,()=>q.drawImage(a,x,y,w,h));}
  if(s.back!=='none'&&d!==2)backLayer();
- if(newHead){const c=buildCanvas(art,im.width,im.height),cq=c.getContext('2d');cq.drawImage(body,0,0);cq.clearRect(hl,0,headCropW,cut-(s.hair===0?1:4));
+ {const c=buildCanvas(art,im.width,im.height),cq=c.getContext('2d');cq.drawImage(body,0,0);cq.clearRect(hl,0,headCropW,cut-(s.hair===0?1:4));
  if(s.hair!==0){
   // Remove the old bob tips outside the neck. Keep the collar and raised hands.
   const radius=p.headWidth*(d===1||d===3?.166:.23);
   cq.clearRect(hl,cut-4,p.headCenter-radius-hl,7);
   cq.clearRect(p.headCenter+radius,cut-4,hr-p.headCenter-radius,7);
- }q.drawImage(c,left,top,iw,ih)}else q.drawImage(body,left,top,iw,ih);
- if(s.back!=='none'&&(d===2||(['cape','cloak'].includes(s.back)&&d===0)))backLayer();
- if(['cape','cloak'].includes(s.back)&&d===0&&[12,13,14,15,18,19].includes(pose)){const hands=buildCanvas(art,im.width,im.height),hq=hands.getContext('2d');hq.drawImage(body,0,0);const a=hq.getImageData(0,0,im.width,im.height),buf=a.data;for(let y=0;y<im.height;y++)for(let x=0;x<im.width;x++){const i=(y*im.width+x)*4,R=buf[i],G=buf[i+1],B=buf[i+2];if(y<cut-3||y>cut+(im.height-cut)*.49||!(R>145&&R-G>12&&R-G<80&&G-B>12&&G-B<76&&G>84))buf[i+3]=0}hq.putImageData(a,0,0);q.drawImage(hands,left,top,iw,ih)}
- if(['pack','satchel'].includes(s.back)&&d===0){q.save();q.lineCap='round';q.strokeStyle='#76543d';q.lineWidth=3.2;for(const sign of [-1,1]){q.beginPath();q.moveTo(hc+sign*bw*.29,cy+5);q.lineTo(hc+sign*bw*.32,cy+(309-cy)*.32);q.stroke()}q.restore()}
- if(newHead)pivot(hc,cy,headSway,()=>{q.drawImage(head,hx,hy,hw,hh);faceDetails(q,{x:hx,y:hy,w:hw,h:hh,style:s.hair},d,s);faceAccessory(q,hx,hy,hw,hh,d,s)});
+ }q.drawImage(c,left,top,iw,ih)}
+ if(s.back!=='none'&&(d===2||(['cape','cloak','groveCape'].includes(s.back)&&d===0)))backLayer();
+ if(['cape','cloak','groveCape'].includes(s.back)&&d===0&&[12,13,14,15,18,19].includes(pose)){const hands=buildCanvas(art,im.width,im.height),hq=hands.getContext('2d');hq.drawImage(body,0,0);const a=hq.getImageData(0,0,im.width,im.height),buf=a.data;for(let y=0;y<im.height;y++)for(let x=0;x<im.width;x++){const i=(y*im.width+x)*4,R=buf[i],G=buf[i+1],B=buf[i+2];if(y<cut-3||y>cut+(im.height-cut)*.49||!(R>145&&R-G>12&&R-G<80&&G-B>12&&G-B<76&&G>84))buf[i+3]=0}hq.putImageData(a,0,0);q.drawImage(hands,left,top,iw,ih)}
+ if(['pack','satchel','trailPack','sprout'].includes(s.back)&&d===0){q.save();q.lineCap='round';q.strokeStyle='#76543d';q.lineWidth=3.2;for(const sign of [-1,1]){q.beginPath();q.moveTo(hc+sign*bw*.29,cy+5);q.lineTo(hc+sign*bw*.32,cy+(309-cy)*.32);q.stroke()}q.restore()}
+ pivot(hc,cy,headSway,()=>{q.drawImage(head,hx,hy,hw,hh);
+  q.save();q.translate(hx,hy);q.scale(scale,scale);q.translate(-plate.headX,-plate.headY);
+  const eyelid='rgb('+[251,206,165].map((v,i)=>Math.round(v*OPTIONS.skin[s.skin][i+1])).join(',')+')';
+  paintExpression(q,{studio:{...plate,s,eyelid},side:d===1?-1:d===3?1:0,back:d===2,blink:blink||pose===15?1:0});
+  q.restore()});
  neckAccessory(q,hc,cy,p.headWidth*sc*sx,d,s);smallNeckAccessory(q,hc,cy,bw,d,s);
  if(s.hat!=='none'){const a=art.images['hat-'+s.hat+'-'+d+'.webp'];if(s.hat==='hood'){const w=p.headWidth*sc*sx*1.38,h=Math.min(hh*1.13,w*a.height/a.width),y=Math.max(3,cy-h+9);const previous=buildCanvas(art,256,320);previous.getContext('2d').drawImage(out,-64,-64);pivot(hc,cy,headSway,()=>q.drawImage(a,hc-w/2,y,w,h));if(d!==2){q.save();q.beginPath();q.ellipse(hc+(d===1?-w*.15:d===3?w*.15:0),y+h*.66,w*(d===0?.33:.25),h*.29,0,0,6.283);q.clip();q.drawImage(previous,0,0);q.restore()}}else{const w=p.headWidth*sc*sx*(s.hat==='straw'?1.38:1.15),h=Math.min(w*a.height/a.width,Math.max(35,hh*.67));pivot(hc,cy,headSway,()=>q.drawImage(a,hc-w/2,Math.min(hy+hh*.27-h*.62,hy+hh*(features(s,d).y-.08)-h),w,h))}}
  // Keep the same ground line across views even with a wide hat or swinging cloak.
@@ -238,9 +272,7 @@ function composeModular(art,input,d,pose){
  const factor=Math.min(1,247/(hi-lo+1),305/(down-up+1));
  const ox=Math.min(251-factor*hi,Math.max(4-factor*lo,128-factor*192));
  rq.drawImage(out,ox,309-factor*(down+1),out.width*factor,out.height*factor);
- const native=s.hair===0&&!newHead;
- const lx=native?left+hl*sc*sx:hx,ly=native?top:hy,lw=native?headCropW*sc*sx:hw,lh=native?(cut+4)*sc*sy:hh;
- result.faceBox={x:ox+factor*(64+lx),y:309+factor*(64+ly-down-1),w:factor*lw,h:factor*lh};
+ result.faceBox={x:ox+factor*(64+hx),y:309+factor*(64+hy-down-1),w:factor*hw,h:factor*hh};
  return result
 }
 function faceAccessory(q,x,y,w,h,d,s){if(d===2)return;q.save();const f=features(s,d),ex=x+w*f.ear,ey=y+h*(f.r+.07);if(s.accessory==='earring'){q.strokeStyle='#6a4b30';q.lineWidth=1.5;q.fillStyle='#d3a754';q.beginPath();q.ellipse(ex,ey,w*.023,h*.035,0,0,6.283);q.fill();q.stroke();q.fillStyle='#f7e2a5';q.beginPath();q.arc(ex-w*.007,ey-h*.012,w*.007,0,6.283);q.fill()}else if(s.accessory==='leafpin'){q.translate(x+w*(d===1?.42:.72),y+h*.27);q.rotate(-.6);q.fillStyle='#647f58';q.strokeStyle='#cfbd7c';q.lineWidth=1.3;q.beginPath();q.ellipse(0,0,w*.1,h*.028,0,0,6.283);q.fill();q.stroke();q.strokeStyle='#e1ce9a';q.beginPath();q.moveTo(-w*.075,0);q.lineTo(w*.075,0);q.stroke()}q.restore()}
@@ -261,12 +293,17 @@ export function npcPoseAt(action,time){const row=NPC_MOTION[action]||NPC_MOTION.
 export function headPlate(art,s,d){
  const k=s.hair,side=d===1||d===3,back=d===2;
  const key=avatarFrameKey(art.catalog,s.gender,d,0),p=art.catalog.frames[key];
- const chin=(
+ const painted52=k===10,anchors=painted52?features(s,d):null;
+ const chin=painted52?anchors.chin:(
   back ? [1,.80,.94,.73,.94,.92,.79,.78,.79,.79] :
   side ? [.94,.80,.95,.73,.91,.92,.78,.78,.77,.79] :
   [.94,.82,.99,.91,.89,.92,.82,.82,.81,.84]
  )[k];
  let src=art.images['head-'+k+'-'+d+'.webp'],centre=.5;
+ if(painted52){
+  src=art.images[(s.gender==='female'?'braided':'traveler')+'-'+d+'.webp'];
+  centre=anchors.neck;
+ }
  if(k===0){
   const l=Math.max(0,Math.floor(p.headCenter-p.headWidth*.62)),r=Math.min(p.w,Math.ceil(p.headCenter+p.headWidth*.62));
   src=buildCanvas(art,r-l,p.cut+4);
@@ -275,10 +312,11 @@ export function headPlate(art,s,d){
   q.beginPath();q.moveTo(0,0);q.lineTo(w,0);q.lineTo(w,h*.88);
   q.quadraticCurveTo(w*.48,h*(back?1.11:1.09),0,h*.88);q.closePath();q.clip();
   q.drawImage(art.images[key],l,0,w,h,0,0,w,h);
- }else if(side)centre=d===1?[.5,.47,.48,.426,.475,.46,.50,.47,.46,.49][k]:[.5,.53,.52,.574,.525,.54,.50,.53,.54,.51][k];
- const painted=headWarp(art,colorize(art,src,s,{head:true,direction:d,style:k}),s,d);
+ }else if(side&&!painted52)centre=d===1?[.5,.47,.48,.426,.475,.46,.50,.47,.46,.49][k]:[.5,.53,.52,.574,.525,.54,.50,.53,.54,.51][k];
+ const neutral=s.hairColor==='chestnut'&&s.skin==='warm'&&s.eyes==='amber';
+ const painted=headWarp(art,neutral?src:painted52?colorize52(art,src,s,d):colorize(art,src,s,{head:true,direction:d,style:k}),s,d);
  const head=buildCanvas(art,painted.width,painted.height),q=head.getContext('2d'),w=head.width,h=head.height;
- const jaw={natural:1,round:1.075,oval:.93,angular:1.053,heart:.97,long:.89}[s.faceShape];
+ // Jaw variation is confined to the lower face in headWarp.
  if([3,4,5,6,7,8,9].includes(k)){
   // Trim only the neck and painted undershirt. The outer locks may extend
   // past the shoulders, particularly in the side view of a braid.
@@ -291,6 +329,71 @@ export function headPlate(art,s,d){
  }
  q.drawImage(painted,0,0);
  faceDetails(q,{x:0,y:0,w,h},d,s.accessory==='glasses'?{...s,accessory:'none'}:s);faceAccessory(q,0,0,w,h,d,s);
- const height=74/chin,width=Math.min(100,Math.max(65,height*w/h))*jaw;
- return {head,headX:-centre*width,headY:-80,headW:width,headH:height};
+ const height=(painted52?(s.gender==='female'?73:72):74)/chin,width=height*w/h;
+ const box={head,headX:-centre*width,headY:painted52?-82:-80,headW:width,headH:height};
+ return {...box,...register(features(s,d),s,d,box)};
+}
+
+// Local contours belong to the two new paintings. They keep the face, ears,
+// brows and neck under the hanging locks in the correct dye group.
+const skinContours52={
+ male:[
+  [[119,235],[121,200],[138,202],[168,164],[177,211],[185,222],[174,187],[202,245],[229,255],[206,229],[209,178],[218,151],[243,148],[274,159],[274,192],[288,179],[300,205],[304,252],[294,271],[304,258],[304,270],[295,284],[313,267],[327,236],[341,244],[339,268],[314,301],[298,301],[282,330],[286,353],[220,402],[191,400],[138,354],[126,302],[111,306],[83,278],[81,249],[95,232],[103,265],[126,292],[119,267],[134,275]],
+  [[76,231],[73,186],[90,147],[110,139],[113,159],[102,197],[125,165],[133,182],[154,199],[169,224],[155,251],[177,226],[191,243],[183,219],[200,236],[196,265],[204,249],[203,279],[225,257],[231,235],[254,215],[271,211],[286,228],[284,261],[260,279],[267,306],[259,335],[273,318],[265,348],[178,398],[26,374],[33,244]],
+  [],[[365,231],[365,202],[350,152],[343,148],[323,169],[303,194],[301,173],[285,198],[278,223],[290,246],[272,225],[258,244],[266,222],[251,240],[254,269],[245,254],[242,280],[224,259],[209,232],[185,217],[171,221],[160,242],[168,268],[184,281],[178,305],[186,335],[173,317],[175,345],[263,395],[388,376],[406,251]]
+ ],
+ female:[
+  [[126,236],[136,186],[148,172],[149,198],[160,216],[154,185],[165,146],[182,123],[195,119],[199,167],[219,221],[229,231],[210,190],[232,219],[252,232],[233,198],[229,155],[248,179],[276,201],[260,183],[302,210],[324,218],[324,254],[310,282],[324,273],[320,291],[335,279],[348,251],[357,249],[357,272],[340,299],[313,302],[296,321],[229,386],[154,338],[135,302],[123,300],[100,278],[90,247],[98,229],[111,238],[117,270],[145,291],[128,267],[144,280],[129,257]],
+  [[75,210],[69,177],[76,142],[92,119],[100,118],[110,157],[135,190],[123,166],[160,211],[191,236],[220,243],[210,230],[227,229],[248,205],[261,206],[276,226],[274,256],[247,277],[249,310],[237,326],[244,321],[241,337],[190,370],[33,366],[35,226]],
+  [],[[358,219],[367,205],[367,171],[357,141],[340,122],[325,125],[316,153],[303,181],[305,165],[273,207],[249,229],[221,242],[222,232],[204,227],[188,216],[176,219],[164,236],[167,260],[200,290],[199,317],[217,344],[257,381],[404,370],[400,227]]
+ ]
+};
+function colorize52(art,img,s,d){
+ const w=img.width,h=img.height,c=buildCanvas(art,w,h),q=c.getContext('2d',{willReadFrequently:true});
+ const hair=OPTIONS.hairColor[s.hairColor][1],skin=OPTIONS.skin[s.skin].slice(1),iris=OPTIONS.eyes[s.eyes][1];
+ const marks=features(s,d),front=d===0,back=d===2;
+ const start=skinContours52[s.gender][d];
+ if(start.length){
+  q.beginPath();for(const [x,y] of start)q.lineTo(x,y);q.closePath();
+  q.fillStyle='#fff';q.fill();
+  if(s.gender==='female'&&!front){
+   q.globalCompositeOperation='destination-out';
+   const sign=d===1?1:-1;
+   q.lineWidth=7;q.beginPath();
+   if(sign>0){q.moveTo(194,232);q.bezierCurveTo(203,266,173,312,192,352)}
+   else{q.moveTo(253,226);q.bezierCurveTo(248,284,278,324,253,353)}
+   q.stroke()
+  }
+ }
+ const mask=q.getImageData(0,0,w,h).data;
+ q.globalCompositeOperation='source-over';q.clearRect(0,0,w,h);q.drawImage(img,0,0);
+ const source=q.getImageData(0,0,w,h),p=source.data;
+ const clamp=v=>Math.max(0,Math.min(1,v));
+ const eyeX=marks.eyes.map(v=>v*w),eyeY=marks.y*h;
+ for(let i=0;i<p.length;i+=4){
+  if(p[i+3]<4)continue;
+  const x=(i>>2)%w,y=Math.floor(i/(4*w));
+  const r=p[i],g=p[i+1],b=p[i+2],l=.3*r+.59*g+.11*b;
+  const face=mask[i+3]/255;
+  const brow=front?y>eyeY-38&&y<eyeY-10:y>eyeY-40&&y<eyeY-16;
+  const near=!back&&eyeX.some(ex=>Math.abs(x-ex)<37);
+  const contact=near&&Math.abs(y-eyeY)<21;
+  // Keep eye whites, highlights and the dark lash line outside the skin wash.
+  const dye=face*clamp((l-54)/76)*(contact&&l<160?0:1);
+  const color=clamp((l-14)/37)*clamp((254-l)/68)*Math.max(1-face,brow&&near?clamp((137-l)/62):0);
+  const eye=contact&&s.eyes!=='amber'&&eyeX.some(ex=>((x-ex)/(front?16:7))**2+((y-eyeY)/(front?15:17))**2<1);
+  for(let k=0;k<3;k++){
+   let v=p[i+k]*(1+(skin[k]-1)*dye);
+   if(s.hairColor!=='chestnut'){
+    const target=hair[k]+(l-102)*.92;
+    v+=.91*color*(Math.max(8,Math.min(252,target))-v)
+   }
+   if(eye){
+    const weight=clamp((l-25)/47)*clamp((210-l)/54);
+    v+=.95*weight*(iris[k]+(l-91)*.84-v)
+   }
+   p[i+k]=v
+  }
+ }
+ q.putImageData(source,0,0);return c
 }

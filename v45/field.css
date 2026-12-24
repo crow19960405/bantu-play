@@ -108,3 +108,5 @@
  #bt-field45 .floc45 small {display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:37vw}
 }
 @media(max-height:385px){#bt-field45 .ftell45 {bottom:calc(var(--b) + 48px);max-width:calc(100% - 310px)}}
+/* Paired field actions sit above the travel pad. */
+#bt-field45 .emotes46>button[data-f="mount006"]{margin-right:5px;padding:5px 8px}

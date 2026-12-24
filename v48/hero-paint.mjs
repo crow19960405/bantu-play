@@ -142,25 +142,43 @@ function legPiece(c,x,y,X,Y,wide,end,tones,far,skinOnly,upper,s,j){
  }
  c.restore()
 }
+// Rig units at 170 cm. On the two foreshortened views a full 1:1
+// screen-space stride would extend the near leg through the ground.
+// Preserve ground speed through the load-bearing middle of stance and
+// compress only the two ends, with a continuous tangent at the join.
+export function stanceDepth(x,scale=1,run=false){
+ const z=x/scale,t=Math.abs(z),core=8;
+ const span=(z<0?23.5:18.4)+(run?2.1:0)-core;
+ return t<=core?z:Math.sign(z)*(core+span*Math.tanh((t-core)/span))
+}
 export function leg(c,j,s,k){
  const {side,hipY,hipX,amp,girl,name,mounted,back,pose:p}=j,far=side&&s<0;
  const sit=p?.sit||0,dir=side||s;
- const restWidth=j.studio&&!mounted?(1-amp)*(p?.depth?0:1-(p?.emotion||0)):0;
+ const strength=k.strength??amp,clearance=k.clearance??amp;
+ const restWidth=j.studio&&!mounted?(k.stand??(1-strength))*(p?.depth?0:p?.anchor?1:1-(p?.emotion||0)):0;
  const x=hipX+(side?s*2:s*11.4),y=hipY-2;
  const skinOnly=girl||name==='vest';
  const trouser=j.studio?.pants||(name==='traveler'?bark:name==='strawhat'?denim:name==='vest'?charcoal:pine);
- const settle=k.plant?0:j.stop*.45;
- const toeRoll=side?k.toe*amp+settle*.29:0;
+ const activeFoot=p?.anchor?s===(side||1):s>0;
+ const settle=k.plant?0:j.stop*.32;
+ const toeRoll=side?k.toe*clearance+settle*.29:0;
  // Push off the ball of the foot. Its contact point stays at the ground
  // until the knee starts the swing. Preserve the mount's saddle registration.
  const depth=(back?-1:1)*clamp(k.x/44,-1.15,1.15);
- const ground=side?240:240+amp*depth*(j.run?13.5:11.8);
- let sole=mounted?228:ground-amp*(side?k.lift:k.lift*.63)-settle*10;
- let heel=mounted?hipX+(side?side*16:s*27):side?side*k.x*amp+s*3:s*(13+amp*(depth*.82-1.61*k.weight));
+ const ahead=(back?-1:1)*k.x;
+ const projected=side?0:stanceDepth(ahead,(j.studio?.height||170)/170,j.run);
+ const ground=240+strength*projected;
+ // A retreating heel folds toward the seat while the shin foreshortens.
+ const rise=side?k.lift:k.lift*(.5+.12*clamp(projected/16,-1,1));
+ let sole=mounted?228:ground-clearance*rise-settle*10;
+ const reach=abs(k.x),cap=j.run?55:49;
+ const stride=reach<cap?k.x:Math.sign(k.x)*(cap+10*Math.tanh((reach-cap)/10));
+ let heel=mounted?hipX+(side?side*16:s*27):side?side*stride*strength+s*3:s*(13+amp*(depth*.73-1.28*k.weight));
  if(p){
-  heel+=s*p.spread+(s>0?p.foot:0);
-  sole-=p.hop+(s>0?p.lift:0);
+  heel+=s*p.spread+(activeFoot?p.foot:0);
+  sole-=p.hop+(activeFoot?p.lift:0);
   if(side)heel+=side*7*sit;
+  if(!side&&activeFoot&&p.anchor)sole+=(back?-1:1)*6.1*p.plant;
   if(p.depth){heel+=side?side*(-17+s*p.fin*8):s*p.fin*4;sole-=8+s*p.fin*5}
  }
  // Stagger the idle feet and let the free knee soften. Preserve both
@@ -181,7 +199,7 @@ export function leg(c,j,s,k){
  // At rest the folded thigh comes to the chest. Keep the projected
  // knee above the foot, even when the shin is foreshortened.
  const qx=mix(x+dx*.52+flex*bend*dy/len,side?side*(s>0?29:21):x+s*6.5,sit);
- const raised=side?0:amp*k.lift*(back?.06:.31);
+ const raised=side?0:clearance*k.lift*(back?.065:.204);
  const qy=mix(y+dy*.52-flex*bend*dx/len-raised,side?195+s*3:202+s*2,sit);
  if(side&&girl&&amp){
   // Carry the projecting knee into the jacket's local space. The pleats
@@ -193,7 +211,7 @@ export function leg(c,j,s,k){
  }
  const low=skinOnly?(j.studio?.skin||skin):trouser;
  if(!mounted&&!p?.depth){
-  const weight=clamp(1-(k.lift*amp+settle*10+(p?.hop||0)+(s>0?p?.lift||0:0))/13)*(.46+.54*(1-amp+amp*k.weight));
+  const weight=clamp(1-(k.lift*amp+settle*10+(p?.hop||0)+(activeFoot?p?.lift||0:0))/13)*(.46+.54*(1-amp+amp*k.weight));
   if(weight>.03){
    c.save();c.globalAlpha*=weight;
    bead(c,heel+side*(4+14*sin(roll)),ground-.8+(restWidth&&!side?s*2*restWidth:0),side?16-9*abs(sin(roll)):11,2.36,'#311c1578');c.restore()
@@ -503,7 +521,7 @@ function palm(c,j,s,k,side){
 }
 function upperSleeve(c,j,ax,ay,ex,ey,dye,far,swing){
  c.save();
- const h=orient(c,ax,ay,ex,ey),r=j.girl?8.2:8.95;
+ const h=orient(c,ax,ay,ex,ey),r=j.studio?(j.girl?7.55:8.13):(j.girl?8.2:8.95);
  const wide=r+(j.girl?2.7:1.21),tight=r-1.64;
  // Gather at the shoulder and along the elbow. The compressed side of
  // the elbow carries more folds than the extended side.
@@ -568,23 +586,23 @@ export function arm(c,j,s,k){
  const {side,girl,amp,run,back,pose:p,mounted}=j;
  const far=!!(side&&s<0),sign=side||s,grip=p?.fist||0;
  const torsoYaw=s*j.torsion;
- const drive=k.drive*amp,toward=(back?-1:1)*drive;
+ const drive=k.drive*amp,toward=(back?-1:1)*drive,pace=j.pace??Number(run);
  const shoulderX=side?(far?side*5.76:-side*4.22)+side*torsoYaw*4.1:
   s*((girl?20.6:22)-(j.studio?1.4:0)-abs(j.torsion)*1.05+amp*1.15);
  const shoulderY=5.47+(side?-amp*k.recover*2.45:torsoYaw*3.18)-(p?.recoil||0)*(s>0?2.77:-.74);
  let arm=.259+.052*j.breath,fore=-.1+.11*j.rest;
  let upper=27.38,lower=24.36;
  if(side){
-  arm=mix(-.107,run?-.25:-.07,amp)+(run?.95:.70)*drive+.104*amp*k.recover;
-  fore=mix(.22,run?1.06:.32,amp)+(run?.98:.65)*drive-.12*amp*k.recover;
+  arm=mix(-.107,-.108-.171*pace,amp)+(.604+.34*pace)*drive+.092*amp*k.recover;
+  fore=mix(.22,.37+.83*pace,amp)+(.544+.213*pace)*drive-.148*amp*k.recover+.104*max(0,drive);
  }else{
   // Foreshorten the incoming forearm to show the elbow leading the
   // fist. The receding hand passes behind the hips and coat hem.
   const coming=max(0,toward),going=max(0,-toward);
-  arm+=amp*.078-(run?.16:.096)*coming-.136*going;
-  fore-=amp*.047+(run?1.21:.67)*coming-.11*going-.105*amp*k.recover;
-  upper-=abs(toward)*(run?5.4:3.96);
-  lower-=coming*(run?7.9:7.3)+going*(run?7.24:3.8)
+  arm+=amp*.078-(.096+.064*pace)*coming-.136*going;
+  fore-=amp*.047+(.67+.54*pace)*coming-.11*going-.105*amp*k.recover;
+  upper-=abs(toward)*(3.96+1.44*pace);
+  lower-=coming*(7.3+.6*pace)+going*(3.8+3.44*pace)
  }
  if(j.studio&&!mounted){
   const rest=1-amp;
@@ -614,7 +632,7 @@ export function arm(c,j,s,k){
   }else if(j.act==='sleep'){
    arm=mix(arm,.14,gain);fore=mix(fore,s>0?-2.87+.08*j.lattice:-1.73,gain)
   }else if(j.act==='attack'&&s>0){
-   upper-=4*grip;lower-=7*grip
+   upper-=(back?3.1:7.6)*grip;lower-=(back?4.6:11.2)*grip
   }
  }
  const ex=shoulderX+sign*sin(arm)*upper,ey=shoulderY+cos(arm)*upper;
@@ -624,7 +642,7 @@ export function arm(c,j,s,k){
  upperSleeve(c,j,shoulderX,shoulderY,ex,ey,dye,far,flex);
  wrist(c,j,ex,ey,x,y,dye,far,flex);
  c.save();c.translate(x,y);
- c.rotate(-sign*(fore+.12*amp*k.recover-(side?1:0)*amp*(run?.22:.093)));
+ c.rotate(-sign*(fore+.12*amp*k.recover-(side?1:0)*amp*(.093+.127*pace)));
  if(!side&&amp){const gain=1+toward*.152;c.scale(gain,gain)}
  if(!side&&s>0&&grip)c.scale(1+.34*grip,1+.34*grip);
  palm(c,j,s,k,side);c.restore()

@@ -1,3 +1,4 @@
+import {perform} from '../v52/pet-performance.mjs';
 import {flyingChest,ravenFlight,registerInk,plant,tuft,edgeInk,fringeInk,registerEyes,expression,dolphinFin} from './creature-ink.mjs';
 // V49. Keep the original painted texture at its native resolution. Moving
 // parts meet at shared cross-sections: hip/knee/hock/toe, shoulder/wrist/tip,
@@ -110,11 +111,13 @@ function arc(c,im,l,r,t,b,x0,y0,x1,y1){
   c.drawImage(im,l,t,r-l+q,b-t,l,t,r-l+q,b-t);c.restore()
 }
 export function anatomy(c,a,mode,u,x,y,scale,opt={}){
+  const result=perform(c,a,mode,u,x,y,scale,opt);
+  if(result)return result;
   const {p,d,v,rig,frames}=a;
   const raven=mode==='fly'&&(p.id==='001'||p.id==='002')&&!a.retained&&!v.singleView;
   const steps=mode==='follow'?2:1,source=frames?.[[0,1,2,1][Math.floor(((u*steps+.125)%1)*4)]]||rig?.original;
   if(!source)return null;
-  const material=raven?flyingChest(source,v,p.id):source;
+  let material=raven?flyingChest(source,v,p.id):source;
   const reverse=frames?false:opt.flip??v.flip;
   const M=measure(material,v,p,!!frames&&d===3,!!frames||!!v.singleView||!!a.retained);
   const {W,H,depth:D,span,cx,L,R,U,B,side,wing,fish,cloud,fly,ear,tail,legs,root,eyes,mass,earBase,split,flick}=M;
@@ -159,6 +162,29 @@ export function anatomy(c,a,mode,u,x,y,scale,opt={}){
   const skull=U-rise-D*gain*((sleep?.023:.012)*breath+.016*launch+.008*active*cos(2*toe-.51)-.071*rest-.033*sniff-.013*crouch);
   const nod=shoulder+D*gain*(.008*settle+.017*active*cos(toe-.32)+.011*glance+facing*(.024*launch-.019*coil));
   const bank=(side?facing*(.055*launch-.048*hit-.028*coil):.008*dab)+(air?.024*sin(wingBeat-.7):wet?.028*cos(phase):0);
+  // Compose on the source plate. Every painted eyelid and ear tuft now
+  // passes through the same bands and wing arcs as the pixels it belongs
+  // to, including at moving seams. The cached original remains untouched.
+  const blink=sleep?1:happy?.98:max(rest,hit*.95,bell((opt.time??u)%1,.63,.667,.692,.742));
+  const lids=blink>.04&&eyes.length,tufts=ear&&M.ink.ears.length;
+  if(lids||tufts){
+    if(!M.facePlate){
+      const plate=document.createElement('canvas');plate.width=W;plate.height=H;M.facePlate=plate
+    }
+    const ink=M.facePlate.getContext('2d');
+    ink.clearRect(0,0,W,H);ink.drawImage(material,0,0);
+    if(tufts)for(const e of M.ink.ears){
+      const q=life+e.sign*.31;
+      const f=gain*(.096*sin(q-.29)+.122*move*sin(phase*2-.52)+.12*launch+.084*hit+.033*breath);
+      tuft(ink,e,e.x,e.y,f,q,M.ink.tufts)
+    }
+    if(lids){
+      ink.save();ink.globalCompositeOperation='source-atop';
+      for(const z of eyes)expression(ink,z,z.x,z.y,blink,happy,life);
+      ink.restore()
+    }
+    material=M.facePlate
+  }
   if(!opt.transparent){
     c.save();c.fillStyle='rgba(33,43,27,.23)';c.beginPath();
     c.ellipse(x,y,scale*clamp(span/W*.35,.12,.32)*(1-.52*hover),scale*.034,0,0,T);c.fill();c.restore()
@@ -299,18 +325,6 @@ export function anatomy(c,a,mode,u,x,y,scale,opt={}){
     }
     band(c,material,0,W,bottom,neck,nod,by,drift+shoulder,chest);
     band(c,material,0,W,neck,root,drift+shoulder,chest,drift,belly)
-  }
-  if(ear)for(const e of M.ink.ears){
-    const q=life+e.sign*.31,lean=clamp((earBase-e.y)/max(earBase-U,1));
-    const f=gain*(.096*sin(q-.29)+.122*move*sin(phase*2-.52)+.12*launch+.084*hit+.033*breath);
-    const x=e.x+(wings?drift:nod+e.sign*lean*f*e.length*flick);
-    const ey=wings?mix(skull,belly,(e.y-U)/(root-U)):mix(skull,chest,(e.y-U)/(neck-U));
-    tuft(c,e,x,ey,f,q,M.ink.tufts)
-  }
-  const blink=sleep?1:happy?.98:max(rest,hit*.95,bell((opt.time??u)%1,.63,.667,.692,.742));
-  if(blink>.04)for(const z of eyes){
-    const ey=wings?mix(skull,belly,(z.y-U)/(root-U)):z.y<neck?mix(skull,chest,(z.y-U)/(neck-U)):mix(chest,belly,(z.y-neck)/(root-neck));
-    expression(c,z,z.x+(wings?drift:mix(nod,drift+shoulder,clamp((z.y-U)/(neck-U)))),ey,blink,happy,life);
   }
   if(raven)ravenFlight(c,M,p.id,wingBeat,true);
   opt.rider?.(true,drift+shoulder,-rise);

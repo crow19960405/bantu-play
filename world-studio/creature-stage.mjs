@@ -1,3 +1,4 @@
+import {starter} from '../v52/pet-performance.mjs';
 import {drawCel51} from '../v51/cels.mjs';
 import {jointInk} from './creature-ink.mjs';
 import {anatomy} from './creature-anatomy.mjs';
@@ -250,18 +251,19 @@ function drawStage(c,a,mode,u,x,y,scale,opts={}){
 export {drawStage};
 export function drawField(c,r,x,y,side,clock,amp,phase,run,up,flip,fade,cheer,motion={}){
   if(!r.R?.original)return null;
-  const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const reduced=!motion.preview&&globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const moving=amp>.012,d=r.v.key==='W'?flip?3:1:r.v.key==='N'?2:0;
-  const act=moving?(run?'run':'walk'):cheer>.01?'happy':'idle';
-  const cycle=moving?phase:clock/(cheer>.01?1.7:3.5);
+  const joy=motion.joy>0&&motion.joy<=1?motion.joy:0;
+  const act=joy?'happy':moving?(run?'run':'walk'):cheer>.01?'happy':'idle';
+  const cycle=joy|| (moving?phase:clock/(cheer>.01?1.85:3.5));
   const params={...motion,transparent:true,gain:amp,time:reduced?.075:clock/3.5};
   // Swimming and hovering continue with the same wave when movement
   // stops. Their clock is independent of the number of steps travelled.
   const floating=['洄游','浮游','飛行'].includes(r.p.gait);
-  const cycleTime=floating?clock/Math.max(.7,(r.p.pace||950)/1000*1.41):cycle;
+  const cycleTime=floating&&!joy?clock/Math.max(.7,(r.p.pace||950)/1000*1.41):cycle;
   c.save();c.globalAlpha*=fade;
   if(!specialActor(r)){
-    const seat=anatomy(c,{p:r.p,rig:r.R,v:r.v,d},act,(reduced?.075:cycleTime)%1,x,y-side*cheer,side,{...params,flip,reduced,anchor:r.anchor});
+    const seat=anatomy(c,{p:r.p,rig:r.R,v:r.v,d},act,(reduced?.075:cycleTime)%1,x,starter(r.p.id)?y:y-side*cheer,side,{...params,flip,reduced,anchor:r.anchor});
     c.restore();return seat;
   }
   drawStage(c,{p:r.p,rig:r.R,v:r.v,d},act,reduced?.075:cycle%1,x,y-side*cheer,side,params);

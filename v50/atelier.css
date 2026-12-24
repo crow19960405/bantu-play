@@ -134,3 +134,40 @@
  border:solid white;border-width:0 2px 2px 0;transform:rotate(45deg);
  filter:drop-shadow(0 1px 1px #34271f);
 }
+
+/* Local construction overlay. The direction and guide are never saved. */
+#app #panel #atelier50 .a50-ruler{left:3px;right:auto}
+#app #panel #atelier50 .a50-ruler[aria-pressed=true]{background:#ffe4a0;color:#203b30;border-color:#624631}
+#atelier50 #guide52{grid-column:1/-1;font-size:14px;line-height:1.44;color:#1f5748}
+#atelier50 #guide52[hidden]{display:none}
+@media(max-width:735px) and (orientation:portrait),(max-height:565px){
+ #app #panel #atelier50 .a50-ruler{top:auto;bottom:3px;left:auto;right:3px}
+ #app #panel #atelier50 .a50-zoom{font-size:13px;padding:5px 8px}
+ #atelier50 #guide52{font-size:12px;line-height:1.3}
+}
+
+/* Integrated outfit picker. The original editor occupies the other five tabs. */
+#app #panel #atelier50 nav{grid-template-columns:repeat(6,minmax(0,1fr))}
+#app #panel #atelier50 nav button{padding-inline:0;letter-spacing:0}
+#app #panel #atelier50 nav [data-tab="-1"]:not([aria-pressed=true]){color:#893b55;font-weight:bold}
+#app #panel #atelier50.using-f3 [data-reset]{visibility:hidden}
+#atelier50 .outfit524{padding:clamp(10px,2.5vh,25px) 12px;color:#355244;line-height:1.55;text-align:left}
+#atelier50 .outfit524 h3{font:700 clamp(17px,2vw,23px)/1.55 "Noto Serif TC","PMingLiU",serif;color:#542b44;margin:3px 0 15px}
+#atelier50 .outfit524 small{font-size:14px;font-weight:bold;color:#934c50;letter-spacing:.09em}
+#atelier50 .outfit524 div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#app #panel #atelier50 .outfit524 button{padding-inline:1px}
+#atelier50 .outfit524 p{font:500 15px/1.6 system-ui;margin:14px 0}
+#atelier50 .outfit524 a{font-size:14px;color:#176052;text-underline-offset:4px;pointer-events:auto}
+#app #panel .switch524{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff5dc;color:#4b392f;text-shadow:none}
+#app #panel .switch524 small{padding:4px 9px;color:#fff6e6;background:#744057;border-radius:6px;font-size:14px}
+#app #panel .switch524[aria-pressed=true]{background:#ffebed;border-color:#914262}
+#stage[data-mode=title] #panel{justify-content:safe center}
+#stage[data-mode=title] #panel button{flex-shrink:0}
+@media(max-width:680px),(max-height:540px){
+ #atelier50 .outfit524{padding:4px}
+ #atelier50 .outfit524 p{font-size:14px;margin:7px 0}
+ #atelier50 .outfit524 h3{margin-bottom:6px}
+}
+#app #panel #atelier50.using-f3 .a50-tools{grid-template-columns:repeat(4,minmax(0,1fr))}
+#app #panel #atelier50.using-f3 .a50-tools :is([data-walk],[data-wave]){display:none!important}
+#app #panel #atelier50.using-f3 [data-ruler]{display:none!important}

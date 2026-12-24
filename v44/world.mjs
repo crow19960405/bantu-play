@@ -1,4 +1,5 @@
 import {drawCel51} from '../v51/cels.mjs';
+import {paintF3Player} from '../v52/f3-render.mjs';
 import {flightPose,paintFlight} from '../world-studio/creature-flight.mjs';
 import * as paint48 from '../v48/hero-paint.mjs';
 import {studioFrame,studioBody,studioHead,studioBack} from '../v50/avatar.mjs';
@@ -58,14 +59,16 @@ const strides=[false,true].map(run=>Array.from({length:gaitSamples},(_,i)=>{
  const p=clamp(t/duty),r=clamp((t-duty)/(1-duty));
  const span=(run?2:1)*240/HEIGHT;
  const contact=(.5-p)*duty+smooth(r)-(1-duty)*r;
- const swing=cos(t*tau-(run?-.10:.08));
+ // Opposite hand follows the forward leg a little later than the shoulder.
+ const mid=(t-duty*.5)*tau;
+ const swing=-sin(mid+.08);
  const arc=sin(PI*r)**2;
  const lift=(run?42:17)*arc*(1+(run?.92:.67)*cos(PI*r));
  const toe=run?
   -.11+.11*range(0,.067,t)+1.01*range(.12,.43,t)-1.22*range(.43,.92,t)+.10*range(.92,1,t):
   -.202+.202*range(0,.105,t)+.68*range(.34,.63,t)-.94*range(.63,.916,t)+.058*range(.916,1,t);
  return {x:span*contact,lift, toe,swing,weight:range(0,.14,p)*(1-range(.71,1,p)),
-  drive:-cos(t*tau-.13),recover:sin(t*tau-.25)}
+  drive:sin(mid-(run?.255:.175)),recover:cos(mid-.19)}
 }));
 export function gait(phase,side,run){
  const u=wrap(phase+(side<0?.5:0)),frame=u*gaitSamples,i=Math.floor(frame),s=frame-i;
@@ -131,17 +134,29 @@ function gesture(action,progress,side,back){
   g.recoil=.72*wave;g.lift=4*beat(.03,.16,.22,.41);
   g.right=[wave,1.29+.12*swing,(side?2.32:2.66)+.42*swing];g.left=[envelope,side?-.25:.43,side?-.31:-.62]
  }else if(action==='attack'){
-  const wind=beat(0,.24,.27,.43),strike=beat(.27,.43,.5,.88),recover=beat(.45,.61,.68,1);
-  g.drop=13*wind+6*strike+5*recover;g.x=f*(-10*wind+13*strike);
-  g.fist=strike;g.recoil=strike-wind;g.swivel=.86*strike-.65*wind;
-  g.emotion=beat(.02,.18,.61,.94);g.drag=beat(.08,.29,.33,.53)-beat(.38,.59,.62,.95);
-  g.spread=side?side*(3*wind+5*strike+3*recover):5*wind+5*strike+2*recover;g.foot=(side?side*19:4)*strike;g.lift=10*beat(.18,.29,.32,.47);
-  g.tilt=f*(-.158*wind+.19*strike-.03*recover);g.nod=-.57*g.tilt;
-  g.hem=f*(.17*beat(.12,.34,.36,.54)-.16*beat(.4,.56,.58,.92));
-  g.eyes=beat(.41,.455,.47,.56);
-  g.right=[beat(0,.18,.58,.95),side?-.96*wind+1.82*strike:.96*wind-.23*strike,
-   side?1.88+.48*wind-.16*strike:-1.92-.44*wind-.95*strike];
-  g.left=[envelope,side?.42*wind-.87*strike:.44+.4*strike,side?2.24*wind-.6*strike:-1.95+.87*strike]
+  // The rear heel stays planted. The lead foot finds the ground before
+  // the shoulder turns, the fist arrives last and the cloth follows it.
+  const set=beat(0,.19,.68,.98),coil=beat(.02,.235,.268,.393);
+  const step=beat(.158,.349,.676,.88);
+  const send=beat(.255,.39,.432,.703),reach=beat(.328,.43,.474,.655);
+  const drive=beat(.287,.407,.46,.682),catching=beat(.43,.532,.58,.791);
+  const settle=beat(.665,.81,.824,1),guard=beat(.017,.158,.718,.984);
+  g.anchor=true;g.plant=step;g.fist=reach;g.recoil=drive-.53*coil-.45*catching;
+  g.swivel=-.97*coil+1.24*drive-.25*settle;
+  g.emotion=beat(.05,.23,.69,.97);
+  g.drop=4.4*set+9.62*coil-3.82*send+5.36*catching+3.15*settle;
+  g.x=side?side*(-9.2*coil+12.7*send+3.5*step-2.2*settle):
+    -5.4*coil+5.93*send+1.6*step-2.02*settle;
+  g.spread=0;g.foot=(side?side*22:9)*step;
+  g.lift=10.6*beat(.115,.232,.242,.356)+6.9*beat(.66,.747,.76,.905);
+  g.tilt=f*(-.134*coil+.193*drive-.049*settle+(side?.034:.011)*set);
+  g.nod=-.49*g.tilt+f*(.055*coil-.035*reach+.04*catching);
+  g.drag=beat(.09,.293,.319,.51)-1.19*beat(.365,.53,.57,.791)+.32*settle;
+  g.hem=f*(.143*g.drag-.05*catching);g.eyes=.65*beat(.521,.551,.563,.59);
+  g.right=side?[guard,-.18-.627*coil+1.67*reach+.31*catching,2.32+.16*coil-.793*reach+.26*catching]:
+   [guard,.5+.38*coil+(back?.32:-.59)*reach,-2.08-.34*coil+(back?1.77:1.09)*reach-.15*catching];
+  g.left=[guard,side?.33+.244*coil-.99*drive:.43+.39*drive,
+   side?2.42-.34*coil-1.62*drive:-1.81-.13*coil+.73*drive];
  }else return null;
  return g
 }
@@ -265,6 +280,11 @@ function afloatPose(ms,dive,move,side){
   fist:0,swivel:.3*sway,drag:cos(phase)*.57,fin:dive?drive*sin(2*phase):0,depth:dive?1:0};
 }
 export function hero(c,img,look,x,y,tile,dir,move,phase,parity,run,ms,opt={}){
+ // Player-only override, before custom avatar preparation and ink layers.
+ // The legacy hero stays available if the F3 sheet cannot be decoded.
+ const bob=(opt.hop||0)-(opt.blocked||0)*1.8+(opt.settle||0);
+ if(paintF3Player(c,look,x,y-bob,tile*HEIGHT,dir,move,phase,parity,run,ms,opt,reduce?.matches))
+  return y-bob-tile*HEIGHT;
  const studio=look?.studio?studioFrame(look.studio,dir):null;
  if(!img&&!studio)return y-HEIGHT*tile;
  const side=dir==='right'?1:dir==='left'?-1:0,back=dir==='up';
@@ -272,47 +292,82 @@ export function hero(c,img,look,x,y,tile,dir,move,phase,parity,run,ms,opt={}){
  const name=studio?(['vest','linen'].includes(studio.s.top)?'vest':'traveler'):
   Object.hasOwn(tailoring,look.outfit)?look.outfit:'traveler';
  const cut=tailoring[name][+girl][side<0?1:side>0?2:back?3:0];
- const mounted=!!opt.mounted,reduced=reduce?.matches;
+ const mounted=!!opt.mounted,reduced=!opt.preview&&reduce?.matches;
  const water=!mounted&&!!(opt.boating||opt.diving);
- const amp=move&&!mounted&&!water?clamp(opt.gain??1)*(reduced?.56:1):0;
+ const travel=clamp(Number.isFinite(opt.travel)?opt.travel:0);
+ const moving=move&&!mounted&&!water;
+ const start=moving&&opt.firstStep&&!opt.stopping?1-range(0,run?.41:.234,travel):0;
+ const ending=moving&&opt.lastStep?range(run?.70:.831,1,travel):0;
+ const arrival=opt.stopping&&move&&!mounted?1:0;
+ const gaitGain=moving?clamp(opt.gain??1):0;
+ // A lighter upper-body motion must not shorten the ground contact.
+ // Keep some momentum at the final cell centre for the settling frames.
+ const amp=gaitGain*(reduced?.46:1)*(1-start*.63)*(1-.32*ending);
  const pulse=(ms||0)*tau/3400;
  const breath=reduced?0:sin(pulse)*(1-amp);
- // The field reports progress from cell centre to cell centre. Register
- // that boundary at mid-stance, with one planted foot beneath the pelvis.
- // The gallery and authored animation previews start at heel strike.
  const centred=opt.stopping!==undefined;
- const u=wrap((phase+parity%2)*.5+(centred?(run?.151:.268):0)),clock=tau*u;
- // The loaded leg bends just after touchdown. The skull and sleeves
- // respond later than the pelvis. A braking step gathers the feet first.
- const stop=opt.stopping&&move&&!mounted?4*amp*(1-amp):0;
- const bounce=2*clock-(run?1.43:.45);
- const lift=amp*(run?2.4-7.8*cos(bounce):.74-4.24*cos(bounce))-stop*4.2;
+ const u=wrap((phase+parity%2)*.5+(centred?(run?.151:.268):0));
+ const previous=opt.previousRun;
+ const blend=centred&&!opt.firstStep&&!arrival&&typeof previous==='boolean'&&previous!==run?
+  1-range(0,run?.25:.16,travel):0;
+ const pace=Number(run)+(Number(!!previous)-Number(run))*blend;
+ const mid=wrap(u-(run?.151:.268));
+ const clock=tau*(mid+.268);
+ const stop=arrival?4*gaitGain*(1-gaitGain)*(reduced?.25:1):0;
+ // Heel strike, knee compression, then a rise over the supporting foot.
+ const bounce=2*clock-(.585+2.09*pace);
+ const lift=amp*(.67+1.68*pace-(3.86+3.44*pace)*cos(bounce))-stop*4.4;
  const pose=water?afloatPose(reduced?0:ms||0,!!opt.diving,move&&!reduced,side):
   mounted||move||reduced?null:gesture(opt.action,opt.progress,side,back);
- const load=amp*sin(clock+(run?.48:.015));
- const hipX=(side?side*(amp*(run?4.8:1.2)+stop*3.7):4.8*load+breath*.77)+(pose?.x||0);
+ const load=amp*(.91*sin(clock-.13)+.09*sin(3*clock-2.93));
+ const hipX=(side?side*(amp*(1.12+3.27*pace+.88*sin(bounce-.33))+stop*3.7):4.54*load+breath*.77)+(pose?.x||0);
  const rest=reduced?0:cos(pulse-.45)*(1-amp);
- const step=amp*(run?1:.71);
+ const step=amp*(.71+.29*pace);
  const trail=step*sin(clock-.8),cloth=step*sin(clock-1.15);
  const secondary=pose?.drag||0,turn=pose?.swivel||0;
  const hipY=(mounted?179:149)-lift+(pose?pose.drop-pose.hop:0);
- const shoulderY=hipY-69-1.65*breath+.42*rest+(pose?.sit||0)*5+amp*sin(bounce-.18)*(run?1.64:.94);
- const lean=(side?side*(amp*((run?.145:.055)+(run?.029:.019)*cos(bounce-.87))+.045*stop):
-  amp*(run?.047:.029)*sin(clock-1.66))+.006*breath+(pose?.tilt||0);
- const lag=amp*sin(clock-.64)*(run?.115:.067)+(reduced?0:.015*cos(pulse+.4)*(1-amp));
+ const shoulderY=hipY-69-1.65*breath+.42*rest+(pose?.sit||0)*5+amp*sin(bounce-.28)*(.89+.67*pace);
+ const lean=(side?side*(amp*(.043+.089*pace+(.017+.011*pace)*cos(bounce-.87))+.045*stop):
+  amp*(.022+.019*pace)*sin(clock-1.64))+.006*breath+(pose?.tilt||0);
+ const lag=amp*(side?side*sin(bounce-1.15):sin(clock-.81))*(.052+.033*pace)+(reduced?0:.015*cos(pulse+.4)*(1-amp));
  const nod=-lean*.55+(side?side*.036*sin(bounce-1.16):.026*sin(clock-.62))*amp+.013*breath+
   (reduced?0:.022*(1-amp)*cos(pulse-.16));
  const q=((ms||0)+1550)%3400,blink=!reduced&&q<150?sin(PI*q/150):0;
- const torsion=turn*.86-amp*(run?.89:.71)*cos(clock-.21)+rest*.19;
+ const torsion=turn*.86-amp*(.67+.17*pace)*cos(clock-.26)+rest*.19;
  const headX=side?side*amp*(1.2+.86*cos(bounce-1.4)):amp*1.31*sin(clock-.97);
- const headY=amp*(run?2.04:1.12)*sin(bounce-.77)+stop*1.22;
- const t={side,back,amp,girl,name,cut,studio,img:studio?studio.head:texture(img),mounted,run,hipX,hipY,breath,pose,rest,torsion,headX,headY,stop,lean,shoulderY,kneeX:0,flutter:lag+(pose?.hem||0),nod:nod+(pose?.nod||0),blink:max(blink,pose?.eyes||0),
+ const headY=amp*(1.18+.82*pace)*sin(bounce-.81)+stop*1.22;
+ const packLift=amp*(1.25+1.18*pace)*cos(bounce-1.14)+stop*1.85+(pose?.recoil||0)*1.82;
+ const t={side,back,amp,pace,packLift,girl,name,cut,studio,img:studio?studio.head:texture(img),mounted,run,hipX,hipY,breath,pose,rest,torsion,headX,headY,stop,lean,shoulderY,kneeX:0,flutter:lag+(pose?.hem||0),nod:nod+(pose?.nod||0),blink:max(blink,pose?.eyes||0),
   act:pose?opt.action:'',local:pose?.timing||0,tail:cloth*5.2+rest*1.4+secondary*5.4,
   lattice:trail*4.1+turn*3.7+breath*1.13,
   locks:2.36*rest+1.9*breath+7.7*trail-4.4*side*step+secondary*7.6+2.8*turn,
   sleeveTone:studio?.sleeves||wool[look.shirtColor]||wool.cream};
  const left=gait(u,-1,run),right=gait(u,1,run);
- const bob=(opt.hop||0)-(opt.blocked||0)*1.8+(opt.settle||0);
+ // Both modes cross the cell boundary in single support. Advance the
+ // outgoing gait by the same *distance* while blending to the new swing.
+ if(blend){
+  const prior=wrap(mid+(previous?.151:.268)+travel*((previous?.5:1)-(run?.5:1)));
+  for(const [k,leg] of [[left,-1],[right,1]]){
+   const old=gait(prior,leg,previous);
+   for(const name of ['x','lift','toe','swing','weight','drive','recover'])k[name]+=(old[name]-k[name])*blend
+  }
+ }
+ // Root displacement follows the planted shoe even as the free leg
+ // gathers on departure or arrival. Only the lifted foot is shortened.
+ const contact=moving&&!arrival?1:gaitGain;
+ const atStart=cos(tau*(mid-travel*(run?.5:1)))>0?right:left;
+ const atEnd=run?(atStart===left?right:left):atStart;
+ for(const k of [left,right]){
+  const carry=gaitGain*(1-start*.87)*(1-.62*ending);
+  k.strength=k.plant?contact:carry;
+  k.clearance=k.strength*(reduced?.53:1);
+  // Match the staggered resting stance without dragging the loaded boot.
+  // The first supporting foot releases its offset after toe-off. The last
+  // one reaches its resting offset before the final heel strike.
+  const lead=moving&&opt.firstStep&&k===atStart?1-range(run?.306:.27,run?.73:.48,travel):0;
+  const finish=moving&&opt.lastStep&&k===atEnd?range(run?.38:.57,run?.695:.73,travel):0;
+  k.stand=max(1-k.strength,lead,finish)
+ }
  const scale=studio?studio.height/HERO_CM:1,width=studio?.width||1;
  const size=tile*HEIGHT/240*scale;
  // Custom outfits always keep their own wardrobe layers.
@@ -496,7 +551,7 @@ export function buddy(c,t,x,y,tile,ground,mount=false){
   m={at:now,key,carrier,raw,phase:raw%1,amp:amount,rate:0,pace:0,wait:0,wing:0,beat:5.1,up:false,coast:0};
   states.set(c.canvas,m)
  }
- const dt=clamp((now-m.at)*.001,0,.09),travel=clamp(raw-m.raw,0,.7);
+ const dt=clamp((now-m.at)*.001,0,.09),travel=clamp(raw-m.raw+(raw<m.raw-.5?1:0),0,.7);
  m.at=now;m.raw=raw;
  const speed=dt>0?travel/dt:0,moving=mount?t.walking:t.followWalking;
  // Shoes plant at the end of a stride; a short final swing settles the rear
@@ -518,7 +573,7 @@ export function buddy(c,t,x,y,tile,ground,mount=false){
  m.amp+=(amount-m.amp)*(1-Math.exp(-dt*(amount>m.amp?23:13)));
  const phase=m.phase,amp=m.amp,run=m.pace>.55;
  const resting=!mount&&!moving&&!happy?range(1.6,3,m.wait):0;
- const motion={pace:m.pace,rest:resting,sleep:t.tiredFollow?range(2.4,3.2,m.wait):0,crouch:0,unfurl:0};
+ const motion={joy:happy?clamp(t.followerHappy):0,pace:m.pace,rest:resting,sleep:t.tiredFollow?range(2.4,3.2,m.wait):0,crouch:0,unfurl:0};
  const canFly=!mount&&p.id==='003'&&!reduce?.matches&&!C45.keepOriginal(p.id);
  const d='SWNE'.indexOf(dir);
  if(canFly&&amount>.17&&!airborne.has(d)){
@@ -536,7 +591,7 @@ export function buddy(c,t,x,y,tile,ground,mount=false){
  const radius=tile*clamp(w*side/tile*.48,.21,mount?.83:.58);
  ground(c,cx,cy,radius*(1-.26*lift));
  const act51=mount?'mount':t.tiredFollow&&motion.sleep>.5?'sleep':happy?'happy':m.wing>.36?'fly':moving?(run?'run':'follow'):'idle';
- const time51=moving&&m.wing<=.36?phase%1:now%2600/2600;
+ const time51=happy?motion.joy:moving&&m.wing<=.36?phase%1:now%2600/2600;
  if(drawCel51(c,'pet',p.id,act51,d,time51,cx,cy-tile*.245*lift,height*tile))
   return {sx:cx,sy:cy-height*tile*.75};
  if(sheet&&m.wing>.36){

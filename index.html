@@ -2,54 +2,67 @@
 <html lang="zh-Hant">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
     <meta name="theme-color" content="#1c3144" />
-    <title>《伴途》旅人試玩 · V51</title>
+    <title>《伴途》旅人試玩 · V52.0.9 網頁版</title>
     <link rel="icon" href="./favicon.svg" />
     <style>@font-face{font-family:Cubic11;src:url(./fonts/Cubic_11.ttf)format("truetype");font-weight:400 800;font-display:swap}</style>
     <!-- Pin patched modules for returning players without clearing origin storage. -->
     <script type="importmap">{
   "imports": {
-    "./v44/battle.mjs": "./v44/battle.mjs?v=51b",
-    "./v44/core.mjs": "./v44/core.mjs?v=51b",
-    "./v44/day.mjs": "./v44/day.mjs?v=51b",
-    "./v44/npc.mjs": "./v44/npc.mjs?v=51b",
-    "./v44/world.mjs": "./v44/world.mjs?v=51b",
-    "./v45/creatures.mjs": "./v45/creatures.mjs?v=51b",
-    "./v45/residents.mjs": "./v45/residents.mjs?v=51b",
-    "./v45/routines.mjs": "./v45/routines.mjs?v=51b",
-    "./v45/field.mjs": "./v45/field.mjs?v=51b",
-    "./v45/terrain.mjs": "./v45/terrain.mjs?v=51b",
-    "./v45/edge.mjs": "./v45/edge.mjs?v=51b",
-    "./v45/data.mjs": "./v45/data.mjs?v=51b",
-    "./world-studio/creature-atlas.mjs": "./world-studio/creature-atlas.mjs?v=51b",
-    "./world-studio/creature-effects.mjs": "./world-studio/creature-effects.mjs?v=51b",
-    "./world-studio/creature-motion.mjs": "./world-studio/creature-motion.mjs?v=51b",
-    "./world-studio/creature-flight.mjs": "./world-studio/creature-flight.mjs?v=51b",
-    "./world-studio/creature-stage.mjs": "./world-studio/creature-stage.mjs?v=51b",
-    "./world-studio/creature-signatures.mjs": "./world-studio/creature-signatures.mjs?v=51b",
-    "./world-studio/creature-anatomy.mjs": "./world-studio/creature-anatomy.mjs?v=51b",
-    "./world-studio/creature-ink.mjs": "./world-studio/creature-ink.mjs?v=51b",
-    "./v46/link.mjs": "./v46/link.mjs?v=51b",
-    "./v46/checkpoint.mjs": "./v46/checkpoint.mjs?v=51reset",
-    "./v47/ink.mjs": "./v47/ink.mjs?v=51b",
-    "./v47/solo.mjs": "./v47/solo.mjs?v=51b",
-    "./v48/hero-paint.mjs": "./v48/hero-paint.mjs?v=51b",
-    "./v49/journal.mjs": "./v49/journal.mjs?v=51b",
-    "./v49/measure.mjs": "./v49/measure.mjs?v=51b",
-    "./v49/relief.mjs": "./v49/relief.mjs?v=51b",
-    "./v50/model.mjs": "./v50/model.mjs?v=51b",
-    "./v50/avatar.mjs": "./v50/avatar.mjs?v=51b",
-    "./v50/outfit.mjs": "./v50/outfit.mjs?v=51b",
-    "./v50/atelier.mjs": "./v50/atelier.mjs?v=51b",
-    "./v50/renderer.mjs": "./v50/renderer.mjs?v=51b",
-    "./v50/catalog.mjs": "./v50/catalog.mjs?v=51b",
-    "./v51/cels.mjs": "./v51/cels.mjs?v=51b",
-    "./v51/approved.mjs": "./v51/approved.mjs?v=51b",
-    "./v44/archive.mjs": "./v44/archive.mjs?v=51reset"
+    "./v52/f3-render.mjs": "./v52/f3-render.mjs?v=52.0.9m1",
+    "./v52/follow006.mjs": "./v52/follow006.mjs?v=52.0.9m1",
+    "./v52/claim006.mjs": "./v52/claim006.mjs?v=52.0.9m1",
+    "./v44/battle.mjs": "./v44/battle.mjs?v=52.0.9m1",
+    "./v44/core.mjs": "./v44/core.mjs?v=52.0.9m1",
+    "./v44/day.mjs": "./v44/day.mjs?v=52.0.9m1",
+    "./v44/npc.mjs": "./v44/npc.mjs?v=52.0.9m1",
+    "./v44/world.mjs": "./v44/world.mjs?v=52.0.9m1",
+    "./v45/creatures.mjs": "./v45/creatures.mjs?v=52.0.9m1",
+    "./v45/residents.mjs": "./v45/residents.mjs?v=52.0.9m1",
+    "./v45/routines.mjs": "./v45/routines.mjs?v=52.0.9m1",
+    "./v45/field.mjs": "./v45/field.mjs?v=52.0.9m1",
+    "./v45/terrain.mjs": "./v45/terrain.mjs?v=52.0.9m1",
+    "./v45/edge.mjs": "./v45/edge.mjs?v=52.0.9m1",
+    "./v45/data.mjs": "./v45/data.mjs?v=52.0.9m1",
+    "./world-studio/creature-atlas.mjs": "./world-studio/creature-atlas.mjs?v=52.0.9m1",
+    "./world-studio/creature-effects.mjs": "./world-studio/creature-effects.mjs?v=52.0.9m1",
+    "./world-studio/creature-motion.mjs": "./world-studio/creature-motion.mjs?v=52.0.9m1",
+    "./world-studio/creature-flight.mjs": "./world-studio/creature-flight.mjs?v=52.0.9m1",
+    "./world-studio/creature-stage.mjs": "./world-studio/creature-stage.mjs?v=52.0.9m1",
+    "./world-studio/creature-signatures.mjs": "./world-studio/creature-signatures.mjs?v=52.0.9m1",
+    "./world-studio/creature-anatomy.mjs": "./world-studio/creature-anatomy.mjs?v=52.0.9m1",
+    "./world-studio/creature-ink.mjs": "./world-studio/creature-ink.mjs?v=52.0.9m1",
+    "./v46/link.mjs": "./v46/link.mjs?v=52.0.9m1",
+    "./v46/checkpoint.mjs": "./v46/checkpoint.mjs?v=52.0.9m1",
+    "./v47/ink.mjs": "./v47/ink.mjs?v=52.0.9m1",
+    "./v47/solo.mjs": "./v47/solo.mjs?v=52.0.9m1",
+    "./v48/hero-paint.mjs": "./v48/hero-paint.mjs?v=52.0.9m1",
+    "./v49/journal.mjs": "./v49/journal.mjs?v=52.0.9m1",
+    "./v49/measure.mjs": "./v49/measure.mjs?v=52.0.9m1",
+    "./v49/relief.mjs": "./v49/relief.mjs?v=52.0.9m1",
+    "./v50/model.mjs": "./v50/model.mjs?v=52.0.9m1",
+    "./v50/avatar.mjs": "./v50/avatar.mjs?v=52.0.9m1",
+    "./v50/outfit.mjs": "./v50/outfit.mjs?v=52.0.9m1",
+    "./v50/atelier.mjs": "./v50/atelier.mjs?v=52.0.9m1",
+    "./v50/renderer.mjs": "./v50/renderer.mjs?v=52.0.9m1",
+    "./v50/catalog.mjs": "./v50/catalog.mjs?v=52.0.9m1",
+    "./v51/cels.mjs": "./v51/cels.mjs?v=52.0.9m1",
+    "./v51/approved.mjs": "./v51/approved.mjs?v=52.0.9m1",
+    "./v44/archive.mjs": "./v44/archive.mjs?v=52.0.9m1",
+    "./assets/entry-v45.mjs": "./assets/entry-v45.mjs?v=52.0.9m1",
+    "./v44/assets.mjs": "./v44/assets.mjs?v=52.0.9m1",
+    "./v50/expression.mjs": "./v50/expression.mjs?v=52.0.9m1",
+    "./v50/proportions.mjs": "./v50/proportions.mjs?v=52.0.9m1",
+    "./v52/f3-choice.mjs": "./v52/f3-choice.mjs?v=52.0.9m1",
+    "./v52/npc-motion.mjs": "./v52/npc-motion.mjs?v=52.0.9m1",
+    "./v52/pet-performance.mjs": "./v52/pet-performance.mjs?v=52.0.9m1",
+    "./v52/trainers.mjs": "./v52/trainers.mjs?v=52.0.9m1",
+    "./v52/trial.mjs": "./v52/trial.mjs?v=52.0.9m1",
+    "./v52/wild.mjs": "./v52/wild.mjs?v=52.0.9m1"
   }
 }</script>
-    <script type="module" crossorigin src="./assets/entry-v45.mjs?v=51reset"></script>
+    <script type="module" crossorigin src="./assets/entry-v45.mjs?v=52.0.9m1"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-59RKJl5y.css">
   <link rel="stylesheet" href="./v44/core.css">
     <link rel="stylesheet" href="./v44/world.css">
@@ -57,13 +70,14 @@
     <link rel="stylesheet" href="./v44/battle.css">
   <link rel="stylesheet" href="./v45/creatures.css">
     <link rel="stylesheet" href="./v45/residents.css?v=84e8120">
-    <link rel="stylesheet" href="./v45/field.css?v=51b">
+    <link rel="stylesheet" href="./v45/field.css?v=52.0.9m1">
     <link rel="stylesheet" href="./v45/screens.css">
     <link rel="preload" as="image" href="./v45/art/cover.webp">
     <link rel="preload" as="image" href="./v45/art/loading.webp">
-    <link rel="stylesheet" href="./v46/layout.css?v=51b">
-    <link rel="stylesheet" href="./v49/journal.css?v=51b">
-    <link rel="stylesheet" href="./v50/atelier.css?v=51c">
+    <link rel="stylesheet" href="./v46/layout.css?v=52.0.9m1">
+    <link rel="stylesheet" href="./v49/journal.css?v=52.0.9m1">
+    <link rel="stylesheet" href="./v50/atelier.css?v=52.0.9m1">
+    <link rel="stylesheet" href="./v52/mobile.css?v=1">
   </head>
   <body>
     <div id="app"><section role="status" class="boot45"><b>伴途</b><span>準備旅程中…</span><progress aria-label="載入遊戲"></progress></section></div>

@@ -107,7 +107,7 @@ export function room(host,wire){
     hint=departed?'同行者已離開':!remote?'等待同行者':expired?'等待夥伴回應':remote.m===id?'雙人同行 · '+(host?'旅人二':'旅人一')+' '+remote.x+'，'+remote.y:'夥伴在 '+remote.m;
     if(hint!==shown&&label){label.textContent=hint;shown=hint}
     if(expired||departed||!remote||remote.m!==id||remote.x>=S.map.w||remote.y>=S.map.h)return;
-    const duration=remote.run?212:395,step=Math.max(0,duration-(now-arrival)),still=prev.x===remote.x&&prev.y===remote.y;
+    const duration=remote.run?260:720,step=Math.max(0,duration-(now-arrival)),still=prev.x===remote.x&&prev.y===remote.y;
     const pet=remote.pet;
     if(pet.x>=S.map.w||pet.y>=S.map.h||Math.abs(pet.x-remote.x)+Math.abs(pet.y-remote.y)>1)return;
     const point=prev.pet||pet;

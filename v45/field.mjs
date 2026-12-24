@@ -1,7 +1,13 @@
 import {drawCel51} from '../v51/cels.mjs';
+import {isF3} from '../v52/f3-choice.mjs';
+import {warmF3,warmRideF3} from '../v52/f3-render.mjs';
+import {is006,warm006,createFollow006,drawMount006,MOUNT_SIZE006} from '../v52/follow006.mjs';
 import {FOOT,stature} from '../v49/measure.mjs';
 import {loadAvatar} from '../v50/outfit.mjs';
 import {prepareWildlife,wildlife,layerName,levelAt,climb,atmosphere,skiff} from '../v49/relief.mjs';
+import {createWild} from '../v52/wild.mjs';
+import {station,meet} from '../v52/trainers.mjs';
+import {loadVisitor52} from './residents.mjs';
 import {mapFor,singlePlay} from '../v47/solo.mjs';
 import * as ink from '../v47/ink.mjs';
 import {checkpoint} from '../v46/checkpoint.mjs';
@@ -12,6 +18,7 @@ import {faceSource} from './creatures.mjs';
 import {compileMap,footprint} from './runtime.mjs';
 import {hero,buddy} from '../v44/world.mjs';
 import {residents,businessHours} from './residents.mjs';
+export {effects as effects524,depthPass as depth524};
 
 const dir={up:[0,-1],left:[-1,0],down:[0,1],right:[1,0]};
 const cardinal=['down','left','up','right'];
@@ -23,6 +30,26 @@ const clean=s=>String(s??'').replace(/候選|精修|範本/g,'');
 const two=s=>String(Math.floor(s)).padStart(2,'0');
 const image=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
 const memory=new WeakMap();
+
+// Use the same delta for camera, feet, NPCs and follower. Keep real time
+// at steady display rates. Spread a short stall across subsequent frames
+// instead of spending up to a third of a running tile in one drawing.
+export function fieldClock(){
+ let last=null,normal=1000/60,debt=0;
+ return function sample(now){
+  if(now==null){last=null;normal=1000/60;debt=0;return 0}
+  const gap=last==null?0:Math.max(0,now-last);last=now;
+  if(!gap)return 0;
+  if(gap>=500){debt=0;return normal}
+  const spend=Math.min(gap+Math.min(debt,normal*.18),normal*1.2,100);
+  // Adapt to sustained or alternating slow frames, even on a 30 Hz
+  // display. One outlier must not set the pace of the next frame.
+  normal=clamp(normal*.78+Math.min(gap,2*normal)*.22,1000/240,100);
+  debt=clamp(debt+gap-spend,0,85);
+  return spend
+ }
+}
+
 const icon=(name,size=20)=>'<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+({
  map:'<path d="M2.5 6l6-3 7 3 6-3v15l-6 3-7-3-6 3zM8.5 3v15M15.5 6v15"/>',
  compass:'<circle cx="12" cy="12" r="9.6"/><path d="M16 7l-2 7-6 3 2-7zM10 10l4 4"/>',
@@ -149,14 +176,14 @@ function lava46(c,flow,i,x,y,k,t){
 }
 function breeze(c,S,V,x0,x1,y0,y1,t){
  const plants=S.hd?.growth;if(!plants)return;
- const p=V.player,walk=p?.motion??0;
+ const p=V.player,walk=p?.motion??0,px=V.worldX??p?.x,py=V.worldY??p?.y;
  for(let y=Math.max(0,y0-1);y<Math.min(plants.length,y1+3);y++){
   const wind=Math.sin(t*1.67+y*.36);
   for(const a of plants[y]){
    if(a.x<x0-a.w||a.x>x1+a.w)continue;
-   const contact=walk?Math.max(0,1-Math.hypot(p.x+.5-a.x,p.y+.94-a.y)*.84):0;
+   const contact=walk?Math.max(0,1-Math.hypot(px+.5-a.x,py+.94-a.y)*.84):0;
    const swing=a.sway*(.52*Math.sin(t*2.21-a.x*.66+a.seed*3)+.34*wind+.21*Math.sin(t*4.08+a.seed*9))+
-    (contact?contact*walk*(a.x>p.x+.5?.33:-.33):0);
+    (contact?contact*walk*clamp((a.x-px-.5)*1.32,-.33,.33):0);
    c.save();c.translate(a.x,a.y);c.rotate(swing);c.scale(a.flip,1-contact*walk*.1);
    c.drawImage(a.img,-a.w*.5,-a.h,a.w,a.h);c.restore()
    if([8,19,20,21,36,57,89,136,138,139,140,146].includes(a.kind))ink.foliage(c,a.x,a.y,a.w,a.h,swing,a.seed,a.kind,t)
@@ -305,11 +332,11 @@ function newPlayer(pos,compiled,people){
   const x=pos.x+dir[d][0],y=pos.y+dir[d][1];
   if(compiled.canStep(pos.x,pos.y,x,y)&&!people.occupied(x,y)){pet={x,y};break}
  }
- return {x:pos.x,y:pos.y,from:pos,dir:'down',step:0,cycle:0,motion:0,pet,petFrom:pet,petDir:'down'}
+ return {x:pos.x,y:pos.y,from:pos,dir:'down',step:0,cycle:0,strides:0,motion:0,pet,petFrom:pet,petDir:'down'}
 }
 function npcPoint(n){
  return {kind:'npc',npc:n,id:n.id,get x(){return n.x},get y(){return n.y},
-  label:n.id==='mishu'?'請教米穗':'交談 · '+clean(n.role)}
+  label:n.trainer52?n.role:n.id==='mishu'?'請教米穗':'交談 · '+clean(n.role)}
 }
 function pointList(m,people){
  const all=[];
@@ -344,29 +371,57 @@ function heroFrames(look,frameForDir){
  })
 }
 const gestures={greet:['招呼',2000],happy:['開心',1850],sleep:['小睡',5200],attack:['出招',1700],hurt:['受擊',1600]};
-function renderParty(c,S,V,frames,look,id,fallback,run){
+function renderParty(c,S,V,frames,look,id,fallback,run,f3Local=false,riding=false){
  const p=S.p,moving=p.step>0,a=moving?1-p.step/p.duration:1;
+ // Both the displayed gait and the movement clock follow the locked tile.
+ if(p.running!=null&&(moving||p.motion>.005))run=p.running;
  const boating=S.meta.movement==='water',diving=S.meta.movement==='dive';
+ const useF3=f3Local&&isF3(look);
+ const ride=(useF3||is006(id))&&riding&&id!=null&&!boating&&!diving;
  const crossing=S.map&&levelAt(S.map,p.from)!==levelAt(S.map,p)&&!boating;
  const sec=V.ms*.001;
  const drift=diving?.26+.074*Math.sin(sec*2):boating?.028*Math.sin(sec*2.36):0;
  const lift=drift+(crossing?Math.sin(a*Math.PI)*(diving?.18:.092):0);
  const [x,y]=[V.x+(p.from.x+(p.x-p.from.x)*a+.5)*V.size,V.y+(p.from.y+(p.y-p.from.y)*a+FOOT-lift)*V.size];
- const petLift=drift*.72+(S.map&&levelAt(S.map,p.petFrom)!==levelAt(S.map,p.pet)&&!boating?.088*Math.sin(a*Math.PI):0);
- const bx=V.x+(p.petFrom.x+(p.pet.x-p.petFrom.x)*a)*V.size,by=V.y+(p.petFrom.y+(p.pet.y-p.petFrom.y)*a-petLift)*V.size;
+ const trail=!ride&&!boating&&!diving&&is006(id)?S.follow006:null;
+ const pose=trail?.pose;
+ const petLift=pose?.lift??(drift*.72+(S.map&&levelAt(S.map,p.petFrom)!==levelAt(S.map,p.pet)&&!boating?.088*Math.sin(a*Math.PI):0));
+ const bx=V.x+(pose?.x??(p.petFrom.x+(p.pet.x-p.petFrom.x)*a))*V.size;
+ const by=V.y+((pose?.y??(p.petFrom.y+(p.pet.y-p.petFrom.y)*a))-petLift)*V.size;
  const action=p.emote||'',progress=action?clamp(p.progressMs/gestures[action][1],0,1):0;
  const follower=()=>{
   if(id==null)return;
-  const ok=buddy(c,{followerId:id,followerHappy:action==='happy'?progress:0,tiredFollow:action==='sleep'&&progress>.2&&progress<.8,followDir:p.petDir,timeMs:V.ms,v44PetAmp:p.motion,v44PetPhase:p.cycle,running:run},bx,by,V.size,shadow);
+  // Use the original gesture rig for reactions. Missing 006 sheets also
+  // fall back at the current foot position, without a second sprite.
+  const drawn=trail&&action!=='happy'&&action!=='sleep'&&trail.draw(c,bx,by,V.size);
+  const ok=drawn||buddy(c,{followerId:id,followWalking:pose?pose.action!=='idle':moving,followerHappy:action==='happy'?progress:0,tiredFollow:action==='sleep'&&progress>.2&&progress<.8,followDir:pose?.dir??p.petDir,timeMs:V.ms,v44PetAmp:p.motion,v44PetPhase:p.cycle,running:run},bx,by,V.size,shadow);
   if(!ok&&fallback)c.drawImage(fallback,bx,by,V.size,V.size)
   if(ok||fallback)V.occlude?.(c,(bx-V.x)/V.size,(by-V.y)/V.size,'pet')
  };
  const player=()=>{
-  if(!boating){
-   const size=stature(look?.studio?.height||170)/stature(170);
+  if(ride&&is006(id)){
+   const gait=moving?(run?'run':'walk'):'idle';
+   const painted=drawMount006(c,x,y,V.size,p.dir,gait,p.ridePhase006||0,V.ms,(ctx,cx,cy,tile)=>{
+    hero(ctx,frames[p.dir],look,cx,cy,tile,p.dir,moving,(p.cycle*2)%1,Math.floor(p.cycle*2)%2,run,V.ms,
+      {f3Local,strides:p.strides,mounted:true,gain:p.motion,action:'',stopping:!moving,travel:a})
+   },!!V.reduce,useF3);
+   if(painted){
+    V.occlude?.(c,(x-V.x)/V.size-.5,(y-V.y)/V.size-FOOT,'hero');
+    return
+   }
+  }
+  // Reuse the live companion's saddle anchor. Until the mount is ready,
+  // keep the travelling pair on foot instead of seating a rider in midair.
+  const seat=ride&&buddy(c,{followerId:id,dir:p.dir,walking:moving,running:run,
+   timeMs:V.ms,v44Move:p.motion,v44HeroPhase:p.cycle},
+   x-V.size*.5,y-V.size*.94,V.size,shadow,true);
+  if(ride&&!seat)follower();
+  if(!boating&&!seat){
+   const size=useF3?1:stature(look?.studio?.height||170)/stature(170);
    shadow(c,x,y+lift*V.size,V.size*(diving?.216:.295)*Math.sqrt(size));
-  }else skiff(c,x,y,V.size,p.dir,sec,p.motion,false);
-  hero(c,frames[p.dir],look,x,y,V.size,p.dir,p.motion>.01,(p.cycle*2)%1,Math.floor(p.cycle*2)%2,run,V.ms,{gain:p.motion,action,progress,stopping:!moving,boating,diving});
+  }else if(boating)skiff(c,x,y,V.size,p.dir,sec,p.motion,false);
+  hero(c,frames[p.dir],look,seat?seat.sx:x,seat?seat.sy+.32*V.size:y,V.size,p.dir,(useF3&&moving)||p.motion>.01,(p.cycle*2)%1,Math.floor(p.cycle*2)%2,run,V.ms,{f3Local,strides:p.strides,mounted:!!seat,gain:p.motion,action,progress,stopping:!moving,boating,diving,
+   travel:a,firstStep:!!p.firstStep,lastStep:!!p.lastStep,previousRun:p.previousRun??run});
   if(boating)skiff(c,x,y,V.size,p.dir,sec,p.motion,true);
   if(diving){
    c.save();c.lineWidth=.022*V.size;c.strokeStyle='#b9fff3af';
@@ -381,9 +436,9 @@ function renderParty(c,S,V,frames,look,id,fallback,run){
  const petFoot=by+V.size*(FOOT+petLift)-.001,foot=y+lift*V.size;
  if(V.actors){
   V.actors.push({foot,draw:player});
-  if(id!=null)V.actors.push({foot:petFoot,draw:follower})
+  if(id!=null&&!ride)V.actors.push({foot:petFoot,draw:follower})
  }else{
-  if(petFoot<=foot)follower();player();if(petFoot>foot)follower()
+  if(!ride&&petFoot<=foot)follower();player();if(!ride&&petFoot>foot)follower()
  }
 }
 function chrome(){
@@ -392,7 +447,7 @@ function chrome(){
  '<aside class="fh45"><header><div class="floc45">'+icon('compass',33)+'<span><b></b><small></small></span></div><div class="ftime45"></div></header>'+
  '<nav>'+btn('settings46','設定','','setting46')+btn('atlas','世界地圖','map')+btn('quit','回旅程','back')+'</nav>'+
  '<div class="steps45">'+['up','left','down','right'].map((d,i)=>'<button class="'+d+'" data-dir="'+d+'" aria-label="'+['向上','向左','向下','向右'][i]+'">'+icon('up',22)+'</button>').join('')+'</div>'+
- '<div class="emotes46">'+btn('gestures','動作','')+'<div hidden role="group" aria-label="旅人動作">'+Object.entries(gestures).map(([k,[name]])=>btn('emote:'+k,name,'')).join('')+btn('emote:stop','收起','')+'</div></div>'+
+ '<div class="emotes46"><button type="button" data-f="mount006" hidden title="木靈柴老大 · T 鍵上下坐騎">騎乘</button>'+btn('gestures','動作','')+'<div hidden role="group" aria-label="旅人動作">'+Object.entries(gestures).map(([k,[name]])=>btn('emote:'+k,name,'')).join('')+btn('emote:stop','收起','')+'</div></div>'+
  '<div class="pad45">'+btn('action','互動','','primary45')+btn('route','導覽','route')+btn('run','跑步','')+'</div>'+
  '<div class="ftell45" role="status"></div><div class="fcoord45"></div></aside>'+
  '<dialog class="travel46" aria-labelledby="travel46-heading"><header><small></small><h2 id="travel46-heading">設定</h2></header><strong></strong><p></p>'+
@@ -415,7 +470,14 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
  const cv=el('canvas'),c=cv.getContext('2d'),ac=new AbortController();
  const listen=(o,name,fn,opt)=>o.addEventListener(name,fn,{...opt,signal:ac.signal});
  const mode=peer?(peer.host?'host':'guest'):solo?'solo':'world';
- const record=checkpoint(slot,mode);
+ const trial=game?.trial006===true;
+ const record=trial?{value:null,write:()=>({ok:false})}:checkpoint(slot,mode);
+ if(trial){
+   button('quit').textContent='結束試騎';
+   button('settings46').hidden=true;
+   button('gestures').hidden=true;
+   app.classList.add('trial006');
+ }
  const session=!peer&&game&&memory.get(game)?.[mode];
  const previous=(!initialMap||peer)?session||record.value:null;
  const save=game?.save||{};let look=save.playerAppearance?.studio?save.playerAppearance:peer?peer.look:(save.playerAppearance||{});
@@ -427,10 +489,60 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
  let visitorFrames=null;
  if(peer)heroFrames(peer.remoteLook).then(f=>visitorFrames=f).catch(()=>{});
  const start=Number.isInteger(previewMinute)&&previewMinute>=0&&previewMinute<1440?previewMinute:(previous?.minute??((Number(save.playMs)||0)/1000+540+(Number(save.npcShift?.localMinute)||0)));
- const keys=new Set(),zoom=[.8,1,1.26];
- let S,index,frames,illustration,lastTick=0,frameId,request=0,loaded=false,ended=false,inTalk=false,tab='',zoomIndex=1;
+ const clock=fieldClock(),keys=new Set(),zoom=[.8,1,1.26];
+ let S,index,frames,illustration,frameId,request=0,loaded=false,ended=false,inTalk=false,tab='',zoomIndex=1;
  let run=false,sprint=false,elapsed=0,stepWait=0,hideTimer,held='',path=[],guide=null,manual=null,autoTalk=false,viewport=null,oldButton='',oldMinute='';
- let activeRegion,lastFocus,seq=0;
+ let activeRegion,lastFocus,seq=0,pointer=null,turn='',onLanding=null;
+ const noInput=()=>!turn&&!held&&!keys.size&&!path.length;
+ function mounted(){
+  const mount=solo&&!peer&&game.save?.riding&&game.followMon?.();
+  return !!(mount&&!mount.isEgg&&mount.hp>0&&mount.speciesId===follower&&
+    game.db?.speciesById?.get(is006(follower)?6:follower)?.ride)
+ }
+ function land006(){
+  return !!(solo&&!peer&&S&&!['water','dive'].includes(S.meta.movement))
+ }
+ function speedLabel(){
+  const b=button('run'),riding=!!S?.p.rideSpeed006;
+  b.textContent=riding?(run?'慢行':'衝刺'):(run?'步行':'跑步');
+  b.setAttribute('aria-pressed',pressed(run))
+ }
+ function syncFollow006(){
+  if(!solo||peer||!S)return;
+  const dog=is006(follower),land=land006();
+  const valid=dog&&land&&game.ride006Available?.();
+  // The story save and the field use different coordinates. Water, diving
+  // and dropping a fainted rider must not leave wild encounters disabled.
+  if((dog||S.p.rideSpeed006)&&game.save?.riding&&!valid)game.save.riding=false;
+  const on=!!(valid&&mounted()),p=S.p;
+  if(!on||!p.rideSpeed006)p.ridePhase006=0;
+  p.rideSpeed006=on?game.db.speciesById.get(6).ride.speed:0;
+  if(!dog||!land||on)S.follow006=null;
+  else S.follow006??=createFollow006(S,pref);
+  const b=button('mount006');
+  b.hidden=!valid;
+  b.textContent=on?'下坐騎':'騎乘';
+  b.setAttribute('aria-pressed',pressed(on));
+  speedLabel();
+  if(valid&&isF3(look))warmRideF3(look,p.dir).catch(()=>{})
+ }
+ function toggle006(){
+  if(!loaded||ended||!land006()||!game.ride006Available?.()||inTalk||tab)return false;
+  if(!game.overlay47&&(!active()||!is006(follower)))return false;
+  // Changing posture never teleports the actor, changes the party or
+  // resets a partly traversed tile. New speed starts at the next step.
+  S.p.emote='';gestureMenu(false);
+  game.save.riding=!game.save.riding;
+  if(!game.overlay47)syncFollow006();
+  tell(game.save.riding?(run?'騎乘中　·　點「慢行」減速':'已騎乘　·　點「衝刺」加速'):'已下坐騎，006 繼續跟隨。',1800);
+  return true
+ }
+ function steer(d){
+  guide=null;path=[];autoTalk=false;stepWait=0;onLanding=null;
+  // One turn per landing, including a tap released inside the current tile.
+  turn=S.p.step&&S.p.dir!==d?d:'';
+  if(!S.p.step)walk(d)
+ }
  const emotes=el('.emotes46 div');
  function gestureMenu(open){emotes.hidden=!open;button('gestures').setAttribute('aria-expanded',String(open))}
  gestureMenu(false);
@@ -438,6 +550,7 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
   gestureMenu(false);stop();
   const p=S.p;
   p.emote=Object.hasOwn(gestures,name)?name:'';
+  if(p.emote&&isF3(look))tell('F3 尚無「'+gestures[name][0]+'」動畫，切回自訂旅人即可使用。',3000);
   p.seq=++seq;p.progressMs=0;
   app.focus({preventScroll:true})
  }
@@ -448,32 +561,52 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
  const scope=({solo:'單人遊玩',world:'世界探索',host:'雙人同行 · 房主',guest:'雙人同行 · 夥伴'})[mode];
  const err=settings.querySelector('[role=alert]');
  const story=solo&&beforeTitle&&story47?singlePlay({
-  game,app,canvas:cv,location:()=>S?.meta.id,place:()=>S?.meta.name,ready:()=>!!(loaded&&S&&!ended&&!app.hidden),
+  game,app,canvas:cv,terrain:()=>S?.map.world,land006,toggle006,
+  practice:()=>{approached.add('practice52');duel('practice52')},
+  goEast:()=>enter('W33',{from:'W01',hint:'往右走，離開入口和人群後就有機會遇到野生萌伴。'}),
+  location:()=>S?.meta.id,place:()=>S?.meta.name,ready:()=>!!(loaded&&S&&!ended&&!app.hidden),
   atlas:()=>book('atlas'),remember:()=>record.write(here()).ok,exit:()=>quit(null,true),story:story47,signal:ac.signal,
   rejoin(){
    const chosen=game.save?.party?.[game.save.follower||0]||game.save?.party?.[0];
    follower=chosen?.isEgg?null:chosen?.speciesId;illustration=null;refreshFaces();
    look=game.save.playerAppearance||look;
+   syncFollow006();
+   warmF3(look,S?.p.dir);
    if(look.studio)loadAvatar().catch(()=>{});
    heroFrames(look,frameForDir).then(next=>{if(!ended)frames=next}).catch(()=>{});
-   stop();lastTick=performance.now()
+   stop();clock()
   }
  }):null;
+ const wild=story?createWild(game):null;
+ const approached=new Set();
  if(story)button('quit').textContent='旅人手帖';
+ function duel(id){
+  stop();story.launch(()=>meet(game,id))
+ }
+ function stepStory(){
+  const roll=wild.step(S);
+  if(game.lines?.length||game.save.pendingOverflow){
+   stop();story.launch(()=>{if(!game.lines?.length)game.openCourier();else game.render()});return true;
+  }
+  const visitor=S.people.list.find(n=>n.trainer52&&!approached.has(n.trainer52)&&!game.save.beaten.includes(n.trainer52)&&canConverse(S.compiled,S.p,n));
+  if(visitor&&!guide){approached.add(visitor.trainer52);duel(visitor.trainer52);return true}
+  if(!roll)return false;
+  stop();story.launch(()=>{game.trainerId='';game.challengeAsk='';game.mode='world';game.startWild(roll.speciesId,roll.level)});return true
+ }
  function here(){
   return {id:S.meta.id,position:{x:S.p.x,y:S.p.y},back:S.back,dir:S.p.dir,
    minute:((start+elapsed*.001)%1440+1440)%1440,run,zoom:zoomIndex,gates:Array.from(gates)}
  }
  function showSettings(){
   if(!active())return;
-  stop();tab='settings46';settings.querySelector('small').textContent=scope+' · V51';
+  stop();tab='settings46';settings.querySelector('small').textContent=scope+' · V52.0.9 網頁版';
   settings.querySelector('strong').textContent=S.meta.name+'　'+S.p.x+'，'+S.p.y;
   settings.querySelector('p').textContent=peer?'將你的位置和設定存到此瀏覽器，再離開房間。下次以相同身分加入即可接續，仍需重新連線。':'將位置、當地時間、城門與設定存到此瀏覽器。下次從相同入口即可接續。';
   settings.querySelector('select').value=String(zoomIndex);settings.querySelector('input').checked=run;
   err.textContent='';settings.showModal()
  }
  function dismissSettings(){
-  tab='';settings.close();lastTick=performance.now();button('settings46').focus({preventScroll:true})
+  tab='';settings.close();clock();button('settings46').focus({preventScroll:true})
  }
  function saveAndExit(){
   if(!settings.open||ended||!loaded||!S)return;
@@ -487,7 +620,8 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
  listen(settings,'cancel',e=>{e.preventDefault();dismissSettings()});
  listen(settings.querySelector('select'),'change',e=>{zoomIndex=Number(e.target.value);draw(elapsed)});
  listen(settings.querySelector('input'),'change',e=>{if(run!==e.target.checked)setRun()});
- function forget(){keys.clear();held='';sprint=false;stepWait=0}
+ let auxTap=null,handledTap=null;
+ function forget(){auxTap=null;keys.clear();held=turn='';pointer=onLanding=null;sprint=false;stepWait=0}
  function stop(){forget();path=[];guide=null;autoTalk=false}
  function tell(s,ms=2450){
   clearTimeout(hideTimer);msg.textContent=s;msg.hidden=!s;
@@ -504,7 +638,7 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
   if(lastFocus?.isConnected)lastFocus.focus({preventScroll:true});else app.focus({preventScroll:true})
  }
  function setBusy(flag,txt='',step=0,title='世界探索'){
-  loaded=!flag;load.hidden=!flag;hud.inert=flag;
+  clock();loaded=!flag;load.hidden=!flag;hud.inert=flag;
   if(!flag||!txt)return;
   if(!load.dataset.active){
    load.innerHTML='<section class="floading45"><h2></h2><p></p><progress aria-label="地圖載入進度" max="4"></progress><button data-f="quit">回旅程</button></section>';
@@ -523,7 +657,7 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
   const g=getGate(map);if(!g)return compileMap(map);
   return compileMap({...map,objects:map.objects.map(o=>o===g?{...o,gateOpen:gates.get(map.world.id)??true}:o)})
  }
- async function enter(id,config={}){
+ async function enter(id,config={},warm=null){
   const meta=index.maps.find(v=>v.id===id);if(!meta||ended)return;
   const version=++request,title='前往'+meta.name;
   stop();hideBook();setBusy(true,'讀取地區資料',1,title);msg.hidden=true;
@@ -553,6 +687,8 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
     if(version!==request){people.dispose?.();return}
    }
    setBusy(true,'準備出發',4,title);
+   if(warm)await warm;
+   if(version!==request){people.dispose?.();return}
    const near=(map.world?.exits||[]).find(q=>q.to===config.from);
    const at=config.position||near||(map.world??map.interior).spawn;
    let spawn=compiled.canWalk(at.x,at.y)&&!people.occupied(at.x,at.y)?at:(map.world??map.interior).spawn;
@@ -565,6 +701,10 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
    S?.people.dispose?.();
    S={meta,map,bg,hd,p:newPlayer(spawn,compiled,people),compiled,people,back:config.back||null,points:pointList(map,people),
     gate:getGate(map),open:gates.get(id)??true,sparks:map.objects.filter(o=>[1,12,25,27,28,53,54,84,90,94,114,152,162,172,176].includes(o.id))};
+   if(story){
+    for(const n of station(S,game,spawn))loadVisitor52(n.assetId);
+    S.points=pointList(map,people);
+   }
    incoming=null;
    if(!hd)ready.then(canvas=>{
     if(version!==request||!canvas)return;
@@ -573,6 +713,7 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
    });
    if(config.dir&&cardinal.includes(config.dir))S.p.dir=config.dir;
    if(near)S.p.dir=({S:'up',W:'right',N:'down',E:'left'})[near.side]||'down';
+   syncFollow006();
    oldButton='';oldMinute='';activeRegion=meta.region;
    el('.floc45 b').textContent=meta.name;
    el('.floc45 small').textContent=map.world?[meta.country,meta.region].join(' · '):(S.back?.name||'室內')+' · '+id;
@@ -593,7 +734,7 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
  }
  function gateChange(){
   const g=S.gate;
-  if(S.open&&[S.p,S.p.pet].some(p=>gateArea(g,p))){tell('先讓旅人和萌伴離開門洞再關門。');return}
+  if(S.open&&([S.p,S.p.pet].some(p=>gateArea(g,p))||S.follow006?.reserved(p=>gateArea(g,p)))){tell('先讓旅人和萌伴離開門洞再關門。');return}
   const from=S.gateAmount??Number(S.open);
   S.open=!S.open;gates.set(S.meta.id,S.open);S.compiled=configureGate(S.map);
   const to=Number(S.open);
@@ -603,6 +744,7 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
  }
  function doAction(p){
   if(!active()||!p)return;
+  if(S.p.step){stop();onLanding=()=>doAction(p);return}
   if(p.npc?.hidden)return tell('居民已經回家休息。');
   if(p.kind==='level')return tell('抵達'+p.label);
   stop();const where={id:S.meta.id,name:S.meta.name};
@@ -613,6 +755,8 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
   if(p.kind==='secret')return book('habitat');
   if(p.kind==='npc'){
    if(!canConverse(S.compiled,S.p,p))return navigate(p);
+   if(story&&p.npc?.trainer52){approached.add(p.npc.trainer52);return duel(p.npc.trainer52)}
+   if(story&&p.npc?.id==='mishu'){return story.launch(()=>game.talk({id:'mishu',name:'新手嚮導・米穗',lines:['下午好，旅人。']}))}
    inTalk=true;hud.hidden=true;
    const restored=()=>{inTalk=false;hud.hidden=false;app.focus({preventScroll:true})};
    S.people.talk(p.npc??S.people.at(p.x,p.y)??S.people.near(S.p.x,S.p.y),restored)
@@ -672,26 +816,64 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
    return false
   }
   p.from={x:p.x,y:p.y};p.petFrom=p.pet;p.pet=p.from;p.petDir=gaze(p.from.x-p.petFrom.x,p.from.y-p.petFrom.y);
-  p.x=n.x;p.y=n.y;p.step=p.duration=(run||sprint)?212:395;
+  const fast=!!(run||sprint);
+  p.firstStep=p.motion<.18;
+  p.previousRun=p.firstStep?fast:(p.running??fast);
+  p.running=fast;
+  p.lastStep=noInput();
+  p.strideStart=p.strides;
+  p.x=n.x;p.y=n.y;p.step=p.duration=(fast?260:720)/(p.rideSpeed006||1);
+  S.follow006?.append();
   return true
  }
  function advance(dt){
   const p=S.p;
   if(p.emote&&!p.step){p.progressMs+=dt;if(p.progressMs>=gestures[p.emote][1])p.emote=''}
-  // Interpolate the same walking/running cycle as the story character.
-  // Animation affects only the pose, never the target cell or step timer.
-  const movingMs=Math.min(p.step,dt);
-  if(movingMs>0)p.cycle=(p.cycle+movingMs/p.duration*(p.duration===212?.5:1))%1;
-  p.motion+=(Number(p.step>0)-p.motion)*(1-Math.exp(-dt/(p.step?29:72)));
-  p.step=Math.max(0,p.step-dt);stepWait=Math.max(0,stepWait-dt);
-  if(p.step||stepWait)return;
-  const d=held||Array.from(keys).at(-1);
-  if(d){if(!walk(d))stepWait=100;return}
-  if(!path.length){if(guide)arrive();return}
-  const hop=path.shift();
-  if(!walk(gaze(hop.x-p.x,hop.y-p.y))){stepWait=140;if(guide)navigate(guide,autoTalk)}
+  // Finish a landing exactly once. A new encounter, interaction or map load
+  // owns the clock from that point on. Otherwise carry remaining milliseconds
+  // into the next tile so that the speed is independent of the display rate.
+  let budget=dt;
+  stepWait=Math.max(0,stepWait-dt);
+  for(;;){
+   const move=Math.min(p.step,budget);
+   if(move>0){
+    p.lastStep=noInput();
+    p.motion+=(1-p.motion)*(1-Math.exp(-move/50));
+    S.follow006?.advance(move,true);
+    if(p.rideSpeed006){
+     // Each sheet contains three complete strides, in a 400-unit cell.
+     // Accumulate distance before resolving landings, independent of FPS.
+     const cycle=3*MOUNT_SIZE006*(p.running?354:144)/400;
+     p.ridePhase006=((p.ridePhase006||0)+move/p.duration/cycle)%1
+    }
+    p.step-=move;budget-=move;
+    if(p.step<1e-7)p.step=0;
+    p.strides=p.strideStart+(1-p.step/p.duration)*(p.running?1:2);
+    p.cycle=(p.strides%2)*.5;
+    if(p.step)return;
+    if(wild&&stepStory())return;
+    if(onLanding){const fn=onLanding;onLanding=null;fn();return}
+   }
+   if(stepWait){p.motion*=Math.exp(-budget/85);S.follow006?.advance(budget);return}
+   const d=turn||held||Array.from(keys).at(-1);turn='';
+   if(d){
+    if(!walk(d)){p.motion*=Math.exp(-budget/85);stepWait=100;S.follow006?.advance(budget);return}
+   }else if(path.length){
+    const hop=path.shift();
+    if(!walk(gaze(hop.x-p.x,hop.y-p.y))){
+     S.follow006?.advance(budget);
+     if(guide)navigate(guide,autoTalk);stepWait=140;return
+    }
+   }else{
+    p.motion*=Math.exp(-budget/85);
+    S.follow006?.advance(budget);
+    if(guide)arrive();
+    return
+   }
+   if(budget<=1e-7)return
+  }
  }
- function setRun(){run=!run;button('run').textContent=run?'步行':'跑步';button('run').setAttribute('aria-pressed',pressed(run))}
+ function setRun(){run=!run;speedLabel()}
  function drawHud(V){
   const q=nearPoint(S),text=q.length>1?'選擇互動':q.length?q[0].label:'附近地點';
   if(text!==oldButton){button('action').textContent=oldButton=text}
@@ -700,26 +882,28 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
    el('.ftime45').textContent=({dawn:'晨',day:'晝',dusk:'暮',night:'夜'})[V.phase]+' · '+time;oldMinute=time
   }
   const level=layerName(S.map,Math.round(climb(S.map,S.p)));
-  const status=path.length?(guide?.label||'前往目標')+' · '+path.length+' 步':(solo?'V51 · ':'')+S.meta.id+'　'+two(S.p.x)+', '+two(S.p.y);
+  const status=path.length?(guide?.label||'前往目標')+' · '+path.length+' 步':(trial?'試騎 · ':solo&&V.w>800?'V52.0.9 · ':'')+S.meta.id+'　'+two(S.p.x)+', '+two(S.p.y);
   const subtitle=el('.floc45 small'),region=S.map.world?[S.meta.country,S.meta.region].join(' · '):(S.back?.name||'室內');
-  const area=V.w<620?level:level+'　'+region;
+  const area=trial?'006　木靈柴老大':wild?level+'　'+wild.status(S):(V.w<620?level:level+'　'+region);
   if(subtitle.textContent!==area)subtitle.textContent=area;
   if(el('.fcoord45').textContent!==status)el('.fcoord45').textContent=status
  }
  function draw(ms){
   const p=S.p,rct=cv.getBoundingClientRect(),w=rct.width,h=rct.height;if(!w||!h)return;
-  const dpr=clamp(devicePixelRatio||1,1,2);
+  // Do not turn a high-DPI laptop into an 8 MP terrain redraw per frame.
+  const dpr=clamp(Math.min(devicePixelRatio||1,Math.sqrt(3200000/(w*h))),1,2);
   const dw=Math.round(w*dpr),dh=Math.round(h*dpr);
   if(cv.width!==dw||cv.height!==dh){cv.width=dw;cv.height=dh}
-  const r=clamp(Math.min(w/18,h/12,Math.max(w,h)/35),20,42)*zoom[zoomIndex],a=p.step?1-p.step/p.duration:1;
+  const r=(trial?clamp(Math.min(w/9,h/8),28,50):clamp(Math.min(w/15,h/10,Math.max(w,h)/29),24,42))*zoom[zoomIndex],a=p.step?1-p.step/p.duration:1;
   const px=p.from.x+(p.x-p.from.x)*a,py=p.from.y+(p.y-p.from.y)*a;
   const {map}=S,W=map.w*r,H=map.h*r,settle=(n,size,max,pad)=>size+2*pad<max?(max-size)/2:clamp(n,max-size-pad,pad);
   const lift=pref||map.world?.movement==='water'?0:(climb(map,p)-1)*r*(map.world?.movement==='dive'?.47:.285);
   const X=settle(w/2-r*(px+.5),W,w,52),Y=settle(h*.46-r*(py+.5)+lift,H,h,Math.min(117,h*.3));
   const minute=peer?peer.minute():(start+elapsed*.001)%1440;
-  const V=viewport={actors:[],labels:[],x:X,y:Y,size:r,w,h,minute,ms:pref?0:elapsed,player:p,phase:phase(minute),background:S.hd||S.bg};
-  c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
-  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+  const V=viewport={actors:[],labels:[],x:X,y:Y,size:r,w,h,worldX:px,worldY:py,minute,ms:pref?0:elapsed,reduce:pref,player:p,phase:phase(minute),background:S.hd||S.bg};
+  c.setTransform(dw/w,0,0,dh/h,0,0);
+  c.clearRect(0,0,w,h);
+  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='low';
   // Crop to the camera before sampling the HD terrain. Rendering a blurred
   // copy of the entire world per frame can starve input on small devices.
   const sx=Math.max(0,-X),sy=Math.max(0,-Y),sw=Math.min(W-sx,w-X-sx),sh=Math.min(H-sy,h-Y-sy);
@@ -732,18 +916,26 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
    if(u>=1){S.hinge=null;tell(S.open?'城門已開啟':'城門已關閉',1150)}
   }
   effects(c,S,V,S.open);
+  c.imageSmoothingQuality='high';
   for(const q of S.points)if(q.kind==='exit'||q.kind==='back'||(q.kind==='door'&&dist(q,p)<9))marker(c,V,q,q.kind);
   trace(c,V,path,guide);
   depthPass(S,V);
+  // Reserve the companion's occupied tile for the patrol simulation.
+  // Keep the original grid breadcrumbs intact for all other renderers.
+  if(S.follow006)V.player={...p,pet:S.follow006.tile()};
   S.people.draw(c,V);
+  V.player=p;
   if(peer){
-   const friend=peer.update(S,V,run||sprint);
+   const friend=peer.update(S,V,p.step?p.running:(run||sprint));
    if(friend&&visitorFrames){
     renderParty(c,{p:friend,meta:S.meta,map:S.map},V,visitorFrames,peer.remoteLook,peer.remotePet,null,friend.run);
     V.labels.push(()=>peer.label(c,V,friend));
    }
   }
-  renderParty(c,S,V,frames,look,follower,illustration,run||sprint);
+  // A remote party uses the default (unflagged) renderer above, even when
+  // this machine has opted into F3. No model preference is sent to peers.
+  const riding=mounted();
+  renderParty(c,S,V,frames,look,follower,illustration,run||sprint,true,riding);
   V.actors.sort((a,b)=>a.foot-b.foot);
   for(const item of V.actors)item.draw();
   c.save();c.translate(X,Y);c.scale(r,r);atmosphere(c,map,V,true);c.restore();
@@ -753,10 +945,12 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
  }
  function tick(ms){
   if(ended)return;
-  const dt=Math.min(85,Math.max(0,ms-lastTick));lastTick=ms;
-  if(inTalk&&S&&!document.hidden){elapsed+=dt;S.p.step=0;S.p.motion=0;draw(ms)}
-  else if(active()&&!document.hidden){
-   elapsed+=dt;advance(dt);if(active())draw(ms)
+  if(document.hidden||!(inTalk&&S||active()))clock();
+  else{
+   const dt=clock(ms);
+   elapsed+=dt;
+   if(inTalk){S.p.motion=0;S.follow006?.advance(dt);draw(ms)}
+   else{advance(dt);if(active())draw(ms)}
   }
   frameId=requestAnimationFrame(tick)
  }
@@ -792,6 +986,7 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
  }
  function refreshFaces(refreshFollower=true){
   if(follower&&refreshFollower){
+   if(solo&&!peer&&is006(follower)){warm006();if(isF3(look))warmRideF3(look,S?.p.dir).catch(()=>{})}
    const id=String(follower).padStart(3,'0');
    faceSource(id).then(image).catch(()=>portrait(id).then(image)).then(img=>{if(!ended)illustration=img}).catch(()=>{})
   }
@@ -806,7 +1001,7 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
   for(const k of ['route','atlas','habitat'])button(k).setAttribute('aria-pressed',pressed(kind===k));
   if(kind==='atlas'){
    const regions=Array.from(new Set(index.maps.map(m=>m.region)));
-   body.innerHTML='<h2>選擇目的地</h2><p>自由探訪各地，不會變更主線旅程的位置與進度。</p>'+
+   body.innerHTML='<h2>選擇目的地</h2><p>晨露鎮東側是田埂路。選擇目的地後，在野外步行可遇到萌伴。</p>'+
     '<div class="fregion45">'+regions.map((r,i)=>'<button data-f="region:'+i+'" aria-pressed="'+pressed(r===activeRegion)+'">'+esc(r)+'</button>').join('')+'</div>'+
     '<div class="frows45">'+index.maps.filter(m=>m.region===activeRegion).map(m=>row('map:'+m.id,m.name,m.id+' · '+clean(m.type),m===S.meta?'<i>所在位置</i>':'')).join('')+'</div>';
   }else if(kind==='route'){
@@ -814,7 +1009,7 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
    body.innerHTML='<h2>'+esc(S.meta.name)+' · 散步導覽</h2><p>'+esc(layerName(S.map,levelAt(S.map,S.p)))+'　'+(S.meta.movement==='dive'?'金點標示穿過斷層的洋流。':S.meta.movement==='water'?'沿水道行船，避開礁岩。':'金點標示可通行的階梯。')+'點選地圖或地點可自動前往。</p>'+
     '<div class="ftour45"><div><div class="fmap45"><i style="left:'+((S.p.x+.5)/S.map.w*100)+'%;top:'+((S.p.y+.5)/S.map.h*100)+'%"></i></div>'+
     '<div class="fzoom45"><button data-f="scale:-1" aria-label="縮小視野" '+(zoomIndex===0?'disabled':'')+'>−</button><span>畫面 '+Math.round(zoom[zoomIndex]*100)+'%</span><button data-f="scale:1" aria-label="放大視野" '+(zoomIndex===2?'disabled':'')+'>＋</button></div></div>'+
-    '<div class="fstops45">'+(S.map.views49||[]).map(p=>row('level:'+p.l,layerName(S.map,p.l),levelAt(S.map,S.p)===p.l?'目前所在層':S.meta.movement==='dive'?'循洋流前往':S.meta.movement==='water'?'航行至此':'沿階梯前往')).join('')+S.points.map((p,i)=>p.npc?.hidden?'':row('walk:'+i,p.label,labels[p.kind]+'　'+two(p.x)+' , '+two(p.y))).join('')+'</div></div>';
+    '<div class="fstops45">'+(S.map.views49||[]).map(p=>row('level:'+p.l,layerName(S.map,p.l),levelAt(S.map,S.p)===p.l?'目前所在層':S.meta.movement==='dive'?'循洋流前往':S.meta.movement==='water'?'航行至此':'沿階梯前往')).join('')+S.points.map((p,i)=>p.npc?.hidden?'':row('walk:'+i,p.label,(p.npc?.trainer52?'可交談的對手':labels[p.kind])+'　'+two(p.x)+' , '+two(p.y))).join('')+'</div></div>';
    drawGuide();
   }else if(kind==='choices'){
    body.innerHTML='<h2>選擇互動</h2>'+manual.map((p,i)=>row('choose:'+i,p.label)).join('');
@@ -831,10 +1026,10 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
   if(ended||inTalk)return;
   if(app.hidden||app.inert)return;
   if(settings.open||story?.dialog.open){e.stopPropagation();return}
-  if(e.ctrlKey||e.metaKey||e.altKey)return;
   const d=keyDir[e.code],shift=e.code==='ShiftLeft'||e.code==='ShiftRight';
+  if(e.type==='keyup'){if(d)keys.delete(d);if(shift)sprint=false;e.stopPropagation();return}
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
   e.stopPropagation();
-  if(e.type==='keyup'){if(d)keys.delete(d);if(shift)sprint=false;return}
   if(e.code==='Escape'&&!emotes.hidden){e.preventDefault();gestureMenu(false);app.focus();return}
   if(e.code==='Escape'){e.preventDefault();if(!e.repeat)tab?hideBook():path.length?stop():story&&loaded?story.open():quit(null,!!story);return}
   if(tab||!active())return;
@@ -850,12 +1045,16 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
   }
   if(shift){sprint=true;return}
   if(d){
-   keys.add(d);guide=null;path=[];autoTalk=false;
-   if(!S.p.step)walk(d);return
+   keys.add(d);steer(d);return
   }
   if(e.code==='KeyM')book('atlas');
   if(e.code==='KeyG')book('route');
   if(e.code==='KeyR')setRun();
+  if(e.code==='KeyT'&&(story||trial)){
+   e.preventDefault();
+   if(!toggle006())tell(!land006()?'請先回到陸地。':'請在隊伍將有體力的木靈柴老大設為首發。');
+   return
+  }
   if(['Space','Enter','KeyE'].includes(e.code))action()
  }
  function clicked(e){
@@ -863,6 +1062,7 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
   const cmd=e.target.closest('[data-f]')?.dataset.f;
   if(!cmd)return;
   const [key,arg]=cmd.split(':');
+  if(trial&&['settings46','save46'].includes(key))return;
   if(key==='settings46'){gestureMenu(false);return showSettings()}
   if(key==='save46')return saveAndExit();
   if(key==='cancel46')return dismissSettings();
@@ -871,6 +1071,7 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
   if(key==='retry')return startField(load.dataset.retry);
   if(!S||!loaded)return;
   if(key==='gestures')return gestureMenu(emotes.hidden);
+  if(key==='mount006')return toggle006();
   if(key==='emote')return doGesture(arg);
   if(!emotes.hidden)gestureMenu(false);
   if(key==='dismiss')return hideBook();
@@ -891,7 +1092,13 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
   if(key==='action')action();
   if(key==='run')setRun()
  }
+ // Secondary touch pointers don't always produce a compatibility click.
+ // Pair each tap with its own pointer and suppress only its following click.
  listen(app,'click',e=>{
+  if(handledTap&&e.detail!==0&&e.target.closest('[data-f]')===handledTap.btn&&
+    performance.now()-handledTap.time<650&&(e.pointerId===handledTap.id||!(e.pointerId>0))){
+   handledTap=null;e.preventDefault();return
+  }
   if(e.target===panel)return hideBook();
   if(tab==='route'&&e.target.closest('.fmap45')){
    const r=el('.fmap45').getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*S.map.w),y=Math.floor((e.clientY-r.top)/r.height*S.map.h);
@@ -900,10 +1107,29 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
   clicked(e)
  });
  listen(app,'pointerdown',e=>{
+  const action=e.target.closest('[data-f]');
+  if(action)handledTap=null;
+  if(pointer!=null&&e.pointerType==='touch'&&e.isPrimary===false&&active()&&
+    (action===button('run')||action===button('mount006'))&&!action.hidden){
+   auxTap={btn:action,id:e.pointerId};e.preventDefault();return
+  }
   const btn=e.target.closest('[data-dir]');if(!btn||!active())return;
-  e.preventDefault();stop();held=btn.dataset.dir;btn.setPointerCapture?.(e.pointerId);if(!S.p.step)walk(held)
+  e.preventDefault();stop();held=btn.dataset.dir;pointer=e.pointerId;
+  btn.setPointerCapture?.(pointer);steer(held)
  });
- for(const ev of ['pointerup','pointercancel','lostpointercapture'])listen(app,ev,()=>{held=''});
+ for(const ev of ['pointerup','pointercancel','lostpointercapture'])listen(app,ev,e=>{
+  if(auxTap?.id===e.pointerId&&auxTap){
+   const tap=auxTap;auxTap=null;
+   if(ev==='pointerup'&&active()&&!tap.btn.hidden&&
+     (document.elementFromPoint?.(e.clientX,e.clientY)??e.target)?.closest('[data-f]')===tap.btn){
+    e.preventDefault();handledTap={...tap,time:performance.now()};
+    if(tap.btn===button('run'))setRun();else toggle006()
+   }
+   return
+  }
+  if(e.pointerId!==pointer)return;
+  pointer=null;held='';if(ev!=='pointerup')turn=''
+ });
  listen(app,'click',e=>{const d=e.target.closest('[data-dir]')?.dataset.dir;if(e.detail===0&&d&&active()&&!S.p.step){stop();walk(d)}});
  listen(cv,'click',e=>{
   if(!emotes.hidden){gestureMenu(false);return}
@@ -912,19 +1138,24 @@ export async function openField({game,close,initialMap,frameForDir,onTownNpc,pee
   mousePoint(x,y)
  });
  listen(window,'keydown',key,{capture:true});listen(window,'keyup',key,{capture:true});
- listen(window,'blur',stop);listen(document,'visibilitychange',stop);
+ const pause=()=>{stop();clock()};
+ listen(window,'blur',pause);listen(window,'pagehide',pause);listen(window,'orientationchange',pause);listen(document,'visibilitychange',pause);
  listen(window,'bantu:art-changed',refreshFaces);
  async function startField(id){
   setBusy(true,'展開旅人地圖…');
   try{
-   [index,frames]=await Promise.all([getIndex(),heroFrames(look,peer?undefined:frameForDir),look.studio||peer?loadAvatar():null]);
+   const warm=warmF3(look,previous?.dir);
+   if(trial){warm006();warmRideF3(look,'left').catch(()=>{})}
+   [index,frames]=await Promise.all([getIndex(),heroFrames(look,peer?undefined:frameForDir),
+    look.studio||peer?loadAvatar():null]);
    if(ended)return;
    refreshFaces();
    const chosen=index.maps.some(m=>m.id===id)?id:'W01';
    const resume=chosen===previous?.id;
-   const target=resume?{...previous,hint:'已接續'+scope+'的探索位置。'}:{};
+   const target=resume?{...previous,hint:'已接續'+scope+'的探索位置。'}:
+     trial&&chosen==='W33'?{position:{x:25,y:31},dir:'left',hint:'試騎不存檔　·　點「騎乘」出發'}:{};
    if(target.back&&!index.maps.some(m=>m.id===target.back.id))target.back=null;
-   await enter(chosen,target);
+   await enter(chosen,target,warm);
    if(loaded&&story&&game.editOnArrival51&&!ended){
     game.editOnArrival51=false;welcome47=false;story.open('hero')
    }else if(loaded&&story&&welcome47&&!ended){welcome47=false;story.intro()}

@@ -66,21 +66,21 @@
       {
         "gender": "neutral",
         "body": "slim",
-        "file": "body/body_neutral_slim.png",
+        "file": "body/body_boy_slim.png",
         "note": "中性暫用男生素體",
         "name": "中性・纖細"
       },
       {
         "gender": "neutral",
         "body": "standard",
-        "file": "body/body_neutral_standard.png",
+        "file": "body/body_boy_standard.png",
         "note": "中性暫用男生素體",
         "name": "中性・標準"
       },
       {
         "gender": "neutral",
         "body": "sturdy",
-        "file": "body/body_neutral_sturdy.png",
+        "file": "body/body_boy_sturdy.png",
         "note": "中性暫用男生素體",
         "name": "中性・健壯"
       }

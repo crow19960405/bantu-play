@@ -1,3 +1,4 @@
+import {starter} from '../v52/pet-performance.mjs';
 import {drawCel51} from '../v51/cels.mjs';
 import {anatomy} from './creature-anatomy.mjs';
 import {drawStage,specialActor} from './creature-stage.mjs';
@@ -23,7 +24,7 @@ export function actions(p,s=sizeFor(p.id)){
 export const frameCount=seconds=>Math.min(200,Math.max(96,Math.ceil(seconds*60)));
 export function plan(p,act,rival){
   if(p.id==='003'&&act==='fly')return {duration:3.2,frames:64,events:Array.from({length:8},(_,i)=>({time:(40*i+12)/100,cue:'fly',id:p.id}))};
-  const pace=p.pace/1000, duration=({idle:3.5,walk:pace,run:pace/1.55,follow:pace*2,fly:pace,swim:pace*1.6,mount:pace,skill:p.skill.duration,attack:1.07+p.weight*.14,hurt:.8,happy:1.7,sleep:3.6,duel:p.skill.duration+(rival?.skill.duration||0)})[act];
+  const pace=p.pace/1000, duration=({idle:3.5,walk:pace,run:pace/1.55,follow:pace*2,fly:pace,swim:pace*1.6,mount:pace,skill:p.skill.duration,attack:1.07+p.weight*.14,hurt:.8,happy:1.85,sleep:3.6,duel:p.skill.duration+(rival?.skill.duration||0)})[act];
   const events=[];
   const add=(time,cue,id=p.id)=>events.push({time:+time.toFixed(4),cue,id});
   function volley(a,base){const t=timing(a);add(base+t.release*t.duration,'skill',a.id);if(a.skill.type!=='ward')add(base+t.hit*t.duration,'hit',a.id)}
@@ -51,7 +52,7 @@ function followLeader(d){
  return leaders.get(d)
 }
 export async function prepare(p,act,d,load,size=sizeFor(p.id),custom=false){
-  const dir=directions[d],held=keepOriginal(p.id),v=refineView(p,globalThis.BantuRig.choose(p,dir)),version=held||custom&&act==='mount'?null:original(p.id,act);
+  const dir=directions[d],held=keepOriginal(p.id),v=refineView(p,globalThis.BantuRig.choose(p,dir)),version=held||starter(p.id)||custom&&act==='mount'?null:original(p.id,act);
   const read=async path=>singleSprite(await load(path));
   const art={p,act,d,dir,size,version,v};
   if(version&&p.id==='003'&&act==='fly'){

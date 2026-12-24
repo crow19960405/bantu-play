@@ -1,0 +1,99 @@
+/* The HUD follows the visual viewport, outside notches and the home bar. */
+html,body{margin:0;overscroll-behavior:none;background:#182e24;-webkit-text-size-adjust:100%}
+html,body,#app{height:100%;height:100dvh}
+#bt-field45{width:100%;height:100%;height:100dvh;-webkit-touch-callout:none}
+#bt-field45 .fh45>header{min-width:0;max-width:calc(100% - var(--r) - var(--x) - 300px)}
+#bt-field45 .floc45,#bt-field45 .floc45>span{min-width:0}
+#bt-field45 .floc45 small,#bt-field45 .floc45 b{display:block;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#bt-field45 .ftime45{white-space:nowrap}
+#bt-field45 .emotes46>button[data-f=mount006]{color:#fff7dc;background:linear-gradient(#99603d,#673c2a);border-color:#efc980;box-shadow:inset 0 0 0 2px #ffdaa035,0 2px 5px #3017054a}
+#bt-field45 .emotes46>button[data-f=mount006][aria-pressed=true]{background:linear-gradient(#4c7656,#234434)}
+#bt-field45 .pad45 [data-f=run],#bt-field45 [data-f=mount006]{touch-action:none}
+#bt-field45 .ftell45{max-width:min(80vw,480px);width:max-content;pointer-events:none;line-height:1.45}
+#bt-field45 .fcoord45{white-space:nowrap;max-width:60%;text-overflow:ellipsis;overflow:hidden;font-variant-numeric:tabular-nums}
+#bt-field45 .emotes46{display:flex;justify-content:end}
+#bt-field45.trial006 .emotes46>button[data-f=mount006]{width:137px;margin:0}
+#bt-field45.trial006 .fh45 nav [data-f=quit]{background:#fff4d8}
+#stage[data-mode=title] #panel [data-act=trial006]{background:#f6e2b7;color:#58361c}
+#stage[data-mode=title] #panel,#stage[data-mode=single] #panel{overscroll-behavior:contain;touch-action:pan-y}
+#stage[data-mode=single] #panel{max-height:calc(96dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+#companion-ticket52{max-width:92vw!important;max-height:82dvh!important;overflow-y:auto;overscroll-behavior:contain}
+#companion-ticket52 input,#atelier50 input[type=text]{font-size:16px!important}
+@media (pointer:coarse),(max-width:960px),(max-height:540px){
+ #bt-field45{--pad:9px;--key:clamp(44px,6.1vmax,51px)}
+ #bt-field45 .emotes46>button,#bt-field45 .fh45>nav button{min-height:44px}
+ #bt-field45 .fh45>nav button{font-size:14px;padding:5px 10px}
+ #bt-field45 .floc45{padding:6px 10px}
+ #bt-field45 .floc45 b{font-size:16px}
+ #bt-field45 .fh45>header{max-width:calc(100% - var(--x) - var(--r) - 272px)}
+ #bt-field45 .fcoord45{font-size:12px;padding:4px 9px}
+ #bt-field45 .ftell45{bottom:var(--b);max-width:calc(100% - 336px - var(--x) - var(--r));padding:6px 10px;font-size:13px}
+ #bt-field45 .ftell45:not([hidden]):not(:empty)~.fcoord45{display:none}
+ #bt-field45 .ftell45:empty{display:none}
+ #bt-field45 dialog.travel46{max-height:calc(96dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;touch-action:pan-y}
+ #bt-field45 .steps45 button{border-radius:13px}
+ #stage[data-mode=title] #panel [data-act]{flex-shrink:0}
+ #stage[data-mode=title] #prompt,#stage[data-mode=single] #prompt{display:none}
+}
+@media(max-width:740px){
+ #bt-field45 .ftime45,#bt-field45 .fh45>nav svg{display:none}
+ #bt-field45 .fh45>header{max-width:calc(100% - var(--x) - var(--r) - 243px)}
+ #bt-field45 .fh45>nav{gap:5px}
+}
+@media(max-width:620px){
+ #bt-field45 .fh45>header{max-width:calc(100% - var(--x) - var(--r) - 168px)}
+ #bt-field45 .floc45{max-width:100%}
+ #bt-field45 .floc45 svg{display:none}
+ #bt-field45 .floc45 small{font-size:11px;max-width:100%}
+ #bt-field45 .fh45>nav button{padding:4px 8px;font-size:14px}
+ #bt-field45 .fcoord45{left:var(--x);transform:none;top:calc(var(--y) + 56px);bottom:auto;max-width:calc(100% - var(--r) - var(--x) - 74px)}
+ #bt-field45 .ftell45{left:var(--x);transform:none;max-width:calc(100% - var(--x) - var(--r) - 74px);top:calc(var(--y) + 56px);bottom:auto}
+ #bt-field45 .fcoord45,#bt-field45 .ftell45{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+ #bt-field45 .fh45>nav button.setting46{min-width:59px}
+}
+@media(max-width:365px){
+ #bt-field45{--pad:6px;--key:44px}
+ #bt-field45 .emotes46>button{padding-inline:6px;min-width:64px}
+ #bt-field45 .fh45>nav button{font-size:13px;padding-inline:6px}
+ #bt-field45 .fh45>header{max-width:calc(100% - var(--x) - var(--r) - 146px)}
+}
+@media(max-height:480px) and (orientation:landscape){
+ #bt-field45{--key:44px;--pad:6px}
+ #bt-field45 .floc45 svg{display:none}
+ #bt-field45 .emotes46>div {max-height:calc(100dvh - var(--y) - var(--b) - 151px)}
+ #bt-field45 .fh45>nav button {padding:4px 8px}
+ #bt-field45 .travel46{padding:12px}
+ #stage[data-mode=title] #panel{padding-block:5px!important;max-height:calc(100dvh - var(--inset,14px) - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto}
+ #stage[data-mode=title] #panel button{min-height:42px}
+}
+@media(max-height:350px) and (orientation:landscape){
+ #stage .brand45 h1{font-size:34px}
+ #stage .brand45{gap:3px;margin:0}
+ #bt-field45 .floc45{padding:4px 8px}
+ #bt-field45 .floc45 b{font-size:15px}
+}
+/* The legacy title canvas has a baked keyboard hint. In story scenes
+   use the game's text-free painting, with the dialogue above the crop. */
+#stage:is([data-mode=opening],[data-mode=pick],[data-mode=single]) {
+ background:linear-gradient(180deg,#17281913 26%,#111f2178 100%),url('../v45/art/loading.webp') center/cover no-repeat #294c3a
+}
+#stage:is([data-mode=opening],[data-mode=pick],[data-mode=single]) #view{visibility:hidden}
+#stage[data-mode=pick] #prompt{display:none!important}
+#stage[data-mode=pick] #panel{padding-block:5px}
+#stage[data-mode=pick] #panel [data-act=pick]{touch-action:manipulation}
+@media (orientation:portrait){
+ #stage[data-mode=opening].npc44-active .npc44 .talkportrait{
+   object-fit:contain;object-position:bottom center;bottom:17%;height:70%;width:92%;right:4%;
+ }
+ #stage[data-mode=opening] .npc44-line{line-height:1.6}
+ #stage[data-mode=pick] #panel{max-height:calc(100dvh - 110px - env(safe-area-inset-bottom));overscroll-behavior:contain}
+}
+@media(max-height:420px) and (orientation:landscape){
+ #bt-field45 dialog.travel46:not(.story47){width:min(92vw,450px);padding:10px 15px}
+ #bt-field45 dialog.travel46:not(.story47) h2{display:none}
+ #bt-field45 dialog.travel46:not(.story47) label{min-height:37px;font-size:14px}
+ #bt-field45 dialog.travel46:not(.story47) p{font-size:13px;margin:4px 0;line-height:1.4}
+ #bt-field45 dialog.travel46:not(.story47) button{width:49%;display:inline-flex;font-size:14px;margin-top:6px;vertical-align:top}
+ #bt-field45 dialog.travel46:not(.story47) button[data-f=cancel46]{margin-left:2%}
+ #stage[data-mode=pick] #panel{max-height:calc(100dvh - 64px);overflow:auto;touch-action:pan-y}
+}
