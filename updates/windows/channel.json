@@ -1,7 +1,7 @@
 {
   "format": 1,
   "product": "bantu-windows",
-  "latest": "52.0.8",
+  "latest": "52.0.9",
   "patches": [
     {
       "source": "52.0.4",
@@ -34,6 +34,14 @@
       "sha256": "a8272f476f1372bdbb76c243b9df5dcd724c89dafd3c8059167a77ed42b2f268",
       "before": "1a4ef93f2b9cc1b7eaae8f75e893e6342976094cf667f4318e01cc8d4bc9da7f",
       "after": "2b5133e7a2531c73c89c96fd21a9aaef7477a2b7ab36d33986136701e64d7b75"
+    },
+    {
+      "source": "52.0.8",
+      "target": "52.0.9",
+      "size": 372521,
+      "sha256": "b6650eb38f4f8e01baac1275b621bba4169a28595d6a317636d45d8269d7cfa4",
+      "before": "2b5133e7a2531c73c89c96fd21a9aaef7477a2b7ab36d33986136701e64d7b75",
+      "after": "0833211f60ec846490c5b44eb7d79e8cbcd0f76a5985e7fb1841c711b4bdb32d"
     }
   ]
 }
